@@ -53,3 +53,9 @@ Run with your own Cloudflare login; no token goes into the repository or CI.
   `frame-src` and `style-src`. `astro.config.mjs` declares `'self'` for styles explicitly: Astro's
   `insertStyleResource()` replaces the default list instead of extending it, and without that a post loses
   its own CSS.
+
+## Note · 2026-12-02
+
+The post's closing block was redesigned after this decision: the control that loads giscus is now
+a "Comments" row rather than a "Show comments" button. The rule is unchanged: nothing from giscus
+loads, and the CSP doesn't allow it, until the reader asks.
