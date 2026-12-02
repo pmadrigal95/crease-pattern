@@ -78,8 +78,10 @@ const x = (f: number) => (f * W).toFixed(1);
         const y = TOP + r.lane * LANE;
         const left = Number(x(r.from));
         const width = Math.max(10, Number(x(r.to)) - left);
+        const hit = Math.max(width, 32); // a lane tall, never under 24 px on a phone on its side
         return (
           <a href={`#${anchor(r.role.version)}`} tabindex="-1" data-ribbon={r.role.version}>
+            <rect class="hit" x={left} y={y - 7} width={hit} height={LANE} opacity="0" />
             <rect class="ribbon" x={left} y={y} width={width} height="30" rx="6" />
             <rect class="edge" x={left} y={y} width="3" height="30" />
             <text
