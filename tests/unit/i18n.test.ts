@@ -123,8 +123,8 @@ describe('languages', () => {
   });
   test('the home redirect knows every language but the default', () => {
     const script = readFileSync('src/scripts/restore-identity.ts', 'utf8');
-    const listed = /\[((?:"[a-z]+",?)+)\]\.indexOf\(l\)/.exec(script)?.[1];
-    expect(listed?.split(',').map((l) => l.replaceAll('"', ''))).toEqual(
+    const listed = /otherLangs = \[((?:"[a-z]+",? ?)+)\]/.exec(script)?.[1];
+    expect(listed?.split(',').map((l) => l.trim().replaceAll('"', ''))).toEqual(
       LANGS.filter((l) => l !== DEFAULT_LANG),
     );
   });
