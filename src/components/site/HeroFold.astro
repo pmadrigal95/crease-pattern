@@ -171,7 +171,8 @@ const card = MODEL_IDS.map((id) => ({ id, facets: models[id].fold.faces.length }
   }
   .counts {
     display: flex;
-    gap: var(--space-6);
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-6);
     margin: var(--space-1) 0 0;
   }
   .counts div {

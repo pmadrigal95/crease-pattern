@@ -143,6 +143,12 @@ const strings = JSON.stringify({
   input:focus ~ kbd {
     display: none;
   }
+  /* The / shortcut means nothing without a keyboard. */
+  @media (hover: none) {
+    kbd {
+      display: none;
+    }
+  }
   .panel {
     position: absolute;
     z-index: 20;

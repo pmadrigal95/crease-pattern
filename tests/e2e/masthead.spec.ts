@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 // The masthead holds one row at every width: from 375 px up, the logo, the whole menu, the language
-// and Inspect fit inside the page's margins; below that, only the menu scrolls sideways. Spanish has
+// and Inspect fit inside the page's margins; below 360 px the language steps out of the bar (it
+// stays in the footer and ⌘K) so the whole menu still fits. Spanish has
 // the longer menu, so it's the one that breaks first. Each width leaves a few pixels of room, since
 // fonts render slightly wider on some systems (Linux in CI).
 
-const widths = [320, 360, 375, 390, 430, 475, 570, 640, 725, 740, 768, 820, 1024];
+const widths = [320, 340, 359, 360, 375, 390, 430, 475, 570, 640, 725, 740, 768, 820, 1024];
 
 for (const path of ['/es/about', '/about']) {
   test(`the masthead never widens ${path}`, async ({ page }) => {
@@ -25,9 +26,8 @@ for (const path of ['/es/about', '/about']) {
         };
       });
       expect(fit.page, `page width at ${width}px`).toBeLessThanOrEqual(width);
-      if (width < 375) continue;
-      expect(fit.rowEnd, `masthead at ${width}px`).toBeLessThanOrEqual(width - 16);
       expect(fit.menuHidden, `menu cut off at ${width}px`).toBe(0);
+      expect(fit.rowEnd, `masthead at ${width}px`).toBeLessThanOrEqual(width - (width < 360 ? 12 : 16));
     }
   });
 }

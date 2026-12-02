@@ -4,7 +4,7 @@
  *
  *   The paper is creased first.<MarginNote>Origami folders call this precreasing.</MarginNote>
  *
- * Wide screens (≥1280px) show the note in the right margin, next to its line, with a matching
+ * Wide screens (≥1200px) show the note in the right margin, next to its line, with a matching
  * number. Narrower screens show only the number; tapping it opens the note right below the
  * line. That toggle is a checkbox and its label, so it works without JavaScript.
  *
@@ -72,10 +72,10 @@ const id = `margin-note-${hash.toString(36)}`;
     border-left: var(--stroke-crease) dashed var(--color-rule);
   }
 
-  /* Wide screens: always shown, in the right margin column the post page reserves (13rem plus
+  /* Wide screens: always shown, in the right margin column the post page reserves (12rem plus
      the grid gap). The toggle and its pointer go away; the number stays as the link between
      line and note. */
-  @media (min-width: 1280px) {
+  @media (min-width: 1200px) {
     .toggle {
       display: none;
     }
@@ -92,8 +92,8 @@ const id = `margin-note-${hash.toString(36)}`;
       display: block;
       float: right;
       clear: right;
-      width: 13rem;
-      margin: 0.3em calc(-13rem - var(--space-8)) var(--space-3) 0;
+      width: 12rem;
+      margin: 0.3em calc(-12rem - var(--space-8)) var(--space-3) 0;
       padding: 0;
       border: 0;
     }
