@@ -99,6 +99,10 @@
   .prose a {
     text-decoration-color: var(--color-accent-ui);
   }
+  /* A link that leads a list item ("**Astro**: …") is a target of its own: 24 px tall (WCAG 2.5.8). */
+  .prose li > strong > a {
+    padding-block: 2px;
+  }
   .prose table {
     width: 100%;
     border-collapse: collapse;

@@ -183,3 +183,54 @@ test('the command menu asks briefly on a phone', async ({ page }) => {
   });
   expect(fits).toBe(true);
 });
+
+/** Each target outside a sentence under 24 × 24 px, as "TAG \"text\" WxH" (runs in the page). */
+const smallTargets = () => {
+  const sentence = /^(P|LI|DD|BLOCKQUOTE|FIGCAPTION|SPAN|EM|SMALL)$/;
+  // A checkbox is pressed through its label (a margin note's number, say).
+  const targetOf = (el: HTMLElement): HTMLElement =>
+    (el instanceof HTMLInputElement && /^(checkbox|radio)$/.test(el.type) ? el.labels?.[0] : null) ?? el;
+  const exempt = (el: HTMLElement, target: HTMLElement) => {
+    const style = getComputedStyle(target);
+    if (style.visibility === 'hidden' || el.closest('[hidden], [inert]')) return true;
+    return style.display === 'inline' && sentence.test(target.parentElement?.tagName ?? '');
+  };
+  // An SVG link's target is its hit area, measured from the painted shapes.
+  const boxOf = (el: HTMLElement, target: HTMLElement) =>
+    (el.closest('svg') ? el.querySelector('.hit') : target)?.getBoundingClientRect();
+  const out: string[] = [];
+  for (const el of document.querySelectorAll<HTMLElement>(
+    'main a[href], main button, main input, main select, main summary',
+  )) {
+    const target = targetOf(el);
+    const box = exempt(el, target) ? undefined : boxOf(el, target);
+    if (box?.width && box.height && (box.width < 24 || box.height < 24))
+      out.push(
+        `${el.tagName} "${el.textContent?.trim().slice(0, 20)}" ${Math.round(box.width)}x${Math.round(box.height)}`,
+      );
+  }
+  return out;
+};
+
+// Every target outside a sentence is at least 24 × 24 px (WCAG 2.5.8), on the pages that had the
+// smallest ones. A checkbox counts with its label, which is the part a finger presses.
+test('targets are at least 24 px on phones', async ({ page }) => {
+  const pages = [
+    '/colophon',
+    '/precrease/one-unit-thirty-shapes',
+    '/es/precrease/cuando-los-hilos-valen-la-pena',
+    '/precrease/subscribe',
+    '/work',
+  ];
+  for (const [width, height] of [
+    [375, 812],
+    [812, 375],
+  ] as [number, number][]) {
+    await page.setViewportSize({ width, height });
+    for (const path of pages) {
+      await page.goto(path);
+      const small = await page.evaluate(smallTargets);
+      expect(small, `${path} at ${width}px`).toEqual([]);
+    }
+  }
+});
