@@ -2,7 +2,8 @@
 /**
  * Act 6 of Crease No. 003: every component of this site, how often it is used and where, from
  * src/generated/components.json (scripts/component-usage.ts), counted from the code on every build.
- * Each name links to its file on GitHub. A plain table: it needs no JavaScript.
+ * Each name links to its file on GitHub. The ten most used show; the rest unfold in a <details>,
+ * with the same columns. Plain HTML: it needs no JavaScript.
  */
 import usage from '../../generated/components.json';
 import site from '../../../site.config';
@@ -14,6 +15,9 @@ const copy = copyFor(Astro.currentLocale);
 
 const t = copy.precrease.sonobe.site;
 const { components, totals } = usage;
+// The ten most used read with the essay; the rest folds away below them (doc 42).
+const SHOWN = 10;
+const [shown, folded] = [components.slice(0, SHOWN), components.slice(SHOWN)];
 const fileHref = (path: string) => `${site.repository}/blob/main/${path}`;
 ---
 
@@ -41,7 +45,7 @@ const fileHref = (path: string) => `${site.repository}/blob/main/${path}`;
       </tr>
     </thead>
     <tbody>
-      {components.map((c) => (
+      {shown.map((c) => (
         <tr class={c.usedIn.length >= 2 ? 'shared' : undefined}>
           <th scope="row">
             <a href={fileHref(c.path)}>{c.name}</a>
@@ -53,6 +57,33 @@ const fileHref = (path: string) => `${site.repository}/blob/main/${path}`;
       ))}
     </tbody>
   </table>
+  {folded.length > 0 && (
+    <details class="rest">
+      <summary>{fill(t.more, { count: formatNumber(components.length, lang) })}</summary>
+      <table>
+        <thead class="sr-only">
+          <tr>
+            <th scope="col">{t.component}</th>
+            <th scope="col">{t.group}</th>
+            <th scope="col">{t.uses}</th>
+            <th scope="col">{t.files}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {folded.map((c) => (
+            <tr class={c.usedIn.length >= 2 ? 'shared' : undefined}>
+              <th scope="row">
+                <a href={fileHref(c.path)}>{c.name}</a>
+              </th>
+              <td class="group">{c.group}</td>
+              <td class="num">{formatNumber(c.uses, lang)}</td>
+              <td class="num">{formatNumber(c.usedIn.length, lang)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  )}
   <figcaption class="caption">{t.source}</figcaption>
 </figure>
 
@@ -72,10 +103,36 @@ const fileHref = (path: string) => `${site.repository}/blob/main/${path}`;
     font-size: var(--size-md);
     font-weight: 600;
   }
+  /* Fixed columns, so the folded rows line up under the ten above them. */
   table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
     font-size: var(--size-sm);
+  }
+  tr > :nth-child(1) {
+    width: 40%;
+  }
+  tr > :nth-child(2) {
+    width: 26%;
+  }
+  .rest summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: var(--space-2);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-pill);
+    box-shadow: inset 0 0 0 1px var(--color-rule);
+    font: 500 var(--size-sm) var(--font-sans);
+    cursor: pointer;
+  }
+  .rest summary:hover {
+    box-shadow: inset 0 0 0 1px var(--color-accent-ui);
+  }
+  .rest summary:focus-visible {
+    outline: 2px solid var(--color-accent-ui);
+    outline-offset: 2px;
   }
   th,
   td {

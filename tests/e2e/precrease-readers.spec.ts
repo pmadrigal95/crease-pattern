@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// The end of a post (M3a.3): public counts from the site's own API, "This helped" with the
-// folded corner, the share sheet and comments on request. The Worker isn't part of the static
+// The end of a post (M3a.3): public counts from the site's own API, "This helped" folding its
+// sheet into the identity's figure (doc 42), the share sheet and comments on request. The Worker isn't part of the static
 // preview, so the API is simulated here; tests/unit/reader-stats.test.ts covers the API itself.
 const post = '/precrease/the-work-before-the-shape';
 const api = '**/api/stats/the-work-before-the-shape';
@@ -30,12 +30,18 @@ test('shows the public counts and counts the view', async ({ page }) => {
   await expect.poll(() => events).toContain('view');
 });
 
-test('"This helped" folds the corner, counts once and is remembered', async ({ page }) => {
+test('"This helped" folds into the figure, counts once and is remembered', async ({ page }) => {
   const events = await fakeApi(page);
   await page.goto(post);
   const button = readers(page).locator('[data-helped]');
+  const figure = button.locator('.figure');
+  await expect(figure).toHaveCSS('opacity', '0');
   await button.click();
   await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button).toHaveClass(/folding/);
+  await expect(figure).toHaveCSS('opacity', '1');
+  // One figure shows: the identity's (origami.css).
+  await expect(figure.locator('use:visible')).toHaveCount(1);
   await expect(button).toContainText('Thanks');
   await expect(count(page, 'helped')).toHaveText('13');
   await expect(readers(page).getByRole('status')).toHaveText(/Thanks/);
@@ -44,6 +50,19 @@ test('"This helped" folds the corner, counts once and is remembered', async ({ p
 
   await page.reload();
   await expect(readers(page).locator('[data-helped]')).toHaveAttribute('aria-pressed', 'true');
+  // Remembered: the figure is already there, without folding again.
+  await expect(readers(page).locator('[data-helped]')).not.toHaveClass(/folding/);
+});
+
+test('with reduced motion, the figure simply appears', async ({ browser }) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  await fakeApi(page);
+  await page.goto(post);
+  const button = readers(page).locator('[data-helped]');
+  await button.click();
+  await expect(button.locator('.sheet')).toHaveCSS('animation-name', 'none');
+  await expect(button.locator('.figure')).toHaveCSS('opacity', '1');
+  await page.close();
 });
 
 test('with Global Privacy Control on, nothing is reported, and the totals still show', async ({ page }) => {

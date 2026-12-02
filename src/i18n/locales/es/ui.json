@@ -675,7 +675,8 @@
         "component": "Componente",
         "group": "Grupo",
         "uses": "Usos",
-        "files": "Archivos"
+        "files": "Archivos",
+        "more": "Ver los {count}"
       },
       "scale": {
         "label": "Modelo",
@@ -720,6 +721,15 @@
       "copy": "Copiar",
       "copyTopic": "Copiar el feed de {topic}",
       "copied": "Dirección del feed copiada"
+    },
+    "postBlock": {
+      "label": "Sobre esta entrada",
+      "published": "Publicada",
+      "updated": "Actualizada",
+      "reading": "Lectura",
+      "original": "Original",
+      "originalValue": "Leer el original, del {date}",
+      "history": "Historial"
     }
   },
   "cases": {

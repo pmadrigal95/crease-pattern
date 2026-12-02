@@ -11,6 +11,9 @@ interface Row {
   wide?: boolean;
   /** Filled after the build: the value shows until then. */
   metric?: string;
+  /** The value links here (a post's history, its original edition). */
+  href?: string;
+  hreflang?: string;
 }
 interface Props {
   /** Read aloud: what the block is about. */
@@ -25,7 +28,17 @@ const { label, rows } = Astro.props;
     {rows.map((r) => (
       <div class:list={{ wide: r.wide }}>
         <dt>{r.label}</dt>
-        <dd>{r.metric ? <span data-metric={r.metric}>{r.value}</span> : r.value}</dd>
+        <dd>
+          {r.metric ? (
+            <span data-metric={r.metric}>{r.value}</span>
+          ) : r.href ? (
+            <a href={r.href} hreflang={r.hreflang}>
+              {r.value}
+            </a>
+          ) : (
+            r.value
+          )}
+        </dd>
       </div>
     ))}
   </dl>
@@ -66,5 +79,10 @@ const { label, rows } = Astro.props;
   dd {
     margin: 0;
     color: var(--color-ink);
+  }
+  dd a {
+    color: inherit;
+    text-decoration-color: var(--color-accent-ui);
+    text-underline-offset: 0.2em;
   }
 </style>
