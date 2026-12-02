@@ -87,9 +87,12 @@ test('the 3D star floats on its own, and a drag turns it without scrolling the p
   const stage = page.locator(`${figure} [data-stage]`);
   await expect(stage).toHaveClass(/turnable/);
   await page.waitForTimeout(2_500); // the assembly settles
+  // It floats: a later frame differs. Polled, not one pair 700 ms apart: on CI's software WebGL a
+  // frame can land late, and a single comparison failed there while the star was floating.
   const still = await stage.screenshot();
-  await page.waitForTimeout(700);
-  expect((await stage.screenshot()).equals(still)).toBe(false); // it floats
+  await expect
+    .poll(async () => (await stage.screenshot()).equals(still), { timeout: 6_000, intervals: [500] })
+    .toBe(false);
   const box = (await stage.boundingBox())!;
   const scrolled = await page.evaluate(() => scrollY);
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
