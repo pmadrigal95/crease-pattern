@@ -157,6 +157,22 @@ const years = (major: number) => {
     opacity: 0;
     visibility: hidden;
   }
+  /* A device that will likely run the relief (data-3d, src/scripts/restore-identity.ts) opens on
+     it: the drawing never shows first, so there is no swap. If the scene can't be built after all,
+     relief-off brings the drawing back. */
+  @media (min-width: 720px) {
+    :global(:root[data-3d]) .expedition:not(.relief-off) .drawing {
+      opacity: 0;
+      visibility: hidden;
+      transition: none;
+    }
+    :global(:root[data-3d]) .expedition:not(.relief-off) .caption-map {
+      display: none;
+    }
+    :global(:root[data-3d]) .expedition:not(.relief-off) .caption-relief {
+      display: inline;
+    }
+  }
   .relief-on .caption-relief {
     display: inline;
   }

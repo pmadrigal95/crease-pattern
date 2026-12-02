@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, softwareGl, test } from '../software-gl';
 
 // The hero's pointer effect (src/scripts/hero-pointer.ts, src/lib/pointer-effect.ts): nothing
 // downloads until a mouse really moves over the hero; then the surface (by default) or the ink,
@@ -8,7 +9,7 @@ const effectChunks = /\/_astro\/(hero-pointer|pointer-(layer|surface|ink))\./;
 
 // CI has no GPU: SwiftShader gives the browser a software WebGL 2 (see scene3d.spec.ts).
 test.describe.configure({ mode: 'default', timeout: 90_000 });
-test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
+test.use(softwareGl('hero-pointer'));
 
 const requests = (page: Page) => {
   const urls: string[] = [];
