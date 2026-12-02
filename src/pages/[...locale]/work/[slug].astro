@@ -319,44 +319,7 @@ const plates = data.plates.toSorted((a, b) => Number(b.lead) - Number(a.lead));
 </style>
 
 <script>
-  import { followReading } from '../../../lib/reading-spy';
-  // Two progressive touches: the plates unfold
-  // as they come into view, and the local index marks the plate being read.
-  const plates = document.querySelector<HTMLElement>('[data-plates]');
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc] a')];
-  if (plates) {
-    const sheets = [...plates.querySelectorAll<HTMLElement>('[data-plate]')];
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      plates.classList.add('will-unfold');
-      const unfold = new IntersectionObserver(
-        (entries) =>
-          entries.forEach((e) => {
-            if (!e.isIntersecting) return;
-            e.target.classList.add('unfolded');
-            unfold.unobserve(e.target);
-          }),
-        { threshold: 0.2 },
-      );
-      sheets.forEach((s) => unfold.observe(s));
-    }
-    // The index marks the plate being read: its top past 45% of the view (src/lib/reading-spy.ts).
-    // Above the first plate none is being read, so none is marked.
-    followReading(sheets, 0.45, (i) =>
-      links.forEach((a) => {
-        if (a.hash === `#${sheets[i]?.id ?? ''}` && i >= 0) a.setAttribute('aria-current', 'location');
-        else a.removeAttribute('aria-current');
-      }),
-    );
-
-    // Reading a note points at its part of the diagram (case-figure.css).
-    for (const note of plates.querySelectorAll<HTMLElement>('[data-step]')) {
-      const plate = note.closest<HTMLElement>('[data-plate]');
-      note.addEventListener('pointerenter', () => {
-        if (plate) plate.dataset.focus = note.dataset.step ?? '';
-      });
-      note.addEventListener('pointerleave', () => {
-        if (plate) delete plate.dataset.focus;
-      });
-    }
-  }
+  // The plates' progressive touches (src/scripts/case-plates.ts).
+  import { initCasePlates } from '../../../scripts/case-plates';
+  initCasePlates();
 </script>
