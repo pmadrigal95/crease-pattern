@@ -26,7 +26,7 @@ const years = (major: number) => {
 };
 ---
 
-<div class="relief" data-relief hidden>
+<div class="relief" data-relief>
   <div class="readout">
     {data.map((p) => (
       <div
@@ -72,22 +72,34 @@ const years = (major: number) => {
 <script>
   // Brings the 3D relief up (changelog3d.ts) as the map approaches, on a wide screen whose device
   // can run it. Anything that fails leaves the drawing, a complete map on its own.
+  // Where the relief already holds the map's place (data-3d, src/scripts/restore-identity.ts), it
+  // loads at once, opens on now, and a failure gives the drawing back (relief-off).
   for (const relief of document.querySelectorAll<HTMLElement>('[data-relief]')) {
     const figure = relief.closest('figure')!;
     const wide = matchMedia('(min-width: 720px)');
-    const near = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting || !wide.matches) return;
-        near.disconnect();
-        void import('../../lib/scene3d-support')
-          .then(({ canRun3D, detectDevice }) =>
-            canRun3D(detectDevice()) ? import('./changelog3d').then((m) => m.mountRelief(figure)) : undefined,
-          )
-          .catch(() => undefined);
-      },
-      { rootMargin: '200px 0px' },
-    );
-    near.observe(figure);
+    const shown = document.documentElement.hasAttribute('data-3d') && wide.matches;
+    const fallBack = () => figure.classList.toggle('relief-off', !figure.classList.contains('relief-on'));
+    const mount = () =>
+      void import('../../lib/scene3d-support')
+        .then(({ canRun3D, detectDevice }) =>
+          canRun3D(detectDevice())
+            ? import('./changelog3d').then((m) => m.mountRelief(figure, { arrive: !shown }))
+            : undefined,
+        )
+        .catch(() => undefined)
+        .then(fallBack);
+    if (shown) mount();
+    else {
+      const near = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry?.isIntersecting || !wide.matches) return;
+          near.disconnect();
+          mount();
+        },
+        { rootMargin: '200px 0px' },
+      );
+      near.observe(figure);
+    }
   }
 </script>
 
@@ -97,14 +109,35 @@ const years = (major: number) => {
      and fades in as the drawing fades out: the map becomes the models, and nothing moves. The
      readout and the names float on the models, as on a map. */
   .relief {
+    display: none;
     grid-area: 1 / 1;
     position: relative;
     aspect-ratio: 1000 / 520;
     opacity: 0;
     transition: opacity 600ms var(--motion-ease-out);
   }
+  .relief[data-ready] {
+    display: block;
+  }
   :global(.relief-on) .relief {
     opacity: 1;
+  }
+  /* Where the relief will likely run (data-3d, src/scripts/restore-identity.ts), it is the map from
+     the first paint: the readout and the paper stand ready, the models rise into them (the canvas
+     fades in, changelog3d.ts), and the names and steps come with the models. */
+  @media (min-width: 720px) {
+    :global(:root[data-3d] .expedition:not(.relief-off)) .relief {
+      display: block;
+      opacity: 1;
+      transition: none;
+    }
+  }
+  .bar {
+    transition: opacity 600ms var(--motion-ease-out);
+  }
+  .relief:not([data-ready]) .bar {
+    opacity: 0;
+    pointer-events: none;
   }
   .readout {
     position: absolute;

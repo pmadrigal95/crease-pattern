@@ -42,7 +42,7 @@ const open = async (page: Page) => {
 const place = (page: Page, name: string) =>
   page.getByRole('group', { name: 'Map of the volcanoes behind each release' }).getByRole('button', { name });
 
-test('on a capable device the relief replaces the drawing and glides to now', async ({ page }) => {
+test('on a capable device the relief replaces the drawing and stands on now', async ({ page }) => {
   await withGl(page);
   const problems: string[] = [];
   page.on('console', (m) => {
@@ -58,11 +58,39 @@ test('on a capable device the relief replaces the drawing and glides to now', as
   await expect(page.locator(`${map} canvas`)).toHaveCount(1);
   await expect(page.locator(`${map} svg.drawing`).first()).toBeHidden();
   await expect(page.getByText(/^Real relief from Copernicus GLO-30/)).toBeVisible();
-  // From base camp, the camera glides to the Irazú, now.
+  // It stands on the Irazú, now.
   await expect(place(page, 'Irazú')).toHaveAttribute('aria-pressed', 'true', ready);
   await expect(page.locator(`${map} [data-era="3"]`)).toBeVisible();
   await expect(page.locator(`${map} [data-era="0"]`)).toBeHidden();
   expect(problems).toEqual([]);
+});
+
+// The drawing never shows first and then swaps (restore-identity.ts marks the device before the
+// first paint): the relief's readout holds the place, on now, and the models rise into it.
+test('on a capable device the relief holds the map from the first paint, on now', async ({ page }) => {
+  await withGl(page);
+  await page.addInitScript(() => {
+    const seen = { drawing: '', pressed: [] as string[] };
+    Object.assign(window, { seen });
+    document.addEventListener('DOMContentLoaded', () => {
+      const drawing = document.querySelector('.expedition svg.drawing.wide');
+      seen.drawing = drawing ? getComputedStyle(drawing).visibility : 'none';
+      new MutationObserver((changes) => {
+        for (const c of changes)
+          if (c.target instanceof HTMLElement && c.target.getAttribute('aria-pressed') === 'true')
+            seen.pressed.push(c.target.textContent?.trim() ?? '');
+      }).observe(document.body, { subtree: true, attributeFilter: ['aria-pressed'] });
+    });
+  });
+  await open(page);
+  await expect(page.locator(map)).toHaveClass(/relief-on/, ready);
+  await page.waitForTimeout(1_500);
+  const seen = await page.evaluate(
+    () => (window as unknown as { seen: { drawing: string; pressed: string[] } }).seen,
+  );
+  expect(seen.drawing).toBe('hidden');
+  expect(seen.pressed).not.toContain('Base camp');
+  await expect(place(page, 'Irazú')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('a name or a step centres a place, and says where it is', async ({ page }) => {
