@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { STOPS } from '../../src/config/walkthrough';
+import { expectNoAxeViolations } from '../support/axe';
+import { rememberChoice } from '../support/identity';
 
 // The walkthrough (src/components/site/walkthrough.ts, src/config/walkthrough.ts): started by the
 // visitor only, seven stops across pages, keyboard first, and gone without a trace when it ends.
@@ -66,18 +67,14 @@ test('the last stop finishes it', async ({ page }) => {
 
 for (const theme of ['light', 'dark'] as const) {
   test(`the card has no axe violations · ${theme}`, async ({ page }) => {
-    await page.addInitScript((t) => localStorage.setItem('pm.theme', t), theme);
+    await rememberChoice(page, { theme: theme });
     await page.goto('/');
     await start(page);
     // Measure the card as it rests, not while it unfolds in.
     await page
       .locator(card)
       .evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
-    const results = await new AxeBuilder({ page })
-      .include(card)
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page, card);
   });
 }
 

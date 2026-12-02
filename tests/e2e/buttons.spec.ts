@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { rememberChoice } from '../support/identity';
 
 // One button system (src/styles/buttons.css): three roles, one structure, and the identity's
 // material. Contrast is axe's job (a11y.spec.ts, every identity and theme); this checks that each
 // role takes its identity's shape and line, and keeps its size and its shortcut.
 const as = async (page: Page, direction: string, path: string) => {
-  await page.addInitScript((d) => localStorage.setItem('pm.direction', d), direction);
+  await rememberChoice(page, { direction: direction });
   await page.goto(path);
   await expect(page.locator('html')).toHaveAttribute('data-direction', direction);
 };

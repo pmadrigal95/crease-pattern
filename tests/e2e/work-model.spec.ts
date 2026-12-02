@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
-import { expect, softwareGl, test } from '../software-gl';
-import AxeBuilder from '@axe-core/playwright';
-import { holdStill } from '../hold-still';
+import { expect, softwareGl, test } from '../support/software-gl';
+import { holdStill } from '../support/hold-still';
+import { expectNoAxeViolations } from '../support/axe';
+import { rememberChoice } from '../support/identity';
 
 // The Work section's Sonobe star (src/components/site/WorkModel.astro, M4.3): drawn at build time,
 // it assembles as the section scrolls into view, in three.js where the device can run it and in
@@ -135,7 +136,7 @@ test('reduced motion keeps the star assembled and still, in SVG', async ({ brows
 for (const theme of ['light', 'dark'] as const) {
   test(`the Work section, star apart and count shown, has no axe violations · ${theme}`, async ({ page }) => {
     await withGl(page);
-    await page.addInitScript((t) => localStorage.setItem('pm.theme', t), theme);
+    await rememberChoice(page, { theme: theme });
     await page.goto('/');
     await toWork(page);
     await expect(page.locator(figure)).toHaveClass(/scene-3d/, ready);
@@ -143,10 +144,6 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator(counts)).toBeVisible(ready);
     await page.waitForTimeout(1_000);
     await holdStill(page);
-    const results = await new AxeBuilder({ page })
-      .include('#work')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page, '#work');
   });
 }

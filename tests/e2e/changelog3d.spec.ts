@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
-import { expect, softwareGl, test } from '../software-gl';
-import AxeBuilder from '@axe-core/playwright';
-import { holdStill } from '../hold-still';
+import { expect, softwareGl, test } from '../support/software-gl';
+import { holdStill } from '../support/hold-still';
+import { expectNoAxeViolations } from '../support/axe';
+import { rememberChoice } from '../support/identity';
 
 // The changelog's 3D relief (src/components/site/ExpeditionRelief.astro, changelog3d.ts): on a wide
 // screen whose device can run it, the map's drawing gives way to the places as paper models of
@@ -162,14 +163,10 @@ test('the relief takes the drawing’s place at its size, so nothing on the page
 for (const theme of ['light', 'dark'] as const) {
   test(`the relief has no axe violations · ${theme}`, async ({ page }) => {
     await withGl(page);
-    await page.addInitScript((t) => localStorage.setItem('pm.theme', t), theme);
+    await rememberChoice(page, { theme: theme });
     await open(page);
     await expect(place(page, 'Irazú')).toHaveAttribute('aria-pressed', 'true', ready);
     await holdStill(page);
-    const results = await new AxeBuilder({ page })
-      .include(map)
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page, map);
   });
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../support/axe';
 
 // Design debt phase 4: Precrease on the home page in the zine's voice, a one-line Contact, the
 // footer on a crease, and a 404 that draws the map it talks about.
@@ -29,11 +29,7 @@ test('inspecting lays the cover sheet flat and names its folds', async ({ page }
   await expect(plan).toContainText('Mountain fold');
   await expect(plan).toContainText('Valley fold');
   await expect(page.locator('#precrease .cover .sheet')).toHaveCSS('transform', 'none');
-  const results = await new AxeBuilder({ page })
-    .include('#precrease')
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoAxeViolations(page, '#precrease');
 });
 
 test('the serif loads only as Precrease approaches, never with the page', async ({ page }) => {
@@ -99,11 +95,7 @@ test('inspecting names the print layers of the postcard', async ({ page }) => {
   await page.locator('#contact').scrollIntoViewIfNeeded();
   await expect(layers).toHaveCount(4);
   for (const layer of await layers.all()) await expect(layer).toBeVisible();
-  const results = await new AxeBuilder({ page })
-    .include('#contact')
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoAxeViolations(page, '#contact');
 });
 
 test('the footer hangs on a crease with the figure, its last flap in three columns, on every page', async ({

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../support/axe';
+import { rememberChoice } from '../support/identity';
 
 // The Inspector (decision 44, M2a): opened with Shift+I, the Inspect button or ?inspect.
 const panel = '#pm-inspector';
@@ -54,7 +55,7 @@ test('?inspect opens the Inspector on load', async ({ page }) => {
 
 for (const theme of ['light', 'dark'] as const) {
   test(`the open Inspector has no axe violations · ${theme}`, async ({ page }) => {
-    await page.addInitScript((t) => localStorage.setItem('pm.theme', t), theme);
+    await rememberChoice(page, { theme: theme });
     await page.goto('/about?inspect');
     await expect(page.locator(panel)).toBeVisible();
     await page.locator('[data-inspect="FoldedPortrait"] figcaption').click();
@@ -68,10 +69,7 @@ for (const theme of ['light', 'dark'] as const) {
           .map((a) => a.finished.catch(() => undefined)),
       ),
     );
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page);
   });
 }
 

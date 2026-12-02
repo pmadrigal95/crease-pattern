@@ -1,11 +1,8 @@
 import { expect, test } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../support/axe';
 
 // The 404's walk (NotFoundMap.astro, src/scripts/notfound-walk.ts, doc 38). The English 404 is in
 // a11y.spec.ts's audited pages, in every identity and theme; here, the walk, its pause and Spanish.
-const axe = async (page: import('@playwright/test').Page) =>
-  (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze())
-    .violations;
 const figureX = (page: import('@playwright/test').Page) =>
   page.locator('.nf-map svg.origami').evaluate((el) => Number(el.getAttribute('x')));
 
@@ -24,7 +21,7 @@ test('the figure walks the trail, says the error, and pauses on request', async 
   const stopped = await figureX(page);
   await page.waitForTimeout(400);
   expect(await figureX(page)).toBe(stopped);
-  expect(await axe(page)).toEqual([]);
+  await expectNoAxeViolations(page);
 
   await resume.click();
   await expect(page.getByRole('button', { name: 'Pause the figure' })).toBeVisible();
@@ -49,5 +46,5 @@ test('the Spanish 404 is Spanish throughout, the map included, and leads to the 
   await expect(page.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/es');
   await expect(page.getByRole('button', { name: 'Pausar la figura' })).toBeVisible();
   await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
-  expect(await axe(page)).toEqual([]);
+  await expectNoAxeViolations(page);
 });
