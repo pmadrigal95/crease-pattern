@@ -97,5 +97,40 @@ const id = `margin-note-${hash.toString(36)}`;
       padding: 0;
       border: 0;
     }
+    /* A slip of paper with its corner folded (doc 42). Pointing at it lights it and its number in
+       the line together, so it's clear which sentence it belongs to. */
+    .note,
+    .toggle:checked + .marker + .note {
+      position: relative;
+      padding: 10px 12px 10px 14px;
+      border-radius: 2px;
+      background: var(--color-surface);
+      box-shadow: inset 0 0 0 1px var(--color-rule);
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+      transition:
+        box-shadow var(--motion-base) var(--motion-ease-out),
+        background var(--motion-base) var(--motion-ease-out);
+    }
+    .note::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 12px;
+      height: 12px;
+      background: linear-gradient(
+        225deg,
+        transparent 50%,
+        color-mix(in oklab, var(--color-ink) 12%, transparent) 50%
+      );
+    }
+    .margin-note:has(.note:hover) .note {
+      background: color-mix(in oklab, var(--color-accent-ui) 10%, var(--color-surface));
+      box-shadow: inset 0 0 0 1.5px var(--color-accent-ui);
+    }
+    .margin-note:has(.note:hover) .marker {
+      border-radius: 4px;
+      background: color-mix(in oklab, var(--color-accent-ui) 18%, transparent);
+    }
   }
 </style>

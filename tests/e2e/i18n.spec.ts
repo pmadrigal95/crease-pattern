@@ -131,7 +131,7 @@ test('the Spanish changelog and topic map use Spanish data', async ({ page }) =>
   await expect(page.locator('main')).toContainText('Arquitecto frontend líder');
   await page.goto('/es/precrease/map');
   await expect(page.locator('main')).toContainText('Arquitectura y diseño');
-  await expect(page.getByRole('link', { name: 'Arquitectura y diseño' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Arquitectura y diseño', exact: true })).toHaveAttribute(
     'href',
     '/es/precrease/topics/architecture',
   );
@@ -154,9 +154,11 @@ test('a Spanish edition has its own URL, its pair, and the original’s counts',
     'es /es/precrease/el-trabajo-antes-de-la-forma',
     'x-default /precrease/the-work-before-the-shape',
   ]);
-  await expect(page.locator('.edition')).toContainText(
-    'El original, en inglés, salió el 11 de noviembre de 2026.',
-  );
+  const original = page
+    .getByRole('region', { name: 'Sobre esta entrada' })
+    .getByRole('link', { name: 'Leer el original, del 11 de noviembre de 2026' });
+  await expect(original).toHaveAttribute('href', '/precrease/the-work-before-the-shape');
+  await expect(original).toHaveAttribute('hreflang', 'en');
   await expect(page.locator('[data-readers]')).toHaveAttribute('data-slug', 'the-work-before-the-shape');
   await expect(page.locator(switchInMast)).toHaveAttribute('href', '/precrease/the-work-before-the-shape');
   await page.goto('/precrease/the-work-before-the-shape');
@@ -164,7 +166,7 @@ test('a Spanish edition has its own URL, its pair, and the original’s counts',
     'href',
     '/es/precrease/el-trabajo-antes-de-la-forma',
   );
-  await expect(page.locator('.edition')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'About this post' })).not.toContainText('Original');
 });
 
 test('the Spanish essay’s demos speak Spanish', async ({ page }) => {

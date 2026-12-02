@@ -151,6 +151,8 @@ test('the component table lists every component, linked to its file', async ({ p
   const summary = (await table.locator('.summary').textContent())!;
   const count = Number(/^(\d+) components/.exec(summary)?.[1]);
   await expect(rows).toHaveCount(count);
+  // Past the ten most used, the rest are folded away until asked for.
+  await table.locator('details.rest summary').click();
   await expect(table.getByRole('link', { name: 'PostCard', exact: true })).toHaveAttribute(
     'href',
     /\/blob\/main\/src\/components\/precrease\/PostCard\.astro$/,

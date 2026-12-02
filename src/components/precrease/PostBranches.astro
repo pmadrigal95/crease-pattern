@@ -1,0 +1,85 @@
+---
+/**
+ * Where a post sits in the topic tree, one branch per topic it carries: "Systems › Concurrency".
+ * A list places posts by their branch, never by a bare number (doc 32, the decision of #125; doc 41).
+ */
+import { copyFor } from '../../i18n/dictionary';
+import { langOf } from '../../i18n/routing';
+import { topicHref } from '../../lib/precrease';
+import { pathTo } from '../../lib/precrease-tree';
+import { topicsFor } from '../../lib/taxonomy';
+
+interface Props {
+  topics: readonly string[];
+  /** Each topic links to its page (a post's head); in a list whose row is the link, they don't. */
+  linked?: boolean;
+  /** The list's accessible name, when not "Topics" (a post's head says "Topic path"). */
+  label?: string;
+}
+const { linked = false } = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const tree = topicsFor(lang);
+const label = Astro.props.label ?? copyFor(lang).precrease.collection.branches;
+const branches = Astro.props.topics.map((id) =>
+  pathTo(tree, id).map((t) => ({ name: t.label, href: topicHref(t.id, lang) })),
+);
+---
+
+<ul class="post-branches" aria-label={label} data-inspect="PostBranches">
+  {branches.map((path) => (
+    <li>
+      {path.map(({ name, href }, i) => (
+        <>
+          {i > 0 && <span aria-hidden="true">›</span>}
+          {linked ? (
+            <a class:list={{ last: i === path.length - 1 }} href={href}>
+              {name}
+            </a>
+          ) : i === path.length - 1 ? (
+            <b>{name}</b>
+          ) : (
+            <span>{name}</span>
+          )}
+        </>
+      ))}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .post-branches {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 500 var(--size-xs) / 1.35 var(--font-mono);
+    color: var(--color-mute);
+  }
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  b,
+  a.last {
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+  /* A link is at least 24px tall (WCAG 2.2, target size). */
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: inherit;
+    text-decoration: none;
+  }
+  li:has(a) {
+    align-items: center;
+    gap: 2px 6px;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>
