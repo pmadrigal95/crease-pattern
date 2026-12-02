@@ -59,18 +59,11 @@ export const getStaticPaths = localeStaticPaths;
 </PageLayout>
 
 <script>
-  // The plan follows the reading: the region of the sheet crossing the middle of the view is
-  // filled. Progressive: without it the plan still links to every sheet.
+  // The plan follows the reading: the region of the sheet being read (its top past 40% of the
+  // view, src/lib/reading-spy.ts) is filled. Progressive: without it the plan still links to every
+  // sheet.
+  import { followReading } from '../../lib/reading-spy';
   const regions = [...document.querySelectorAll<SVGAElement>('[data-plan]')];
   const sheets = [...document.querySelectorAll<HTMLElement>('[data-sheet]')];
-  const spy = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        const i = sheets.indexOf(e.target as HTMLElement);
-        regions.forEach((r, k) => r.classList.toggle('on', k === i));
-      }),
-    { rootMargin: '-40% 0px -55% 0px' },
-  );
-  sheets.forEach((s) => spy.observe(s));
+  followReading(sheets, 0.4, (i) => regions.forEach((r, k) => r.classList.toggle('on', k === i)));
 </script>
