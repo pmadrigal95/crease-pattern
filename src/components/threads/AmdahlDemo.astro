@@ -7,7 +7,7 @@
  */
 import { copyFor, fill } from '../../i18n/dictionary';
 import { bestPoint, costCurve, speedupPath, type ChartFrame } from '../../lib/threads/essay';
-import { formatDecimal } from '../../lib/format';
+import { formatDecimal, formatMsPrecise } from '../../lib/format';
 import { langOf } from '../../i18n/routing';
 const lang = langOf(Astro.currentLocale);
 const copy = copyFor(Astro.currentLocale);
@@ -56,7 +56,7 @@ const { d, x, y } = speedupPath(points, frame);
   </svg>
   <label class="control">
     <span>
-      {t.costLabel}: <output data-cost-out>{formatDecimal(DEFAULT_COST, lang)} ms</output>
+      {t.costLabel}: <output data-cost-out>{formatMsPrecise(DEFAULT_COST, lang)}</output>
     </span>
     <input type="range" min="0" max="10" step="0.5" value={DEFAULT_COST} data-cost />
   </label>
@@ -129,9 +129,12 @@ const { d, x, y } = speedupPath(points, frame);
 </style>
 
 <script>
-  import { formatDecimal } from '../../lib/format';
+  import { formatDecimal, formatMsPrecise } from '../../lib/format';
   import { fill } from '../../lib/template';
   import { bestPoint, costCurve, speedupPath } from '../../lib/threads/essay';
+  import { langOf } from '../../i18n/routing';
+  // The page's language: numbers that change here read as the server wrote them.
+  const lang = langOf(document.documentElement.lang);
 
   const frame = { width: 560, height: 220, pad: 28, maxX: 16, maxY: 4 };
 
@@ -151,8 +154,8 @@ const { d, x, y } = speedupPath(points, frame);
       curve.setAttribute('d', d);
       dot.setAttribute('cx', String(x(best.threads)));
       dot.setAttribute('cy', String(y(best.speedup)));
-      out.textContent = `${formatDecimal(cost)} ms`;
-      readout.textContent = fill(t.best, { times: formatDecimal(best.speedup), threads: best.threads });
+      out.textContent = formatMsPrecise(cost, lang);
+      readout.textContent = fill(t.best, { times: formatDecimal(best.speedup, lang), threads: best.threads });
     };
     input.addEventListener('input', draw);
   }

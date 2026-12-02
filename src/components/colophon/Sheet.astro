@@ -9,7 +9,7 @@
 import { buildFacts } from '../../lib/build-facts';
 import { copyFor, fill } from '../../i18n/dictionary';
 import { langOf } from '../../i18n/routing';
-import { formatDecimal, formatNumber, padNumber } from '../../lib/format';
+import { formatDecimal, formatKb, formatNumber, padNumber } from '../../lib/format';
 
 type Back = 'architecture' | 'design' | 'scene' | 'portrait' | 'quality' | 'hosting' | 'licences';
 interface Props {
@@ -24,7 +24,7 @@ const lang = langOf(Astro.currentLocale);
 const t = copyFor(lang).colophonPage;
 const b = t.backs;
 const f = buildFacts();
-const kb = (v: number) => `${formatDecimal(v, lang)} KB`;
+const kb = (v: number) => formatKb(v, lang);
 const num = (v: number) => formatNumber(v, lang);
 
 /** Each back: the files that build the section, and what they measure. */

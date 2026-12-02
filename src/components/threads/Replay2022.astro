@@ -246,8 +246,8 @@ Astro.csp?.insertScriptResource("'wasm-unsafe-eval'");
 
 <script>
   import { fill } from '../../lib/template';
-  import { formatDecimal } from '../../lib/format';
-  import type { Lang } from '../../i18n/routing';
+  import { formatDecimal, formatMsPrecise, formatSpeedup } from '../../lib/format';
+  import { langOf } from '../../i18n/routing';
   import { canRun2022, time2022, type Timed2022 } from '../../lib/threads/solver-2022';
 
   interface Strings {
@@ -266,7 +266,7 @@ Astro.csp?.insertScriptResource("'wasm-unsafe-eval'");
     const t = JSON.parse(root.dataset.strings ?? '{}') as Strings;
     // From the page, not from i18n/routing: importing it here split it into a chunk of its own,
     // which every page's on-demand budget then paid for.
-    const lang = (root.dataset.lang ?? 'en') as Lang;
+    const lang = langOf(root.dataset.lang);
     const controls = root.querySelector<HTMLFieldSetElement>('[data-controls]')!;
     const button = root.querySelector<HTMLButtonElement>('[data-run]')!;
     const readout = root.querySelector<HTMLElement>('[data-readout]')!;
@@ -296,11 +296,11 @@ Astro.csp?.insertScriptResource("'wasm-unsafe-eval'");
       for (const x of results) {
         const li = row(x.version);
         li.querySelector('[data-fill]')!.setAttribute('width', ((x.ms / slowest) * 100).toFixed(1));
-        li.querySelector('[data-time]')!.textContent = `${formatDecimal(x.ms, lang)} ms`;
+        li.querySelector('[data-time]')!.textContent = formatMsPrecise(x.ms, lang);
         const speed = li.querySelector<HTMLElement>('[data-speed]')!;
         if (x.version === 'pthreads') {
           const times = serial.ms / x.ms;
-          speed.textContent = `${formatDecimal(times, lang)}×`;
+          speed.textContent = formatSpeedup(times, lang);
           speed.classList.toggle('slower', times < 1);
           readout.textContent = fill(times < 1 ? t.slower : t.faster, {
             count: count(x.threads),

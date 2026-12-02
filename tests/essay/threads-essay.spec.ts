@@ -123,6 +123,14 @@ test('no Content Security Policy violations, demos included', async ({ page }) =
   expect(violations).toEqual([]);
 });
 
+test('numbers the demos rewrite read in the page language', async ({ page }) => {
+  await page.goto('/es/precrease/cuando-los-hilos-valen-la-pena');
+  const cost = page.locator('[data-cost]');
+  await cost.scrollIntoViewIfNeeded();
+  await cost.fill('2.5');
+  await expect(page.locator('[data-cost-out]')).toHaveText('2,5 ms');
+});
+
 test('the essay cites Amdahl and Gustafson as sources', async ({ page }) => {
   await page.goto(essay);
   const refs = page.getByRole('region', { name: 'References' });

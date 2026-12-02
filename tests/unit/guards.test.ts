@@ -62,6 +62,20 @@ describe('guards', () => {
     ).toEqual([]);
   });
 
+  // A measure written by hand ("${x.toFixed(1)} KB", "${Math.round(ms)} ms") reads in English on
+  // every page and drifts from the site's rounding. CSS values (`${x}px`, no space) stay allowed.
+  test('measures shown to people go through lib/format.ts', () => {
+    const found = offenders(
+      /(toFixed\([^)]*\)|Math\.round\([^)]*\)!?|formatDecimal\([^)]*\)|formatNumber\([^)]*\))\} ?(ms|KB|px|×)|\} (ms|KB|px)`/,
+      {
+        'lib/format.ts': 'the one place that formats',
+      },
+    );
+    expect(found, 'Use formatMs, formatMsPrecise, formatKb, formatPx, formatBox or formatSpeedup').toEqual(
+      [],
+    );
+  });
+
   // A shadow layer that blurs (its third length isn't 0) in the ink color. A 1px ring in ink is a
   // border, and stays allowed.
   const BLURRED_INK =

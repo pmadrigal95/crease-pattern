@@ -18,6 +18,8 @@ import { useViews } from './use-views';
 import InspectorViews from './InspectorViews.vue';
 import InspectorIdentity from './InspectorIdentity.vue';
 import { fill } from '../../lib/template';
+import { formatBox, formatDecimal, formatKb, formatMs, formatScore } from '../../lib/format';
+import { langOf } from '../../i18n/routing';
 import type { Copy } from '../../i18n/dictionary';
 
 /** The panel's strings in the page's language, from the Inspect button (Masthead.astro). */
@@ -41,6 +43,8 @@ export interface Manifest {
 
 const props = defineProps<{ manifest: Manifest; openedAt: number; strings: InspectorStrings }>();
 const t = props.strings;
+/** The page's language: the panel's numbers read the way its words do. */
+const lang = langOf(document.documentElement.lang);
 const emit = defineEmits<{ close: [] }>();
 // The walkthrough points at the page itself, so the panel steps aside first.
 const walk = () => {
@@ -96,7 +100,7 @@ const details = computed(() => {
   const root = getComputedStyle(document.documentElement);
   return {
     ...p,
-    size: `${Math.round(rect.width)} × ${Math.round(rect.height)} px`,
+    size: formatBox(rect.width, rect.height, lang),
     source: `${props.manifest.repository}/blob/${props.manifest.commit || 'main'}/${p.file}`,
     contrast,
     contrastPasses: contrast ? contrast.ratio >= (contrast.large ? 3 : 4.5) : true,
@@ -215,15 +219,15 @@ onBeforeUnmount(() => {
   removeEventListener('resize', place);
 });
 
-const ms = (v: number | null) => (v === null ? null : `${Math.round(v)} ms`);
-const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
+const ms = (v: number | null) => (v === null ? null : formatMs(v, lang));
+const kb = (bytes: number) => formatKb(bytes / 1024, lang);
 const metrics = computed(() => [
   {
     name: 'LCP',
     value: ms(vitals.value.lcp),
     good: vitals.value.lcp !== null && vitals.value.lcp <= GOOD.lcp,
   },
-  { name: 'CLS', value: vitals.value.cls.toFixed(3), good: vitals.value.cls <= GOOD.cls },
+  { name: 'CLS', value: formatScore(vitals.value.cls, lang), good: vitals.value.cls <= GOOD.cls },
   {
     name: 'INP',
     value: ms(vitals.value.inp),
@@ -323,7 +327,7 @@ const metrics = computed(() => [
             <template v-if="details.contrast">
               {{
                 fill(details.contrastPasses ? t.contrastPass : t.contrastFail, {
-                  ratio: details.contrast.ratio.toFixed(1),
+                  ratio: formatDecimal(details.contrast.ratio, lang),
                 })
               }}
             </template>
