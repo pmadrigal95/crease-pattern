@@ -147,9 +147,12 @@ export const openCoachmark = (options: {
   const keys = (e: KeyboardEvent) => {
     if (e.key === 'Escape') options.onClose();
   };
-  addEventListener('scroll', follow, { passive: true });
-  addEventListener('resize', follow);
-  addEventListener('keydown', keys);
+  // One signal ends the card's listeners when it closes.
+  const listening = new AbortController();
+  const { signal } = listening;
+  addEventListener('scroll', follow, { passive: true, signal });
+  addEventListener('resize', follow, { signal });
+  addEventListener('keydown', keys, { signal });
 
   return {
     show: (next, content, quiet = false) => {
@@ -172,9 +175,7 @@ export const openCoachmark = (options: {
     },
     close: () => {
       cancelAnimationFrame(frame);
-      removeEventListener('scroll', follow);
-      removeEventListener('resize', follow);
-      removeEventListener('keydown', keys);
+      listening.abort();
       parts.card.remove();
       ring.remove();
     },

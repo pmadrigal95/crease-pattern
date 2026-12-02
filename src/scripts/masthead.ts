@@ -17,16 +17,15 @@ try {
     void import('../components/site/walkthrough').then((m) => m.resumeWalkthrough());
   else if (localStorage.getItem('pm.tips') === null) {
     const firsts = ['scroll', 'pointerdown', 'keydown', 'pointermove'] as const;
-    let armed = false;
+    const listening = new AbortController();
     const arm = (e?: Event) => {
       // A pointermove with no movement is the page changing under a resting pointer (hero3d.ts).
       if (e instanceof PointerEvent && e.type === 'pointermove' && !e.movementX && !e.movementY) return;
-      if (armed) return;
-      armed = true;
-      for (const type of firsts) removeEventListener(type, arm);
+      if (listening.signal.aborted) return;
+      listening.abort();
       setTimeout(() => void import('../components/site/first-tip').then((m) => m.showFirstHelp()), 1200);
     };
-    for (const type of firsts) addEventListener(type, arm, { passive: true });
+    for (const type of firsts) addEventListener(type, arm, { passive: true, signal: listening.signal });
     const later = () => setTimeout(arm, 3500);
     if (document.readyState === 'complete') later();
     else addEventListener('load', later, { once: true });

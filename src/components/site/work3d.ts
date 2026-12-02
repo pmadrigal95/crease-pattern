@@ -183,19 +183,18 @@ const floatAndTurn = (stage: HTMLElement, holder: Group, render: () => void) => 
     turn.letGo = performance.now();
     wake();
   };
-  stage.addEventListener('pointerdown', grab);
-  stage.addEventListener('pointermove', drag);
-  stage.addEventListener('pointerup', release);
-  stage.addEventListener('pointercancel', release);
+  const listening = new AbortController();
+  const { signal } = listening;
+  stage.addEventListener('pointerdown', grab, { signal });
+  stage.addEventListener('pointermove', drag, { signal });
+  stage.addEventListener('pointerup', release, { signal });
+  stage.addEventListener('pointercancel', release, { signal });
   return () => {
     seen.disconnect();
     inspecting.disconnect();
     loop.stop();
     stage.classList.remove('turnable');
-    stage.removeEventListener('pointerdown', grab);
-    stage.removeEventListener('pointermove', drag);
-    stage.removeEventListener('pointerup', release);
-    stage.removeEventListener('pointercancel', release);
+    listening.abort();
   };
 };
 

@@ -82,17 +82,16 @@ export const foldGestures = (surface: HTMLElement, shape: Shape, change: (live: 
       }, KEY_HOLD);
   };
 
-  surface.addEventListener('pointerdown', down);
-  surface.addEventListener('pointermove', move);
-  surface.addEventListener('pointerup', up);
-  surface.addEventListener('pointercancel', up);
-  addEventListener('keydown', key);
+  // One signal ends every listener below.
+  const listening = new AbortController();
+  const { signal } = listening;
+  surface.addEventListener('pointerdown', down, { signal });
+  surface.addEventListener('pointermove', move, { signal });
+  surface.addEventListener('pointerup', up, { signal });
+  surface.addEventListener('pointercancel', up, { signal });
+  addEventListener('keydown', key, { signal });
   return () => {
     clearTimeout(settle);
-    surface.removeEventListener('pointerdown', down);
-    surface.removeEventListener('pointermove', move);
-    surface.removeEventListener('pointerup', up);
-    surface.removeEventListener('pointercancel', up);
-    removeEventListener('keydown', key);
+    listening.abort();
   };
 };
