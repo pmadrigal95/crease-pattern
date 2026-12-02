@@ -13,16 +13,15 @@
  * the first frame of the 3D scene (src/components/inspector/scene3d.ts), which takes over this same
  * square when it loads and folds the same geometry for real.
  */
-import { MODEL_IDS, models } from '../../lib/origami/models';
+import { MODEL_IDS } from '../../lib/origami/models';
 import { spriteHref } from '../../lib/origami/sprite';
 import { VIEWBOX } from '../../lib/origami/marks';
 import { copyFor } from '../../i18n/dictionary';
+import HeroFoldCard from './HeroFoldCard.astro';
 const copy = copyFor(Astro.currentLocale);
 
 const t = copy.home.hero.fold;
 const strings = JSON.stringify({ folded: t.folded, unfolded: t.unfolded });
-// Each figure's real numbers, from the geometry the scene folds: one hinge per facet but the first.
-const card = MODEL_IDS.map((id) => ({ id, facets: models[id].fold.faces.length }));
 ---
 
 <figure class="hero-fold" data-hero-fold data-strings={strings} data-inspect="HeroFold">
@@ -40,34 +39,7 @@ const card = MODEL_IDS.map((id) => ({ id, facets: models[id].fold.faces.length }
       </g>
     </svg>
   </div>
-  <div class="card origami">
-    {card.map(({ id, facets }) => (
-      <div class={`o-model o-${id}`}>
-        <p class="name">{t.figures[id]}</p>
-        <dl class="counts">
-          <div>
-            <dd>{facets}</dd>
-            <dt>{t.facets}</dt>
-          </div>
-          <div>
-            <dd>{facets - 1}</dd>
-            <dt>{t.hinges}</dt>
-          </div>
-          <div>
-            <dd>1</dd>
-            <dt>{t.sheet}</dt>
-          </div>
-        </dl>
-      </div>
-    ))}
-    <div class="key">
-      <p class="legend" aria-hidden="true">
-        <span class="mountain">{t.mountain}</span>
-        <span class="valley">{t.valley}</span>
-      </p>
-      <p class="drag">{t.drag}</p>
-    </div>
-  </div>
+  <HeroFoldCard />
   <div class="scale" hidden data-scale>
     <span class="end on" data-end="interface">
       {t.interface}
@@ -157,78 +129,6 @@ const card = MODEL_IDS.map((id) => ({ id, facets: models[id].fold.faces.length }
     opacity: var(--t);
     transform: scale(calc(0.9 + var(--t) * 0.1));
   }
-  /* The figure's card: its name, its real numbers and how to read its folds. */
-  .card {
-    display: grid;
-    gap: var(--space-2);
-    margin-top: var(--space-4);
-  }
-  .name {
-    margin: 0;
-    font-weight: 600;
-    font-size: var(--size-md);
-    color: var(--color-ink);
-  }
-  .counts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-6);
-    margin: var(--space-1) 0 0;
-  }
-  .counts div {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-1);
-  }
-  .counts dd {
-    margin: 0;
-    font: 600 var(--size-md) var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    color: var(--color-ink);
-  }
-  .counts dt {
-    font: var(--type-caption);
-    color: var(--color-mute);
-  }
-  .legend {
-    display: flex;
-    gap: var(--space-4);
-    margin: 0;
-    font: var(--type-caption);
-    color: var(--color-mute);
-  }
-  .legend span::before {
-    content: '';
-    display: inline-block;
-    width: 18px;
-    margin-right: var(--space-1);
-    vertical-align: middle;
-    border-top: 2px solid var(--color-accent-ui);
-  }
-  .legend .valley::before {
-    border-top-style: dashed;
-  }
-  /* The legend and the drag hint share a row, so the hint appearing never moves the slider. */
-  .key {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-  }
-  /* Only once the figure is 3D can it be turned. */
-  .drag {
-    visibility: hidden;
-    opacity: 0;
-    margin: 0;
-    font: var(--type-caption);
-    color: var(--color-mute);
-    transition: opacity var(--motion-base) ease-out;
-  }
-  .scene-3d .drag {
-    visibility: visible;
-    opacity: 1;
-  }
-
   .scale {
     display: grid;
     grid-template-columns: auto 1fr auto;

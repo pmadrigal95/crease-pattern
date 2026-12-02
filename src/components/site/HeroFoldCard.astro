@@ -1,0 +1,115 @@
+---
+/**
+ * The hero figure's card (HeroFold.astro): its name, its real numbers and how to read its folds.
+ * The numbers come from the geometry the 3D scene folds: one hinge per facet but the first. Every
+ * identity's card is here; src/styles/origami.css shows the one whose figure is on (the `origami`
+ * and `o-*` classes). The drag hint shows only once the figure is 3D and can be turned.
+ */
+import { MODEL_IDS, models } from '../../lib/origami/models';
+import { copyFor } from '../../i18n/dictionary';
+
+const t = copyFor(Astro.currentLocale).home.hero.fold;
+const card = MODEL_IDS.map((id) => ({ id, facets: models[id].fold.faces.length }));
+---
+
+<div class="card origami">
+  {card.map(({ id, facets }) => (
+    <div class={`o-model o-${id}`}>
+      <p class="name">{t.figures[id]}</p>
+      <dl class="counts">
+        <div>
+          <dd>{facets}</dd>
+          <dt>{t.facets}</dt>
+        </div>
+        <div>
+          <dd>{facets - 1}</dd>
+          <dt>{t.hinges}</dt>
+        </div>
+        <div>
+          <dd>1</dd>
+          <dt>{t.sheet}</dt>
+        </div>
+      </dl>
+    </div>
+  ))}
+  <div class="key">
+    <p class="legend" aria-hidden="true">
+      <span class="mountain">{t.mountain}</span>
+      <span class="valley">{t.valley}</span>
+    </p>
+    <p class="drag">{t.drag}</p>
+  </div>
+</div>
+
+<style>
+  .card {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+  .name {
+    margin: 0;
+    font-weight: 600;
+    font-size: var(--size-md);
+    color: var(--color-ink);
+  }
+  .counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-6);
+    margin: var(--space-1) 0 0;
+  }
+  .counts div {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-1);
+  }
+  .counts dd {
+    margin: 0;
+    font: 600 var(--size-md) var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+  .counts dt {
+    font: var(--type-caption);
+    color: var(--color-mute);
+  }
+  .legend {
+    display: flex;
+    gap: var(--space-4);
+    margin: 0;
+    font: var(--type-caption);
+    color: var(--color-mute);
+  }
+  .legend span::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    margin-right: var(--space-1);
+    vertical-align: middle;
+    border-top: 2px solid var(--color-accent-ui);
+  }
+  .legend .valley::before {
+    border-top-style: dashed;
+  }
+  /* The legend and the drag hint share a row, so the hint appearing never moves the slider. */
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+  /* Only once the figure is 3D can it be turned. */
+  .drag {
+    visibility: hidden;
+    opacity: 0;
+    margin: 0;
+    font: var(--type-caption);
+    color: var(--color-mute);
+    transition: opacity var(--motion-base) ease-out;
+  }
+  :global(.scene-3d) .drag {
+    visibility: visible;
+    opacity: 1;
+  }
+</style>

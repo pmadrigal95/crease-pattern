@@ -1,0 +1,118 @@
+---
+/**
+ * The identities as their papers, in "This site, measured" (WorkReadout.astro): each one's
+ * background, surface, accent and ink (src/generated/tokens.json), day or night as the page is.
+ * Real buttons: a click switches to that identity with the Inspector's own code, loaded on the
+ * first click so the page's first load doesn't carry it; the pressed one is whichever is on,
+ * whoever changed it.
+ */
+import tokens from '../../generated/tokens.json';
+import { allVisualDirections } from '../../config/visual-direction';
+import { copyFor } from '../../i18n/dictionary';
+
+const copy = copyFor(Astro.currentLocale);
+type Palette = Record<'bg' | 'surface' | 'ink' | 'accent', string>;
+const palettes = tokens.directions as Record<string, { light: Palette; dark: Palette }>;
+---
+
+{allVisualDirections.map((direction) => (
+  <button type="button" class="paper" aria-pressed="false" data-paper={direction}>
+    <svg viewBox="0 0 80 20" aria-hidden="true">
+      {(['light', 'dark'] as const).map((mode) => {
+        const p = palettes[direction]![mode];
+        return (
+          <g class={mode}>
+            <rect width="16" height="20" fill={p.bg} />
+            <rect x="16" width="16" height="20" fill={p.surface} />
+            <rect x="32" width="30" height="20" fill={p.accent} />
+            <rect x="62" width="18" height="20" fill={p.ink} />
+          </g>
+        );
+      })}
+    </svg>
+    {copy.identities[direction]}
+  </button>
+))}
+
+<script>
+  import type { VisualDirection } from '../../config/visual-direction';
+  const papers = document.querySelectorAll<HTMLButtonElement>('[data-paper]');
+  const show = () => {
+    const current = document.documentElement.getAttribute('data-direction');
+    for (const paper of papers) paper.setAttribute('aria-pressed', String(paper.dataset.paper === current));
+  };
+  for (const paper of papers)
+    paper.addEventListener('click', (e) => {
+      void import('../inspector/identity').then((m) =>
+        m.setDirection(paper.dataset.paper as VisualDirection, { x: e.clientX, y: e.clientY }),
+      );
+    });
+  new MutationObserver(show).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-direction'],
+  });
+  show();
+</script>
+
+<style>
+  .paper {
+    display: grid;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-2);
+    border: 0;
+    border-radius: 10px;
+    background: var(--color-surface);
+    box-shadow: inset 0 0 0 1px var(--color-rule);
+    color: var(--color-ink);
+    font: 600 var(--size-xs) / 1.2 var(--font-sans);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      transform var(--motion-fast) var(--motion-ease-out),
+      box-shadow var(--motion-fast) var(--motion-ease-out);
+  }
+  .paper svg {
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .paper[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 2px var(--color-accent-ui);
+  }
+  .paper:focus-visible {
+    outline: 2px solid var(--color-accent-ui);
+    outline-offset: 3px;
+  }
+  @media (hover: hover) {
+    .paper:hover {
+      transform: translateY(-2px);
+    }
+  }
+  .paper .dark {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .paper .dark {
+    display: inline;
+  }
+  :global(:root[data-theme='dark']) .paper .light {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .paper .dark {
+      display: inline;
+    }
+    :global(:root:not([data-theme='light'])) .paper .light {
+      display: none;
+    }
+  }
+  .paper svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .paper {
+      transition: none;
+    }
+  }
+</style>
