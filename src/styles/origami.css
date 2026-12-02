@@ -71,12 +71,12 @@
   --origami-dark: var(--color-ink);
 }
 :root[data-theme='dark'] {
-  --origami-paper: color-mix(in oklab, var(--color-ink) 90%, var(--color-surface));
+  --origami-paper: var(--origami-paper-night);
   --origami-dark: var(--color-bg);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --origami-paper: color-mix(in oklab, var(--color-ink) 90%, var(--color-surface));
+    --origami-paper: var(--origami-paper-night);
     --origami-dark: var(--color-bg);
   }
 }
