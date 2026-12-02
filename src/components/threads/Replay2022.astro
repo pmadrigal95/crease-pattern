@@ -23,7 +23,7 @@ Astro.csp?.insertScriptResource("'wasm-unsafe-eval'");
 ---
 
 <figure
-  class="replay-2022"
+  class="replay-2022 demo-plate"
   data-replay-2022
   data-lang={langOf(Astro.currentLocale)}
   data-strings={JSON.stringify(r)}
@@ -90,16 +90,6 @@ Astro.csp?.insertScriptResource("'wasm-unsafe-eval'");
 </figure>
 
 <style>
-  .replay-2022 {
-    display: grid;
-    gap: var(--space-4);
-    margin: var(--space-8) 0;
-    padding: var(--space-6);
-    border-radius: 20px;
-    background: var(--color-surface);
-    box-shadow: inset 0 0 0 1px var(--color-rule);
-    font-family: var(--font-sans);
-  }
   .readout {
     margin: 0;
     font-size: var(--size-lg);

@@ -63,6 +63,11 @@
     "none": { "$type": "dimension", "$value": "0" },
     "control": { "$type": "dimension", "$value": "3px", "$description": "Buttons" },
     "panel": { "$type": "dimension", "$value": "8px", "$description": "Floating panels and cards" },
+    "plate": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "Plates that hold a demo or a card on a page"
+    },
     "pill": { "$type": "dimension", "$value": "999px", "$description": "Tags and toggles" }
   },
   "motion": {

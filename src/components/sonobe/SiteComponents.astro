@@ -21,7 +21,7 @@ const [shown, folded] = [components.slice(0, SHOWN), components.slice(SHOWN)];
 const fileHref = (path: string) => `${site.repository}/blob/main/${path}`;
 ---
 
-<figure class="site-components" data-inspect="SiteComponents">
+<figure class="site-components demo-plate" data-inspect="SiteComponents">
   <p class="summary">
     {fill(t.summary, {
       components: formatNumber(totals.components, lang),
@@ -88,16 +88,6 @@ const fileHref = (path: string) => `${site.repository}/blob/main/${path}`;
 </figure>
 
 <style>
-  .site-components {
-    display: grid;
-    gap: var(--space-4);
-    margin: var(--space-8) 0;
-    padding: var(--space-6);
-    border-radius: 20px;
-    background: var(--color-surface);
-    box-shadow: inset 0 0 0 1px var(--color-rule);
-    font-family: var(--font-sans);
-  }
   .summary {
     margin: 0;
     font-size: var(--size-md);

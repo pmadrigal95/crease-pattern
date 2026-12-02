@@ -16,7 +16,7 @@ const idle = split.filter((cols) => cols.length === 0).length;
 ---
 
 <figure
-  class="granularity"
+  class="granularity demo-plate"
   data-granularity
   data-columns={COLUMNS}
   data-strings={JSON.stringify({ idle: t.idle, allBusy: t.allBusy })}
@@ -44,16 +44,6 @@ const idle = split.filter((cols) => cols.length === 0).length;
 </figure>
 
 <style>
-  .granularity {
-    display: grid;
-    gap: var(--space-4);
-    margin: var(--space-8) 0;
-    padding: var(--space-6);
-    border-radius: 20px;
-    background: var(--color-surface);
-    box-shadow: inset 0 0 0 1px var(--color-rule);
-    font-family: var(--font-sans);
-  }
   .readout {
     margin: 0;
     font-size: var(--size-md);

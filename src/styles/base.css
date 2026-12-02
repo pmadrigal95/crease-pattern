@@ -199,6 +199,20 @@
     color: var(--color-mute);
     margin: 0 0 var(--space-4);
   }
+  /* The plate every essay demo sits on (src/components/sonobe, src/components/threads): one sheet
+     of surface paper with a hairline edge. A demo's own rule adds its layout and always wins
+     (component styles are unlayered). Last in this layer: inside .prose it must win over
+     `.prose > *`, whose margin has the same specificity. */
+  .demo-plate {
+    display: grid;
+    gap: var(--space-4);
+    margin: var(--space-8) 0;
+    padding: var(--space-6);
+    border-radius: var(--radius-plate);
+    background: var(--color-surface);
+    box-shadow: inset 0 0 0 1px var(--color-rule);
+    font-family: var(--font-sans);
+  }
 }
 
 @layer utilities {
