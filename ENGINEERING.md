@@ -112,7 +112,7 @@ skills before it ships; AGENTS.md says the same to coding agents.
 ESLint enforces them on every change (eslint.config.ts): a file stays under 400 lines, a function
 under 100, a block under 5 levels deep, a function under 12 branches and 5 parameters. Past a
 limit, split by job: a component into the parts a reader would name (PostReaders: ShareSheet,
-PostComments, FoldedCorner), a function into the steps it already narrates in comments. Don't
+PostComments, FoldToFigure), a function into the steps it already narrates in comments. Don't
 raise the number.
 
 ## Browser scripts
@@ -141,6 +141,9 @@ raise the number.
 - No `style` attributes: the CSP forbids them. Dynamic values go through custom properties set from
   script (`el.style.setProperty`) or SVG presentation attributes.
 - Motion uses tokens, respects `prefers-reduced-motion`, and never animates layout properties.
+- A paper object (a note, a title block, a card) declares `background-image: var(--material)` and
+  `background-size: var(--material-size)`; which paper each identity and theme gets, if any, is
+  decided once in `src/styles/materials.css`. The page itself never carries a texture.
 - Scroll-driven animations set `animation-timeline` where the minifier can't fold it into the
   `animation` shorthand (a separate rule, or the timeline through a custom property): browsers reject
   a shorthand that carries a timeline, and the whole declaration is lost.
@@ -158,13 +161,15 @@ raise the number.
 
 ## Tests
 
-| Kind    | Where                       | What it proves                                                                                        |
-| ------- | --------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Unit    | `tests/unit`                | `lib` logic, content schemas, token contrast                                                          |
-| Guards  | `tests/unit/guards.test.ts` | Rules that break one file at a time: formatting outside `format.ts`, debug code                       |
-| E2E     | `tests/e2e`                 | axe in every identity and theme, privacy, the Inspector, no overflow on phones                        |
-| Visual  | `tests/visual` (local)      | A refactor changes nothing visible: `npm run test:visual -- --update-snapshots` before, compare after |
-| Budgets | `scripts/check-*.ts`        | JavaScript and file sizes                                                                             |
+| Kind       | Where                       | What it proves                                                                                                                                                                    |
+| ---------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit       | `tests/unit`                | `lib` logic, content schemas, token contrast                                                                                                                                      |
+| Guards     | `tests/unit/guards.test.ts` | Rules that break one file at a time: formatting outside `format.ts`, debug code, shadows mixed from ink, scroll timelines outside a variable, paper tiles outside `materials.css` |
+| E2E        | `tests/e2e`                 | axe in every identity and theme, privacy, the Inspector, layouts at real device sizes                                                                                             |
+| Visual     | `tests/visual` (local)      | A refactor changes nothing visible: `pnpm test:visual -- --update-snapshots` before, compare after                                                                                |
+| Essays     | `tests/essay`               | The essays and page transitions, served as Cloudflare serves them (cross-origin isolation, real threads)                                                                          |
+| Budgets    | `scripts/check-*.ts`        | JavaScript and file sizes                                                                                                                                                         |
+| Lighthouse | `lighthouserc*.json`        | Performance, accessibility, best practices and SEO scores, LCP, CLS, TBT and initial JavaScript                                                                                   |
 
 A guard's header comment says what went wrong without it. A new exception names its reason.
 
@@ -172,8 +177,9 @@ A guard's header comment says what went wrong without it. A new exception names 
 
 ```bash
 pnpm format:check && pnpm lint && pnpm check && pnpm test
-pnpm build && pnpm check:budgets
-pnpm test:e2e     # local too: CI is not the first place a failure should show up
+pnpm build && pnpm check:sizes && pnpm check:budgets
+pnpm test:e2e && pnpm test:e2e:essay   # local too: CI is not the first place a failure should show up
+pnpm lighthouse   # a single slow run can fail TBT on a busy machine: re-run before suspecting the change
 ```
 
 Commits use conventional prefixes (`feat:`, `fix:`, `docs:`, `ci:`, `chore:`, `refactor:`).
