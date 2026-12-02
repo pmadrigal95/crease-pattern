@@ -518,6 +518,9 @@
       "toggle": "Show margin note",
       "start": "Margin note: "
     },
+    "table": {
+      "label": "Table, scrolls sideways on a narrow screen"
+    },
     "readers": {
       "heading": "Readers",
       "kicker": "End of {number}",

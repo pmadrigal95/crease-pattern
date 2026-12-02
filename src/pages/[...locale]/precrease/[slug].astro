@@ -7,6 +7,7 @@ import PostCard from '../../../components/precrease/PostCard.astro';
 import PostBranches from '../../../components/precrease/PostBranches.astro';
 import TitleBlock from '../../../components/site/TitleBlock.astro';
 import MarginNote from '../../../components/precrease/MarginNote.astro';
+import ProseTable from '../../../components/precrease/ProseTable.astro';
 import PostToc from '../../../components/precrease/PostToc.astro';
 import PostReaders from '../../../components/precrease/PostReaders.astro';
 import PostReferences from '../../../components/precrease/PostReferences.astro';
@@ -130,7 +131,7 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
 
     <div class="wrap reading">
       <div class="prose body">
-        <Content components={{ MarginNote }} />
+        <Content components={{ MarginNote, table: ProseTable }} />
         <PostReferences references={data.references ?? []} />
         <PostReaders
           slug={post.key}
