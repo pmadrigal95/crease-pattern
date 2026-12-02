@@ -116,7 +116,7 @@
 .cm-dot {
   width: 6px;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-control);
   background: color-mix(in oklab, var(--color-mute) 45%, transparent);
   transition: width var(--motion-base) var(--motion-ease-out);
 }

@@ -1,0 +1,183 @@
+/* Identity and theme controls, the outline over the picked part, and room for the panel on wide
+   screens. */
+
+/* Identity and theme (M2c): native radios. Identities are paper samples, each showing its own
+   surface and inks; the theme is a segmented control. The radio itself stays for keyboard and
+   assistive tech, drawn by its label. */
+.inspector-panel .choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.inspector-panel .choice {
+  position: relative;
+  cursor: pointer;
+}
+
+/* The radio covers its whole sample, transparent: a click anywhere on it picks it. */
+.inspector-panel .choice input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.inspector-panel .choice:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent-ui);
+  outline-offset: 2px;
+}
+
+.inspector-panel .paper {
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+  background: var(--color-bg);
+}
+
+.inspector-panel .paper:has(input:checked) {
+  border-color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+
+.inspector-panel .sample {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 52px;
+  padding: var(--space-2);
+}
+
+.inspector-panel .sample::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-mute);
+  opacity: 0.45;
+  mask: var(--sample-tile) 0 0 / 220px 220px;
+}
+
+.inspector-panel [data-id='contour-lines'] {
+  --sample-tile: url('/textures/contours.svg');
+}
+
+.inspector-panel [data-id='basalt-glacier'] {
+  --sample-tile: url('/textures/basalt.svg');
+}
+
+.inspector-panel [data-id='washi-asagi'] {
+  --sample-tile: url('/textures/washi.svg');
+}
+
+.inspector-panel .paper .name {
+  padding: 0 var(--space-2);
+  font-size: var(--size-xs);
+  line-height: 1.25;
+}
+
+.inspector-panel .swatches {
+  position: relative;
+  display: inline-flex;
+}
+
+.inspector-panel .swatches span {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--color-rule);
+  border-radius: 50%;
+  margin-left: -3px;
+}
+
+.inspector-panel .swatches span:first-child {
+  margin-left: 0;
+}
+
+.inspector-panel .themes {
+  gap: 0;
+  margin-top: var(--space-3);
+}
+
+.inspector-panel .themes legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font: 500 var(--size-xs) var(--font-mono);
+  text-transform: lowercase;
+  color: var(--color-mute);
+}
+
+/* Three joined segments: one border, rounded at the ends. */
+.inspector-panel .themes .choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border: 1px solid var(--color-rule);
+  margin-left: -1px;
+}
+
+.inspector-panel .themes .choice:first-of-type {
+  margin-left: 0;
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+
+.inspector-panel .themes .choice:last-of-type {
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+.inspector-panel .themes .choice:has(input:checked) {
+  position: relative;
+  z-index: 1;
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+/* The outline drawn over the hovered or pinned part, in the DevTools content color. */
+.highlight {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 55;
+  pointer-events: none;
+  outline: 2px solid var(--color-accent-ui);
+  background: var(--color-bm-content);
+  transition:
+    transform var(--motion-fast) var(--motion-ease-out),
+    width var(--motion-fast) var(--motion-ease-out),
+    height var(--motion-fast) var(--motion-ease-out);
+}
+
+.highlight span {
+  position: absolute;
+  left: -2px;
+  bottom: 100%;
+  padding: 2px 6px;
+  background: var(--color-accent-ui);
+  color: var(--color-bg);
+  font: 600 var(--type-caption);
+  white-space: nowrap;
+}
+
+/* Wide screens: the page makes room for the panel, as browser DevTools do, so no part of it
+   hides under the panel. The shift is the visitor's own action, so it isn't layout instability. */
+@media (min-width: 721px) {
+  .inspecting body {
+    padding-right: min(380px, 100vw);
+  }
+  /* The masthead stays the full width of the window, above the panel (which starts under it), as
+     a browser's toolbar stays above DevTools. Its breakpoints read the window's width, so squeezed
+     into the page beside the panel its row would overlap from 721 to 1280 px. */
+  .inspecting .mast {
+    margin-right: calc(-1 * min(380px, 100vw));
+  }
+}
