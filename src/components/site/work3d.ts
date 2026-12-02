@@ -30,6 +30,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { ASSEMBLE, STAR_UNITS, arrived, star, unitOffset } from '../../lib/sonobe/assemble';
+import { watchIdentity } from '../../lib/theme';
 import type { StarRenderer } from './work-model';
 
 /** The camera sits a little above the star; the star tips the rest of the way to the SVG's view. */
@@ -232,13 +233,7 @@ export const mountWorkScene = (stage: HTMLElement, figure: HTMLElement, redraw: 
     edgeMaterial.color.copy(ink);
     redraw();
   };
-  const themeWatch = new MutationObserver(paint);
-  themeWatch.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-direction', 'data-theme'],
-  });
-  const schemeQuery = matchMedia('(prefers-color-scheme: dark)');
-  schemeQuery.addEventListener('change', paint);
+  const unwatch = watchIdentity(paint);
 
   const resize = () => {
     const { width, height } = stage.getBoundingClientRect();
@@ -277,9 +272,8 @@ export const mountWorkScene = (stage: HTMLElement, figure: HTMLElement, redraw: 
     },
     dispose() {
       stopTurning();
-      themeWatch.disconnect();
+      unwatch();
       sizeWatch.disconnect();
-      schemeQuery.removeEventListener('change', paint);
       figure.classList.remove('scene-3d');
       renderer.dispose();
       renderer.forceContextLoss();
