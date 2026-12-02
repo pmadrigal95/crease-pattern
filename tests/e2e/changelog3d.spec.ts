@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, softwareGl, test } from '../software-gl';
 import AxeBuilder from '@axe-core/playwright';
 import { holdStill } from '../hold-still';
 
@@ -12,7 +13,7 @@ const relief3d = /\/_astro\/(changelog3d|three\.module)\.|-dem\.[\w-]+\.bin/;
 // CI has no GPU: SwiftShader gives software WebGL2, and these scripts decide what the capability
 // check sees (it turns software rendering away on purpose, for real visitors).
 test.describe.configure({ mode: 'default', timeout: 90_000 });
-test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
+test.use(softwareGl('changelog3d'));
 const withGl = (page: Page) =>
   page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;

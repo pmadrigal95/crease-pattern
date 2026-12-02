@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, softwareGl, test } from '../software-gl';
 import AxeBuilder from '@axe-core/playwright';
 import { holdStill } from '../hold-still';
 
@@ -14,7 +15,7 @@ const ready = { timeout: 15_000 };
 // Software WebGL is slow, more so with the hero's scene and the Work star on one page: a longer
 // limit for these tests only.
 test.describe.configure({ mode: 'default', timeout: 90_000 });
-test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
+test.use(softwareGl('work-model'));
 const withGl = (page: Page) =>
   page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
