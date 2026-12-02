@@ -361,8 +361,9 @@ const coords = coordsText(profile.city.lat, profile.city.lon, copy.home.hero.coo
       rotate: -5deg;
     }
   }
-  /* On a phone the card is nearly as wide as the screen: turned 5° it would widen the page. */
-  @media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+  /* Up to a landscape phone or a portrait tablet (812, 768 px) the card is nearly as wide as the
+     screen: turned 5° it would widen the page. */
+  @media (prefers-reduced-motion: no-preference) and (max-width: 900px) {
     :global(:root[data-js]:not(.inspecting)) .postcard:not(:global(.arrived)) {
       rotate: -1deg;
     }

@@ -452,6 +452,12 @@
   .inspecting body {
     padding-right: min(380px, 100vw);
   }
+  /* The masthead stays the full width of the window, above the panel (which starts under it), as
+     a browser's toolbar stays above DevTools. Its breakpoints read the window's width, so squeezed
+     into the page beside the panel its row would overlap from 721 to 1280 px. */
+  .inspecting .mast {
+    margin-right: calc(-1 * min(380px, 100vw));
+  }
 }
 
 /* The 3D layer view (M2b, layers.ts), as a pop-up book (portfolio-discovery/30-inspector-3d-plan.md).

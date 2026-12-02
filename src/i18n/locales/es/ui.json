@@ -518,6 +518,9 @@
       "toggle": "Mostrar nota al margen",
       "start": "Nota al margen: "
     },
+    "table": {
+      "label": "Tabla, se desplaza de lado en una pantalla estrecha"
+    },
     "readers": {
       "heading": "Lectores",
       "kicker": "Fin del {number}",
