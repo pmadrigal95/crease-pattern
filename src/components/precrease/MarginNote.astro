@@ -105,11 +105,13 @@ const id = `margin-note-${hash.toString(36)}`;
       padding: 10px 12px 10px 14px;
       border-radius: 2px;
       background: var(--color-surface);
+      background-image: var(--material);
+      background-size: var(--material-size);
       box-shadow: inset 0 0 0 1px var(--color-rule);
       clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
       transition:
         box-shadow var(--motion-base) var(--motion-ease-out),
-        background var(--motion-base) var(--motion-ease-out);
+        background-color var(--motion-base) var(--motion-ease-out);
     }
     .note::after {
       content: '';
@@ -125,7 +127,7 @@ const id = `margin-note-${hash.toString(36)}`;
       );
     }
     .margin-note:has(.note:hover) .note {
-      background: color-mix(in oklab, var(--color-accent-ui) 10%, var(--color-surface));
+      background-color: color-mix(in oklab, var(--color-accent-ui) 10%, var(--color-surface));
       box-shadow: inset 0 0 0 1.5px var(--color-accent-ui);
     }
     .margin-note:has(.note:hover) .marker {
