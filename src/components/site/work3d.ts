@@ -29,6 +29,7 @@ import {
 import { ASSEMBLE, STAR_UNITS, arrived, star, unitOffset } from '../../lib/sonobe/assemble';
 import { watchIdentity } from '../../lib/theme';
 import { frameLoop } from '../../lib/frame-loop';
+import { dragTurn, restingTurn, stepTurn } from '../../lib/turn';
 import {
   createRenderer,
   cssColor,
@@ -119,22 +120,11 @@ const floatAndTurn = (stage: HTMLElement, holder: Group, render: () => void) => 
   const root = document.documentElement;
   let still = reduced || root.classList.contains('inspecting');
   const pose = { x: holder.rotation.x, y: holder.rotation.y };
-  const turn = { yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, held: false, x: 0, y: 0, letGo: 0 };
+  const turn = restingTurn();
   let visible = false;
   const loop = frameLoop((now) => {
     const t = now / 1000;
-    if (!turn.held) {
-      turn.yaw += turn.vYaw;
-      turn.pitch += turn.vPitch;
-      turn.vYaw *= 0.94;
-      turn.vPitch *= 0.94;
-      // Back to its pose, slowly, once the spin has died down.
-      if (Math.abs(turn.vYaw) + Math.abs(turn.vPitch) < 0.002 && now - turn.letGo > 1600) {
-        turn.yaw *= 0.97;
-        turn.pitch *= 0.97;
-      }
-    }
-    turn.pitch = Math.max(-0.7, Math.min(0.7, turn.pitch));
+    const turning = stepTurn(turn, now);
     holder.position.y = still ? 0 : Math.sin(t * 0.9) * 0.07;
     holder.rotation.set(
       pose.x + turn.pitch,
@@ -142,9 +132,6 @@ const floatAndTurn = (stage: HTMLElement, holder: Group, render: () => void) => 
       still ? 0 : Math.sin(t * 0.7) * 0.025,
     );
     render();
-    const turning =
-      turn.held ||
-      Math.abs(turn.vYaw) + Math.abs(turn.vPitch) + Math.abs(turn.yaw) + Math.abs(turn.pitch) > 0.001;
     return visible && (!still || turning);
   });
   const wake = () => {
@@ -170,13 +157,7 @@ const floatAndTurn = (stage: HTMLElement, holder: Group, render: () => void) => 
     wake();
   };
   const drag = (e: PointerEvent) => {
-    if (!turn.held) return;
-    turn.vYaw = (e.clientX - turn.x) * 0.008;
-    turn.vPitch = (e.clientY - turn.y) * 0.008;
-    turn.yaw += turn.vYaw;
-    turn.pitch += turn.vPitch;
-    turn.x = e.clientX;
-    turn.y = e.clientY;
+    if (turn.held) dragTurn(turn, e.clientX, e.clientY);
   };
   const release = () => {
     turn.held = false;
