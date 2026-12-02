@@ -20,6 +20,8 @@ import { commandIndexPath, langOfPath, localize } from '../../i18n/routing';
 export interface CommandStrings {
   label: string;
   placeholder: string;
+  /** For a phone, where the long one would be cut. */
+  placeholderShort: string;
   groups: { actions: string; pages: string; sections: string; posts: string };
   actions: {
     inspect: string;
@@ -53,6 +55,8 @@ interface Command extends Searchable {
   group: keyof CommandStrings['groups'];
   /** A shortcut or a place, shown at the end of the row. */
   aside?: string;
+  /** The aside is a keyboard shortcut, hidden on touch screens. */
+  keys?: true;
   run: () => void;
 }
 
@@ -90,7 +94,7 @@ const createDialog = (t: CommandStrings) => {
   const dialog = element('dialog', { class: 'cmdk', 'aria-label': t.label, closedby: 'any' });
   const input = element('input', {
     type: 'text',
-    placeholder: t.placeholder,
+    placeholder: matchMedia('(max-width: 480px)').matches ? t.placeholderShort : t.placeholder,
     autocomplete: 'off',
     spellcheck: 'false',
     role: 'combobox',
@@ -121,6 +125,7 @@ const actionCommands = (t: CommandStrings, status: HTMLElement): Command[] => {
       group: 'actions',
       label: t.actions.inspect,
       aside: 'Shift I',
+      keys: true,
       run: () => document.querySelector<HTMLButtonElement>('[data-inspector-toggle]')?.click(),
     },
     {
@@ -226,7 +231,7 @@ const renderOptions = (
     option.append(label);
     if (command.aside) {
       const aside = document.createElement('span');
-      aside.className = 'cmdk-aside';
+      aside.className = command.keys ? 'cmdk-aside cmdk-keys' : 'cmdk-aside';
       aside.textContent = command.aside;
       option.append(aside);
     }

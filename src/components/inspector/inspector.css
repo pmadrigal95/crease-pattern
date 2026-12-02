@@ -140,6 +140,18 @@
   font-size: var(--size-sm);
   color: var(--color-mute);
 }
+/* A touch screen has no hover and no Esc: it reads the version for fingers. */
+.inspector-panel .intro-touch {
+  display: none;
+}
+@media (hover: none) {
+  .inspector-panel .intro-pointer {
+    display: none;
+  }
+  .inspector-panel .intro-touch {
+    display: block;
+  }
+}
 .inspector-panel .intro-walk {
   justify-self: start;
   min-height: 32px;

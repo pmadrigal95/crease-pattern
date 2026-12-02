@@ -375,6 +375,7 @@
     "title": "Inspector",
     "close": "Cerrar el inspector",
     "intro": "Pasa el cursor por un bloque · Haz clic para fijarlo · Esc para salir",
+    "introTouch": "Toca un bloque para fijarlo · × para salir",
     "walkthrough": "Hacer el recorrido",
     "walkthroughInvite": "¿Primera vez? Haz el recorrido de un minuto",
     "view": "Vista",
@@ -784,6 +785,7 @@
     "label": "Buscar y comandos",
     "home": "Inicio",
     "placeholder": "Busca páginas, secciones y entradas, o escribe un comando",
+    "placeholderShort": "Busca o escribe un comando",
     "shortcut": "Ctrl K",
     "groups": {
       "actions": "Acciones",

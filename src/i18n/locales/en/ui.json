@@ -375,6 +375,7 @@
     "title": "Inspector",
     "close": "Close the inspector",
     "intro": "Hover a block · Click to pin · Esc to leave",
+    "introTouch": "Tap a block to pin it · × to leave",
     "walkthrough": "Take the walkthrough",
     "walkthroughInvite": "New here? Take the one-minute walkthrough",
     "view": "View",
@@ -784,6 +785,7 @@
     "label": "Search and commands",
     "home": "Home",
     "placeholder": "Search pages, sections and posts, or type a command",
+    "placeholderShort": "Search or type a command",
     "shortcut": "Ctrl K",
     "groups": {
       "actions": "Actions",

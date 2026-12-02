@@ -60,9 +60,11 @@ const subtopics = formatCount(branch.children.length, { one: t.subtopicsOne, man
   .root > .node {
     font-size: var(--size-xl);
   }
+  /* 24 px tall to the finger (WCAG 2.5.8); the negative margins keep the line where it was. */
   summary {
     width: fit-content;
-    margin-top: var(--space-1);
+    margin: 0 0 calc(-1 * var(--space-1));
+    padding: var(--space-1) 0;
     font: var(--type-caption);
     color: var(--color-mute);
     cursor: pointer;

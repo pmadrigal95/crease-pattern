@@ -170,11 +170,11 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
       grid-template-columns: minmax(0, 1fr) 15rem;
     }
   }
-  /* Room for margin notes (MarginNote): the index moves to the left and the right column is
+  /* Room for margin notes (MarginNote): the index moves to the left and the right column (12rem, from 1200 px) is
      left free for the notes, which float out of the text into it. */
-  @media (min-width: 1280px) {
+  @media (min-width: 1200px) {
     .reading {
-      grid-template-columns: 13rem minmax(0, 1fr) 13rem;
+      grid-template-columns: 12rem minmax(0, 1fr) 12rem;
       gap: var(--space-8);
     }
     .reading > .body {

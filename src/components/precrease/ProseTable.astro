@@ -35,6 +35,10 @@ const t = copyFor(Astro.currentLocale).precrease.table;
     margin: var(--space-6) 0;
     border-radius: var(--radius-control);
   }
+  /* Values stay whole ("0,036 s", not "0,036" over "s"): the frame scrolls if they need room. */
+  .table-scroll :global(td) {
+    white-space: nowrap;
+  }
   .table-scroll:focus-visible {
     outline: 2px solid var(--color-accent-ui);
     outline-offset: 2px;

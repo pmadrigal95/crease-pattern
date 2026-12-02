@@ -254,7 +254,8 @@ const metrics = computed(() => [
       </header>
       <!-- First use: how the panel works, and the walkthrough for anyone new to inspecting. -->
       <div v-if="firstRun" class="intro">
-        <p>{{ t.intro }}</p>
+        <p class="intro-pointer">{{ t.intro }}</p>
+        <p class="intro-touch">{{ t.introTouch }}</p>
         <button type="button" class="intro-walk" @click="walk">
           {{ t.walkthroughInvite }} <span aria-hidden="true">→</span>
         </button>

@@ -83,3 +83,103 @@ test('the contact postcard never widens a tablet or a landscape phone', async ({
     expect(await spill(page), `landed at ${width}px`).toBeLessThanOrEqual(0);
   }
 });
+
+test('on a small phone Basalt marks the current section with a rule, not a pill', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.addInitScript(() => localStorage.setItem('pm.direction', 'basalt-glacier'));
+  await page.goto('/work');
+  const mark = await page.locator('.mast nav .nav-mark').evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const word = el.parentElement?.getBoundingClientRect();
+    return { height: box.height, belowMiddle: word ? box.top > word.top + word.height / 2 : false };
+  });
+  expect(mark.height).toBeLessThanOrEqual(3);
+  expect(mark.belowMiddle).toBe(true);
+});
+
+test('the command menu takes the height there is on a phone on its side', async ({ page }) => {
+  await page.setViewportSize({ width: 812, height: 375 });
+  await page.goto('/');
+  await page.locator('.mast .commands').click();
+  const menu = page.locator('dialog.cmdk[open]');
+  await expect(menu).toBeVisible();
+  const height = await menu.evaluate((el) => el.getBoundingClientRect().height);
+  expect(height).toBeGreaterThan(300);
+});
+
+test.describe('a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('reads touch instructions and no key hints', async ({ page }) => {
+    expect(await page.evaluate(() => matchMedia('(hover: none)').matches)).toBe(true);
+    await page.goto('/es');
+    await page.locator('.mast .inspect').click();
+    await expect(page.locator('#pm-inspector .intro-touch')).toBeVisible();
+    await expect(page.locator('#pm-inspector .intro-pointer')).toBeHidden();
+    await page.locator('#pm-inspector .close').click();
+
+    await page.locator('.mast .commands').click();
+    await expect(page.locator('dialog.cmdk[open] .cmdk-option').first()).toBeVisible();
+    await expect(page.locator('.cmdk-keys')).toHaveCount(1);
+    await expect(page.locator('.cmdk-keys')).toBeHidden();
+    await expect(page.locator('.cmdk-hint')).toBeHidden();
+    await page.keyboard.press('Escape');
+
+    await page.goto('/es/precrease');
+    await expect(
+      page.locator('.precrease-search kbd, [data-inspect="PrecreaseSearch"] kbd').first(),
+    ).toBeHidden();
+  });
+});
+
+test('privacy host names break inside a 320 px column', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ['/privacy', '/es/privacy']) {
+    await page.goto(path);
+    expect(await spill(page), path).toBeLessThanOrEqual(0);
+  }
+});
+
+test('Precrease targets are at least 24 px tall', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/es/precrease/map');
+  const heights = await page.evaluate(() =>
+    [...document.querySelectorAll('.tree summary, .precrease-mast nav a')].map(
+      (el) => el.getBoundingClientRect().height,
+    ),
+  );
+  expect(heights.length).toBeGreaterThan(3);
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(24);
+});
+
+test('margin notes sit in the margin from 1200 px', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.goto('/precrease/one-unit-thirty-shapes');
+  const place = await page.evaluate(() => {
+    const note = document.querySelector('.margin-note .note')?.getBoundingClientRect();
+    const body = document.querySelector('.reading > .body')?.getBoundingClientRect();
+    if (!note || !body) throw new Error('No note');
+    return { gap: note.left - body.right, right: note.right };
+  });
+  expect(place.gap).toBeGreaterThan(0);
+  expect(place.right).toBeLessThanOrEqual(1200);
+});
+
+test('the command menu asks briefly on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/es');
+  await page.locator('.mast .commands').click();
+  const input = page.locator('dialog.cmdk[open] input');
+  await expect(input).toHaveAttribute('placeholder', 'Busca o escribe un comando');
+  const fits = await input.evaluate((el: HTMLInputElement) => {
+    const probe = document.createElement('span');
+    probe.textContent = el.placeholder;
+    probe.style.font = getComputedStyle(el).font;
+    probe.style.position = 'absolute';
+    document.body.append(probe);
+    const width = probe.getBoundingClientRect().width;
+    probe.remove();
+    return width <= el.clientWidth;
+  });
+  expect(fits).toBe(true);
+});
