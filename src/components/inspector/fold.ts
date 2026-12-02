@@ -11,7 +11,7 @@
  */
 import { drawFold, drawPattern, keyed, patternFile, type FoldHooks } from './fold-drawings';
 import { foldGestures } from './fold-gestures';
-import { foldPoses, modelTurn, restShape, type Box, type Shape } from '../../lib/fold-pose';
+import { foldPoses, modelTurn, restShape, type Box, type Crease, type Shape } from '../../lib/fold-pose';
 
 export type FoldView = 'fold' | 'pattern';
 export type { FoldHooks } from './fold-drawings';
@@ -220,6 +220,58 @@ const unfold = (s: Stage, sections: HTMLElement[], saved: number, unprepare: () 
     }, MS);
   });
 
+/** What changes as the visitor works the fold. */
+interface FoldState {
+  creases: Crease[];
+  focused: number | null;
+}
+
+/**
+ * The drawings follow the page while it moves: the folded labels and handles are redrawn every
+ * frame until it settles; the crease pattern draws itself once, when the page lies still under it.
+ * Returns `follow`, called after every change of pose.
+ */
+const drawingsThatFollow = (ctx: {
+  s: Stage;
+  nodes: ReturnType<typeof keyed>;
+  sections: HTMLElement[];
+  layout: Box[];
+  hooks: FoldHooks;
+  at: { view: FoldView };
+  state: FoldState;
+  drawFolded: () => void;
+}) => {
+  const root = document.documentElement;
+  const { s, nodes, sections, layout, hooks, at, state, drawFolded } = ctx;
+  let until = 0;
+  const settle = () => {
+    if (performance.now() < until - 200) return;
+    root.classList.add('fold-settled');
+    root.classList.remove('fold-moving');
+    if (at.view === 'pattern' && state.focused === null) {
+      nodes.clear();
+      drawPattern(s.ink, nodes, { sections, heights: layout.map((l) => l.h), hooks, tag: s.tag });
+    }
+  };
+  const tick = () => {
+    // A change of view stops the folded drawings: the pattern draws on its own.
+    if (at.view !== 'fold') return;
+    drawFolded();
+    nodes.sweep();
+    if (performance.now() < until && root.classList.contains('fold-on')) requestAnimationFrame(tick);
+  };
+  return () => {
+    root.classList.remove('fold-settled');
+    root.classList.add('fold-moving');
+    const start = performance.now();
+    const running = until > start;
+    until = Math.max(until, start + MS + 100);
+    setTimeout(settle, MS - 100);
+    if (running || at.view === 'pattern') return;
+    requestAnimationFrame(tick);
+  };
+};
+
 export const foldPage = (keep: Element[], hooks: FoldHooks): Folded => {
   const root = document.documentElement;
   const saved = scrollY;
@@ -234,52 +286,26 @@ export const foldPage = (keep: Element[], hooks: FoldHooks): Folded => {
   const unprepare = prepare(sections, s.sheet);
   const nodes = keyed(s.labels);
   const at = { view: 'fold' as FoldView, shape: restShape(sections.length) };
-  let creases = pose(s, sections, layout, at);
-  let focused: number | null = null;
+  // What changes as the visitor works the fold: the creases as posed, and the section in focus.
+  const state: FoldState = { creases: pose(s, sections, layout, at), focused: null };
 
   const measured = reader(s, sections);
 
-  // ---------- Drawings, following the page while it moves ----------
-  let until = 0;
   const toggle = (i: number) => {
     at.shape.open[i] = !at.shape.open[i];
     refit();
   };
-  const drawFolded = () => drawFold(s.ink, nodes, { sections, creases, only: focused, hooks, toggle });
-  const follow = () => {
-    root.classList.remove('fold-settled');
-    root.classList.add('fold-moving');
-    const start = performance.now();
-    const running = until > start;
-    until = Math.max(until, start + MS + 100);
-    setTimeout(() => {
-      if (performance.now() < until - 200) return;
-      root.classList.add('fold-settled');
-      root.classList.remove('fold-moving');
-      // The pattern draws itself once, when the page lies still under it.
-      if (at.view === 'pattern' && focused === null) {
-        nodes.clear();
-        drawPattern(s.ink, nodes, { sections, heights: layout.map((l) => l.h), hooks, tag: s.tag });
-      }
-    }, MS - 100);
-    if (running || at.view === 'pattern') return;
-    const tick = () => {
-      // A change of view stops the folded drawings: the pattern draws on its own.
-      if (at.view !== 'fold') return;
-      drawFolded();
-      nodes.sweep();
-      if (performance.now() < until && root.classList.contains('fold-on')) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  };
+  const drawFolded = () =>
+    drawFold(s.ink, nodes, { sections, creases: state.creases, only: state.focused, hooks, toggle });
+  const follow = drawingsThatFollow({ s, nodes, sections, layout, hooks, at, state, drawFolded });
   const refit = () => {
-    fitView(s, sections, () => (creases = pose(s, sections, layout, at)), measured);
+    fitView(s, sections, () => (state.creases = pose(s, sections, layout, at)), measured);
     follow();
   };
 
   const show = (view: FoldView) => {
     at.view = view;
-    focused = null;
+    state.focused = null;
     root.classList.toggle('fold-pattern', view === 'pattern');
     nodes.clear();
     s.ink.replaceChildren();
@@ -288,7 +314,7 @@ export const foldPage = (keep: Element[], hooks: FoldHooks): Folded => {
   };
 
   const focus = (index: number | null) => {
-    focused = index;
+    state.focused = index;
     sections.forEach((el, i) => {
       el.classList.toggle('fold-dim', index !== null && i !== index);
       el.classList.toggle('fold-current', i === index);
@@ -311,18 +337,18 @@ export const foldPage = (keep: Element[], hooks: FoldHooks): Folded => {
 
   // A hand on the page: drawn live while it moves, gliding when it lets go.
   const unhand = foldGestures(s.stage, at.shape, (live) => {
-    if (at.view !== 'fold' || focused !== null) return;
+    if (at.view !== 'fold' || state.focused !== null) return;
     root.classList.toggle('fold-live', live);
     if (!live) return refit();
     // Refitted every move (transitions are off while live), so the page never leaves the room.
-    fitView(s, sections, () => (creases = pose(s, sections, layout, at)), measured);
+    fitView(s, sections, () => (state.creases = pose(s, sections, layout, at)), measured);
     drawFolded();
     nodes.sweep();
   });
 
   enter(s, saved);
   show('fold');
-  const onResize = () => (focused === null ? refit() : focus(focused));
+  const onResize = () => (state.focused === null ? refit() : focus(state.focused));
   addEventListener('resize', onResize);
 
   const close = () => {
