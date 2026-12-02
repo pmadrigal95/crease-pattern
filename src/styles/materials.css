@@ -1,0 +1,44 @@
+/*
+ * The paper objects' material (doc 43): a tile laid under the site's paper surfaces (margin notes,
+ * title blocks, the closing card of a post, the feed ticket, the contact postcard, case cards),
+ * never under the page itself, which stays smooth: the page is the table, the objects lie on it.
+ * A paper surface declares only `background-image: var(--material)` and
+ * `background-size: var(--material-size)`; which tile, if any, is decided here.
+ *
+ * Washi & asagi carries the sheet (fibre and formation), Contour lines the fine grain of a printed
+ * map, Basalt & glacier nothing: stone stays smooth. At night each tile is the same sheet at half
+ * the strength or less. The tiles are generated and committed (scripts/build-textures.ts,
+ * scripts/textures/paper.ts).
+ */
+:root {
+  --material: none;
+  --material-size: auto;
+}
+:root[data-direction='washi-asagi'] {
+  --material: url('/textures/paper-washi-light.webp');
+  --material-size: 256px;
+}
+:root[data-direction='contour-lines'] {
+  --material: url('/textures/paper-contour-light.webp');
+  --material-size: 128px;
+}
+:root[data-direction='washi-asagi'][data-theme='dark'] {
+  --material: url('/textures/paper-washi-dark.webp');
+}
+:root[data-direction='contour-lines'][data-theme='dark'] {
+  --material: url('/textures/paper-contour-dark.webp');
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-direction='washi-asagi']:not([data-theme='light']) {
+    --material: url('/textures/paper-washi-dark.webp');
+  }
+  :root[data-direction='contour-lines']:not([data-theme='light']) {
+    --material: url('/textures/paper-contour-dark.webp');
+  }
+}
+/* Printed, and with forced colours, the surfaces are plain. */
+@media print, (forced-colors: active) {
+  :root:root[data-direction] {
+    --material: none;
+  }
+}

@@ -60,6 +60,10 @@ test.describe('a browser that prefers Spanish', () => {
     await page.goto('/about');
     await expect(page).toHaveURL(/\/about$/);
     const hint = page.locator(suggestion);
+    // Not over the first view: it comes with the first scroll (src/scripts/lang.ts).
+    await page.waitForTimeout(500);
+    await expect(hint).toBeHidden();
+    await page.mouse.wheel(0, 300);
     await expect(hint).toBeVisible();
     await expect(hint).toHaveAttribute('lang', 'es');
     await expect(hint.getByRole('link')).toHaveAttribute('href', '/es/about');
@@ -69,11 +73,13 @@ test.describe('a browser that prefers Spanish', () => {
     await hint.getByRole('button').click();
     await expect(hint).toBeHidden();
     await page.reload();
+    await page.mouse.wheel(0, 300);
     await expect(page.locator(suggestion)).toBeHidden();
   });
 
   test('the suggestion passes axe', async ({ page }) => {
     await page.goto('/about');
+    await page.mouse.wheel(0, 300);
     await expect(page.locator(suggestion)).toBeVisible();
     const results = await new AxeBuilder({ page })
       .include(suggestion)
@@ -84,6 +90,7 @@ test.describe('a browser that prefers Spanish', () => {
 
   test('sees no suggestion on the Spanish page itself', async ({ page }) => {
     await page.goto('/es/about');
+    await page.mouse.wheel(0, 300);
     await expect(page.locator(suggestion)).toBeHidden();
   });
 });

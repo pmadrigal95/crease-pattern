@@ -107,6 +107,21 @@
   color: var(--color-mute);
 }
 
+/* Touch screens: no keyboard to press, so no shortcuts or key hints. */
+@media (hover: none) {
+  .cmdk-keys,
+  .cmdk-hint {
+    display: none;
+  }
+}
+/* A phone on its side (375 px tall): the menu takes the height there is, not 70% of it. */
+@media (max-height: 500px) {
+  .cmdk {
+    margin-top: var(--space-4);
+    max-height: calc(100dvh - 2 * var(--space-4));
+  }
+}
+
 @media (max-width: 720px) {
   .cmdk {
     margin-top: max(var(--space-4), env(safe-area-inset-top));

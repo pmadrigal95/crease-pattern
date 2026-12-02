@@ -1,0 +1,46 @@
+---
+/**
+ * A table in a Precrease post: the post page maps MDX's <table> here (src/pages/[...locale]/
+ * precrease/[slug].astro). On a narrow phone a table can need more width than the text column
+ * (the Spanish headers of "When threads pay off" need 348 px at 320), and the page clips
+ * anything wider, so the table scrolls sideways inside its own frame instead. The frame is named
+ * for screen readers; while it actually scrolls, it also takes focus, so the keyboard can scroll
+ * it (and a wide screen gets no empty tab stop).
+ */
+import { copyFor } from '../../i18n/dictionary';
+const t = copyFor(Astro.currentLocale).precrease.table;
+---
+
+<div class="table-scroll" role="region" aria-label={t.label}>
+  <table {...Astro.props}>
+    <slot />
+  </table>
+</div>
+
+<script>
+  const frames = document.querySelectorAll<HTMLElement>('.table-scroll');
+  const reach = (frame: HTMLElement) => {
+    if (frame.scrollWidth > frame.clientWidth) frame.tabIndex = 0;
+    else frame.removeAttribute('tabindex');
+  };
+  const observer = new ResizeObserver((entries) => {
+    for (const entry of entries) reach(entry.target as HTMLElement);
+  });
+  for (const frame of frames) observer.observe(frame);
+</script>
+
+<style>
+  .table-scroll {
+    overflow-x: auto;
+    margin: var(--space-6) 0;
+    border-radius: var(--radius-control);
+  }
+  /* Values stay whole ("0,036 s", not "0,036" over "s"): the frame scrolls if they need room. */
+  .table-scroll :global(td) {
+    white-space: nowrap;
+  }
+  .table-scroll:focus-visible {
+    outline: 2px solid var(--color-accent-ui);
+    outline-offset: 2px;
+  }
+</style>

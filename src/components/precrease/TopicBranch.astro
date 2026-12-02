@@ -47,16 +47,24 @@ const subtopics = formatCount(branch.children.length, { one: t.subtopicsOne, man
 </li>
 
 <style>
+  /* The name and its count share a line while they fit; when they don't ("Todavía no hay
+     entradas" on a 320 px phone), the count moves under the name, flush left. */
   .node {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
     margin: 0;
     font: 500 var(--size-lg) / 1.25 var(--font-serif);
   }
   .root > .node {
     font-size: var(--size-xl);
   }
+  /* 24 px tall to the finger (WCAG 2.5.8); the negative margins keep the line where it was. */
   summary {
     width: fit-content;
-    margin-top: var(--space-1);
+    margin: 0 0 calc(-1 * var(--space-1));
+    padding: var(--space-1) 0;
     font: var(--type-caption);
     color: var(--color-mute);
     cursor: pointer;
@@ -77,9 +85,7 @@ const subtopics = formatCount(branch.children.length, { one: t.subtopicsOne, man
     border-left: 1px solid var(--color-rule);
   }
   .count {
-    margin-left: var(--space-2);
     font: var(--type-caption);
     color: var(--color-mute);
-    white-space: nowrap;
   }
 </style>

@@ -46,7 +46,7 @@
 }
 
 /* The sections. The menu may shrink and scroll sideways, so the row never pushes the page wider:
-   by design below 375 px, as a safety net above it. Focus rings are drawn inside each link. */
+   a safety net only, since every width down to 320 px fits the whole menu (see the end of this file). Focus rings are drawn inside each link. */
 .mast nav {
   display: flex;
   gap: 2px;
@@ -347,6 +347,28 @@
 @media (max-width: 390px) {
   .mast nav a {
     padding: 0 2px;
+  }
+}
+/* Basalt's current section on a small phone: a pill with 2–5 px of padding hugs the word like a
+   circle, so it becomes a short rule under the word instead, which needs no padding. */
+@media (max-width: 420px) {
+  :root[data-direction='basalt-glacier'] .mast nav .nav-mark {
+    inset: auto 2px 5px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-ink);
+  }
+}
+/* Below 360 px even the Spanish menu, the longer one, doesn't fit beside the logo, the language
+   and Inspect, and would be cut mid-word. The language steps out (it stays in the footer and in
+   ⌘K) and the bar's margins narrow, which leaves the menu about 8 px to spare. */
+@media (max-width: 359px) {
+  .mast .lang {
+    display: none;
+  }
+  .mast .wrap {
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
   }
 }
 @media (prefers-reduced-motion: reduce) {

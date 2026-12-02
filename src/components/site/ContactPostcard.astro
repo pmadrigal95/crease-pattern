@@ -144,6 +144,8 @@ const coords = coordsText(profile.city.lat, profile.city.lon, copy.home.hero.coo
     position: relative;
     min-height: 420px;
     background: var(--color-surface);
+    background-image: var(--material);
+    background-size: var(--material-size);
     border: 1px solid var(--color-rule);
     border-radius: 6px;
     /* Paper on the table: black shadows only (the ink token is light in the dark theme). */
@@ -359,8 +361,9 @@ const coords = coordsText(profile.city.lat, profile.city.lon, copy.home.hero.coo
       rotate: -5deg;
     }
   }
-  /* On a phone the card is nearly as wide as the screen: turned 5° it would widen the page. */
-  @media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+  /* Up to a landscape phone or a portrait tablet (812, 768 px) the card is nearly as wide as the
+     screen: turned 5° it would widen the page. */
+  @media (prefers-reduced-motion: no-preference) and (max-width: 900px) {
     :global(:root[data-js]:not(.inspecting)) .postcard:not(:global(.arrived)) {
       rotate: -1deg;
     }

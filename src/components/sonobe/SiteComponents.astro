@@ -151,7 +151,9 @@ const fileHref = (path: string) => `${site.repository}/blob/main/${path}`;
     text-transform: none;
     letter-spacing: normal;
   }
+  /* 24 px to the finger (WCAG 2.5.8): padding on an inline link widens its target, not the row. */
   tbody th a {
+    padding-block: 2px;
     color: var(--color-ink);
   }
   .num {

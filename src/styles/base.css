@@ -99,6 +99,10 @@
   .prose a {
     text-decoration-color: var(--color-accent-ui);
   }
+  /* A link that leads a list item ("**Astro**: …") is a target of its own: 24 px tall (WCAG 2.5.8). */
+  .prose li > strong > a {
+    padding-block: 2px;
+  }
   .prose table {
     width: 100%;
     border-collapse: collapse;
@@ -118,6 +122,8 @@
   }
   .prose code {
     font: 0.9em var(--font-mono);
+    /* A long host name (static.cloudflareinsights.com) breaks rather than leave a 320 px column. */
+    overflow-wrap: anywhere;
   }
   /* Code blocks, highlighted by Prism with classes only (the CSP allows no inline styles). Colors
      come from the identity, so they hold contrast in every identity and theme: keywords carry

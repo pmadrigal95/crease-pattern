@@ -14,6 +14,9 @@
  *   timeline), so five scroll-driven animations never ran. `var(--x-timeline)` keeps them apart.
  * - Shadows are black: eight of them were mixed from --color-ink, which is light in the dark
  *   themes, so paper, panels and buttons glowed instead of casting a shadow.
+ * - Paper goes through the material token (doc 43): which tile, and whether there is one at all
+ *   (Basalt, print, forced colours), is decided once in src/styles/materials.css. A component that
+ *   names a paper tile itself skips those decisions, and the texture creeps onto the page.
  */
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -97,6 +100,23 @@ describe('guards', () => {
         ),
     );
     expect(found, 'Set it as --name-timeline and use animation-timeline: var(--name-timeline)').toEqual([]);
+  });
+
+  test('paper tiles are named only by the material token', () => {
+    const styled = function* (dir: string): Generator<string> {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) yield* styled(path);
+        else if (/\.(css|astro|vue|ts)$/.test(name)) yield path;
+      }
+    };
+    const found = [...styled(SRC)]
+      .map((path) => relative(SRC, path).split(sep).join('/'))
+      .filter((file) => file !== 'styles/materials.css')
+      .filter((file) => readFileSync(join(SRC, file), 'utf8').includes('textures/paper-'));
+    expect(found, 'Use background-image: var(--material) and background-size: var(--material-size)').toEqual(
+      [],
+    );
   });
 
   test('no debug code ships', () => {

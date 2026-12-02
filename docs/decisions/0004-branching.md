@@ -1,6 +1,6 @@
 # 0004 · Foundations separate from the concept
 
-Status: accepted · 2026-10-23
+Status: superseded by [0008](0008-one-integration-branch.md) · 2026-10-23
 
 ## Context
 
