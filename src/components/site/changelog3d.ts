@@ -208,8 +208,10 @@ const lay = (scene: Scene, models: Model[]) =>
     return { ...built, x: i * (RELIEF.tile + RELIEF.gap) + RELIEF.tile / 2 };
   });
 
-/** Builds the scene in `figure` (ExpeditionMap.astro) and hands it the map's place. */
-export const mountRelief = async (figure: HTMLElement): Promise<void> => {
+/** Builds the scene in `figure` (ExpeditionMap.astro) and hands it the map's place. `arrive`: open on
+ *  base camp and glide to now; without it (the relief held the place from the first paint, its
+ *  readout already on now) it opens on now. */
+export const mountRelief = async (figure: HTMLElement, { arrive = true } = {}): Promise<void> => {
   const el = parts(figure);
   if (!el.box || !el.stage || !el.live || !el.prev || !el.next) return;
   const { box, stage, live, prev, next, heads, names } = el;
@@ -219,7 +221,7 @@ export const mountRelief = async (figure: HTMLElement): Promise<void> => {
   const { renderer, canvas, scene, camera, sky } = createStage(stage);
   const built: (Built & { x: number })[] = lay(scene, models);
   const eye = follower(camera);
-  box.hidden = false;
+  box.dataset.ready = '';
   // A frame with the relief laid out but still clear, so its fade over the drawing runs.
   void box.offsetWidth;
   figure.classList.add('relief-on');
@@ -285,11 +287,12 @@ export const mountRelief = async (figure: HTMLElement): Promise<void> => {
   next.addEventListener('click', () => choose(active + 1));
 
   paint();
-  show(0, false);
+  show(arrive ? 0 : built.length - 1, false);
   eye.jump();
   resize();
   // The arrival: from base camp, the camera glides to now.
-  setTimeout(() => {
-    if (!touched) show(built.length - 1, false);
-  }, INTRO_MS);
+  if (arrive)
+    setTimeout(() => {
+      if (!touched) show(built.length - 1, false);
+    }, INTRO_MS);
 };
