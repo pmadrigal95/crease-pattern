@@ -10,7 +10,6 @@
  */
 import {
   BufferGeometry,
-  Color,
   DirectionalLight,
   DoubleSide,
   EdgesGeometry,
@@ -26,11 +25,18 @@ import {
   PlaneGeometry,
   Scene,
   ShadowMaterial,
-  SRGBColorSpace,
-  WebGLRenderer,
 } from 'three';
 import { ASSEMBLE, STAR_UNITS, arrived, star, unitOffset } from '../../lib/sonobe/assemble';
 import { watchIdentity } from '../../lib/theme';
+import { frameLoop } from '../../lib/frame-loop';
+import {
+  createRenderer,
+  cssColor,
+  followSize,
+  MAX_PIXEL_RATIO,
+  overlayCanvas,
+  releaseRenderer,
+} from '../three/stage';
 import type { StarRenderer } from './work-model';
 
 /** The camera sits a little above the star; the star tips the rest of the way to the SVG's view. */
@@ -40,22 +46,8 @@ const FADE_MS = 300;
 
 /** The canvas over the star's square, its renderer with soft shadows, the camera, lights and floor. */
 const createWorkStage = (stage: HTMLElement) => {
-  const canvas = document.createElement('canvas');
-  canvas.setAttribute('aria-hidden', 'true');
-  // CSSOM, which the Content Security Policy allows; no inline style attribute.
-  Object.assign(canvas.style, {
-    position: 'absolute',
-    inset: '0',
-    width: '100%',
-    height: '100%',
-    opacity: '0',
-    transition: `opacity ${FADE_MS}ms ease-out`,
-  });
-  stage.append(canvas);
-
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.outputColorSpace = SRGBColorSpace;
+  const canvas = overlayCanvas(stage, FADE_MS);
+  const renderer = createRenderer(MAX_PIXEL_RATIO.fineLines, canvas);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
   const scene = new Scene();
@@ -129,9 +121,7 @@ const floatAndTurn = (stage: HTMLElement, holder: Group, render: () => void) => 
   const pose = { x: holder.rotation.x, y: holder.rotation.y };
   const turn = { yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, held: false, x: 0, y: 0, letGo: 0 };
   let visible = false;
-  let frame = 0;
-  const step = (now: number) => {
-    frame = 0;
+  const loop = frameLoop((now) => {
     const t = now / 1000;
     if (!turn.held) {
       turn.yaw += turn.vYaw;
@@ -155,10 +145,10 @@ const floatAndTurn = (stage: HTMLElement, holder: Group, render: () => void) => 
     const turning =
       turn.held ||
       Math.abs(turn.vYaw) + Math.abs(turn.vPitch) + Math.abs(turn.yaw) + Math.abs(turn.pitch) > 0.001;
-    if (visible && (!still || turning)) frame = requestAnimationFrame(step);
-  };
+    return visible && (!still || turning);
+  });
   const wake = () => {
-    if (!frame && visible) frame = requestAnimationFrame(step);
+    if (visible) loop.wake();
   };
   const seen = new IntersectionObserver(([entry]) => {
     visible = !!entry?.isIntersecting;
@@ -200,7 +190,7 @@ const floatAndTurn = (stage: HTMLElement, holder: Group, render: () => void) => 
   return () => {
     seen.disconnect();
     inspecting.disconnect();
-    cancelAnimationFrame(frame);
+    loop.stop();
     stage.classList.remove('turnable');
     stage.removeEventListener('pointerdown', grab);
     stage.removeEventListener('pointermove', drag);
@@ -216,8 +206,7 @@ export const mountWorkScene = (stage: HTMLElement, figure: HTMLElement, redraw: 
   const { holder, units, directions, rank, edgeMaterial } = buildStar(scene);
 
   // Colours: the five papers of Crease No. 003, from the active identity's tokens.
-  const css = (name: string) =>
-    new Color(getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888');
+  const css = cssColor;
   const paint = () => {
     const accent = css('--color-accent-ui');
     const ink = css('--color-ink');
@@ -235,18 +224,8 @@ export const mountWorkScene = (stage: HTMLElement, figure: HTMLElement, redraw: 
   };
   const unwatch = watchIdentity(paint);
 
-  const resize = () => {
-    const { width, height } = stage.getBoundingClientRect();
-    if (!width || !height) return;
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    redraw();
-  };
-  const sizeWatch = new ResizeObserver(resize);
-  sizeWatch.observe(stage);
   paint();
-  resize();
+  const stopFollowing = followSize(stage, { renderer, camera }, redraw);
 
   const stopTurning = floatAndTurn(stage, holder, () => renderer.render(scene, camera));
 
@@ -273,11 +252,9 @@ export const mountWorkScene = (stage: HTMLElement, figure: HTMLElement, redraw: 
     dispose() {
       stopTurning();
       unwatch();
-      sizeWatch.disconnect();
+      stopFollowing();
       figure.classList.remove('scene-3d');
-      renderer.dispose();
-      renderer.forceContextLoss();
-      canvas.remove();
+      releaseRenderer(renderer);
     },
   };
 };

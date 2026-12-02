@@ -6,7 +6,8 @@
  * replaces (the hero's ::before in src/pages/[...locale]/index.astro), hiding it only once its
  * first frame is up, and hands back to it when it goes.
  */
-import { colorOf, fit, layerCanvas, program, sleepyLoop, type PointerLayer } from './pointer-layer';
+import { colorOf, fit, layerCanvas, program, type PointerLayer } from './pointer-layer';
+import { frameLoop } from '../../lib/frame-loop';
 
 const TILE = 600; // CSS pixels, as the still surface's mask-size.
 const MODES: Record<string, number> = { 'contour-lines': 0, 'washi-asagi': 1, 'basalt-glacier': 2 };
@@ -101,7 +102,7 @@ export const mountPointerLayer = (hero: HTMLElement): PointerLayer => {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  const loop = sleepyLoop((now) => {
+  const loop = frameLoop((now) => {
     lens.x += (lens.tx - lens.x) * 0.14;
     lens.y += (lens.ty - lens.y) * 0.14;
     lens.target *= 0.965;

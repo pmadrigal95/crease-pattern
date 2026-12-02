@@ -12,6 +12,7 @@
  */
 import { ASSEMBLE, drawStar, star } from '../../lib/sonobe/assemble';
 import { canRun3D, detectDevice } from '../../lib/scene3d-support';
+import { frameLoop } from '../../lib/frame-loop';
 
 export interface StarRenderer {
   draw(a: number, e: number): void;
@@ -63,9 +64,7 @@ export const animateWorkModel = (figure: HTMLElement) => {
   type Tween = { from: number; to: number; start: number; ms: number };
   const tweens: Partial<Record<'a' | 'e', Tween>> = {};
 
-  let running = false;
-  const tick = () => {
-    const now = performance.now();
+  const { wake: requestFrame } = frameLoop((now) => {
     let moving = false;
     for (const key of ['a', 'e'] as const) {
       const t = tweens[key];
@@ -76,14 +75,8 @@ export const animateWorkModel = (figure: HTMLElement) => {
       else delete tweens[key];
     }
     renderer.draw(state.a, state.e);
-    if (moving) requestAnimationFrame(tick);
-    else running = false;
-  };
-  const requestFrame = () => {
-    if (running) return;
-    running = true;
-    requestAnimationFrame(tick);
-  };
+    return moving;
+  });
   const run = (key: 'a' | 'e', to: number, ms: number) => {
     if (reduced) {
       state[key] = to;

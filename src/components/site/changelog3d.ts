@@ -12,7 +12,6 @@
  * camp to now. It draws only while the camera moves; the colours follow the identity and the theme.
  */
 import {
-  Color,
   CylinderGeometry,
   DataTexture,
   DirectionalLight,
@@ -29,12 +28,12 @@ import {
   RGBAFormat,
   Scene,
   ShadowMaterial,
-  SRGBColorSpace,
   Vector3,
-  WebGLRenderer,
 } from 'three';
 import { RELIEF, heightOf, model, sampled, sheetMask, type Model } from '../../lib/relief';
 import { watchIdentity } from '../../lib/theme';
+import { frameLoop } from '../../lib/frame-loop';
+import { createRenderer, cssColor, followSize, MAX_PIXEL_RATIO } from '../three/stage';
 import cartagoUrl from '../../assets/scenes/cartago-dem.bin?url';
 import poasUrl from '../../assets/scenes/poas-dem.bin?url';
 import turrialbaUrl from '../../assets/scenes/turrialba-dem.bin?url';
@@ -55,8 +54,7 @@ const load = (url: string) =>
     .then((b) => new Uint16Array(b));
 
 /** The page's colour tokens, as three.js colours. */
-const token = (name: string) =>
-  new Color(getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888');
+const token = cssColor;
 const palette = () => ({
   paper: token('--color-surface'),
   accent: token('--color-accent-ui'),
@@ -66,10 +64,7 @@ type Palette = ReturnType<typeof palette>;
 
 /** The canvas in the stage, its renderer with soft shadows, the camera, the lights and the table. */
 const createStage = (stage: HTMLElement) => {
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-  // Sharp on a laptop, but never the full cost of a 4K monitor.
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.outputColorSpace = SRGBColorSpace;
+  const renderer = createRenderer(MAX_PIXEL_RATIO.scene);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const canvas = renderer.domElement;
@@ -219,7 +214,6 @@ export const mountRelief = async (figure: HTMLElement, { arrive = true } = {}): 
   figure.classList.add('relief-on');
 
   let active = 0;
-  let frame = 0;
   let touched = false;
   // The exploded view: where it is, and where it is going.
   let spread = 0;
@@ -231,8 +225,7 @@ export const mountRelief = async (figure: HTMLElement, { arrive = true } = {}): 
     sky.groundColor.copy(c.ink).lerp(c.paper, 0.6);
     for (const b of built) b.paint(c);
   };
-  const draw = () => {
-    frame = 0;
+  const { wake } = frameLoop(() => {
     let moving = eye.step();
     if (Math.abs(wantSpread - spread) > 0.002) {
       spread += (wantSpread - spread) * 0.12;
@@ -241,11 +234,8 @@ export const mountRelief = async (figure: HTMLElement, { arrive = true } = {}): 
     }
     renderer.render(scene, camera);
     canvas.style.opacity = '1';
-    if (moving) frame = requestAnimationFrame(draw);
-  };
-  const wake = () => {
-    if (!frame) frame = requestAnimationFrame(draw);
-  };
+    return moving;
+  });
   /** Centres place `i`; `say` announces it (not during the arrival's glide). */
   const show = (i: number, say = true) => {
     active = (i + built.length) % built.length;
@@ -256,15 +246,6 @@ export const mountRelief = async (figure: HTMLElement, { arrive = true } = {}): 
     if (say) live.textContent = heads[active]?.dataset.said ?? '';
     wake();
   };
-  const resize = () => {
-    const { width, height } = stage.getBoundingClientRect();
-    if (!width || !height) return;
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    wake();
-  };
-  new ResizeObserver(resize).observe(stage);
   watchIdentity(
     () => {
       paint();
@@ -284,7 +265,9 @@ export const mountRelief = async (figure: HTMLElement, { arrive = true } = {}): 
   paint();
   show(arrive ? 0 : built.length - 1, false);
   eye.jump();
-  resize();
+  // The relief stays for the page's life: nothing on /changelog takes it down, so its watchers end
+  // with the page.
+  followSize(stage, { renderer, camera }, wake);
   // The arrival: from base camp, the camera glides to now.
   if (arrive)
     setTimeout(() => {
