@@ -10,7 +10,7 @@
  *
  * Built with the DOM APIs (no inline style attributes: the Content Security Policy forbids them).
  */
-import type { Crease } from './fold-pose';
+import type { Crease } from '../../lib/fold-pose';
 import { formatNumber, formatPx } from '../../lib/format';
 import { langOf } from '../../i18n/routing';
 

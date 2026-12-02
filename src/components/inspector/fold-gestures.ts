@@ -7,7 +7,7 @@
  *
  * Opening a single crease is a button on the crease itself (fold-drawings.ts).
  */
-import { REST_SQUEEZE, type Shape } from './fold-pose';
+import { REST_SQUEEZE, type Shape } from '../../lib/fold-pose';
 
 const SQUEEZE = { min: 0.08, max: 1, perPixel: 0.0022, perKey: 0.08 } as const;
 const YAW = { limit: 35, perPixel: 0.12, perKey: 8 } as const;

@@ -16,6 +16,7 @@ import InspectorIdentity from './InspectorIdentity.vue';
 import { fill } from '../../lib/template';
 import { formatBox, formatDecimal } from '../../lib/format';
 import { langOf } from '../../i18n/routing';
+import { requiredRatio } from '../../lib/contrast';
 import type { Copy } from '../../i18n/dictionary';
 
 /** The panel's strings in the page's language, from the Inspect button (Masthead.astro). */
@@ -76,7 +77,7 @@ const details = computed(() => {
     size: formatBox(rect.width, rect.height, lang),
     source: `${props.manifest.repository}/blob/${props.manifest.commit || 'main'}/${p.file}`,
     contrast,
-    contrastPasses: contrast ? contrast.ratio >= (contrast.large ? 3 : 4.5) : true,
+    contrastPasses: contrast ? contrast.ratio >= requiredRatio(contrast.large) : true,
     tokens: p.tokens.map((name) => ({
       name,
       value: root.getPropertyValue(`--${name}`).trim(),
