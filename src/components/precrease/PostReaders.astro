@@ -5,7 +5,7 @@
  *
  * One markup, two layouts by the block's own width (container query): narrow, a line of counts
  * and two equal buttons; wide, a closing card with the three counts as figures. "This helped"
- * carries the site's gesture: its icon is a page whose corner folds when pressed.
+ * carries the site's gesture: pressing it folds its sheet into the identity's figure (FoldToFigure).
  *
  * - Counts come from the site's own Worker (/api/stats, worker/stats.ts): totals per post, no
  *   cookies, no IDs. With Global Privacy Control or Do Not Track on, the page doesn't report the
@@ -23,7 +23,7 @@
 import { copyFor, fill } from '../../i18n/dictionary';
 import ShareSheet from './ShareSheet.astro';
 import PostComments from './PostComments.astro';
-import FoldedCorner from './FoldedCorner.astro';
+import FoldToFigure from './FoldToFigure.astro';
 import '../../styles/buttons-quiet.css';
 const copy = copyFor(Astro.currentLocale);
 
@@ -82,7 +82,7 @@ const t = copy.precrease.readers;
     </dl>
     <div class="actions">
       <button type="button" class="btn btn-secondary helped" aria-pressed="false" data-helped hidden>
-        <FoldedCorner />
+        <FoldToFigure />
         <span data-helped-label>{t.helped}</span>
         <span class="n" data-helped-n></span>
       </button>
@@ -329,6 +329,8 @@ const t = copy.precrease.readers;
     if (helpedBefore().includes(slug)) markHelped();
     helped.addEventListener('click', () => {
       if (helped.getAttribute('aria-pressed') === 'true') return;
+      // The sheet folds into the figure (FoldToFigure.astro) as the count goes up.
+      helped.classList.add('folding');
       markHelped();
       counts.helped += 1;
       show();

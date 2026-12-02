@@ -1,0 +1,160 @@
+---
+/**
+ * The "This helped" icon (PostReaders.astro, doc 42): a square sheet that, when the button is
+ * pressed, folds in three steps (valley, mountain, close) into the identity's origami figure, the
+ * site's mark: the crane, the arctic fox, the morpho by day or the frog by night (origami.css
+ * picks it). Hovering lifts the sheet's corner, an invitation to fold it. Once pressed, the figure
+ * stays, drawn in the button's paper colour so it reads on the accent in every identity. With
+ * reduced motion the figure simply appears. The states follow the button around it (.helped,
+ * its aria-pressed and .folding while it folds).
+ */
+import { MODEL_IDS } from '../../lib/origami/models';
+import { spriteHref } from '../../lib/origami/sprite';
+import { VIEWBOX } from '../../lib/origami/marks';
+---
+
+<span class="fold" aria-hidden="true">
+  <svg class="sheet" viewBox="0 0 22 22" focusable="false">
+    <rect class="paper" x="2" y="2" width="18" height="18"></rect>
+    <path class="crease" d="M2 2L20 20M20 2L2 20"></path>
+    <path class="flap" d="M20 2L20 11L11 2Z"></path>
+  </svg>
+  <svg class="figure origami" viewBox={VIEWBOX} focusable="false">
+    {MODEL_IDS.map((id) => (
+      <use class={`o-model o-${id}`} href={spriteHref(id)} />
+    ))}
+  </svg>
+  <span class="plus">+1</span>
+</span>
+
+<style>
+  .fold {
+    position: relative;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    perspective: 120px;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition:
+      transform 260ms var(--motion-ease-out),
+      opacity 200ms var(--motion-ease-out);
+  }
+  .paper {
+    fill: color-mix(in oklab, currentColor 12%, transparent);
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+  .crease {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+    stroke-dasharray: 2 2;
+    opacity: 0.7;
+  }
+  .flap {
+    fill: currentColor;
+    opacity: 0.3;
+    transform-origin: 100% 0;
+    transform: scale(0);
+    transition: transform 260ms var(--motion-ease-out);
+  }
+  .figure {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+  }
+  /* Hover: the corner lifts. */
+  :global(.helped:is(:hover, :focus-visible):not([aria-pressed='true'])) .flap {
+    transform: scale(0.38);
+  }
+  :global(.helped:hover:not([aria-pressed='true'])) .sheet {
+    transform: rotate(-6deg);
+  }
+  /* Pressed: the figure, in the paper of the button's colour (the sprite reads these). */
+  :global(.helped[aria-pressed='true']) .fold {
+    --color-accent: var(--color-bg);
+    --color-accent-ui: color-mix(in oklab, var(--color-bg) 75%, transparent);
+    --origami-paper: var(--color-bg);
+    --origami-dark: color-mix(in oklab, var(--color-bg) 55%, var(--color-accent-ui));
+  }
+  :global(.helped[aria-pressed='true']) .sheet {
+    opacity: 0;
+  }
+  :global(.helped[aria-pressed='true']) .figure {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.helped.folding) .sheet {
+      animation: fold-sheet 620ms var(--motion-ease-in-out) both;
+    }
+    :global(.helped.folding) .figure {
+      animation: fold-figure 620ms var(--motion-ease-out) both;
+    }
+  }
+  .plus {
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    font: 600 11px var(--font-mono);
+    opacity: 0;
+    pointer-events: none;
+    translate: -50% 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.helped.folding) .plus {
+      animation: fold-plus 900ms 300ms var(--motion-ease-out) both;
+    }
+  }
+  @keyframes fold-plus {
+    0% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+    25% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-18px);
+    }
+  }
+  @keyframes fold-sheet {
+    0% {
+      opacity: 1;
+      transform: none;
+    }
+    30% {
+      opacity: 1;
+      transform: rotateY(70deg) scale(0.95);
+    }
+    55% {
+      opacity: 1;
+      transform: rotateY(70deg) rotateX(70deg) scale(0.8);
+    }
+    75%,
+    100% {
+      opacity: 0;
+      transform: rotateY(90deg) rotateX(90deg) scale(0.4);
+    }
+  }
+  @keyframes fold-figure {
+    0%,
+    60% {
+      opacity: 0;
+      transform: scale(0.4) rotate(-20deg);
+    }
+    85% {
+      opacity: 1;
+      transform: scale(1.18) rotate(4deg);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

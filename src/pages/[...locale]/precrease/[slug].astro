@@ -4,6 +4,8 @@ import PrecreaseLayout from '../../../layouts/PrecreaseLayout.astro';
 import FoldTitle from '../../../components/precrease/FoldTitle.astro';
 import PostThumb from '../../../components/precrease/PostThumb.astro';
 import PostCard from '../../../components/precrease/PostCard.astro';
+import PostBranches from '../../../components/precrease/PostBranches.astro';
+import TitleBlock from '../../../components/site/TitleBlock.astro';
 import MarginNote from '../../../components/precrease/MarginNote.astro';
 import PostToc from '../../../components/precrease/PostToc.astro';
 import PostReaders from '../../../components/precrease/PostReaders.astro';
@@ -18,7 +20,6 @@ import {
   getPosts,
   postHref,
   postKind,
-  topicHref,
   type PostSummary,
 } from '../../../lib/precrease';
 import { pathTo, related } from '../../../lib/precrease-tree';
@@ -87,6 +88,7 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
           {creaseNumber(data.number, lang)} · {postKind(post.entry, lang)}
           <span class="format-note">{formatsFor(lang)[data.format].description}</span>
         </p>
+        <PostBranches topics={data.topics} linked label={t.breadcrumb} />
         <FoldTitle text={data.title} unfold="load" />
         <p class="lede">{data.description}</p>
         {data.book && (
@@ -95,37 +97,31 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
             {data.book.chapter && <> · {fill(t.chapter, { chapter: data.book.chapter })}</>}
           </p>
         )}
-        <p class="facts" data-pagefind-ignore>
-          <time datetime={data.date.toISOString()}>
-            {fill(t.published, { date: formatDate(data.date, lang) })}
-          </time>
-          {data.updated && (
-            <time datetime={data.updated.toISOString()}>
-              {fill(t.updated, { date: formatDate(data.updated, lang) })}
-            </time>
-          )}
-          <span>{fill(t.minutes, { minutes: readingMinutes(post.entry.body ?? '') })}</span>
-          <a href={historyHref}>{t.history}</a>
-        </p>
-        {translated && (
-          <p class="edition" data-pagefind-ignore>
-            {fill(t.edition, { date: formatDate(translated.date, lang) })}{' '}
-            <a href={postHref(translated)} hreflang={translated.lang}>
-              {t.original}
-            </a>
-          </p>
-        )}
-        <nav class="topics" aria-label={t.breadcrumb} data-pagefind-ignore>
-          {paths.map((path) => (
-            <ol>
-              {path.map((topic) => (
-                <li>
-                  <a href={topicHref(topic.id, lang)}>{topic.label}</a>
-                </li>
-              ))}
-            </ol>
-          ))}
-        </nav>
+        <TitleBlock
+          label={t.postBlock.label}
+          rows={[
+            { label: t.postBlock.published, value: formatDate(data.date, lang) },
+            {
+              label: t.postBlock.reading,
+              value: fill(t.minutes, { minutes: readingMinutes(post.entry.body ?? '') }),
+            },
+            ...(data.updated
+              ? [{ label: t.postBlock.updated, value: formatDate(data.updated, lang), wide: true }]
+              : []),
+            ...(translated
+              ? [
+                  {
+                    label: t.postBlock.original,
+                    value: fill(t.postBlock.originalValue, { date: formatDate(translated.date, lang) }),
+                    href: postHref(translated),
+                    hreflang: translated.lang,
+                    wide: true,
+                  },
+                ]
+              : []),
+            { label: t.postBlock.history, value: t.history, href: historyHref, wide: true },
+          ]}
+        />
       </div>
       <div class="thumb">
         <PostThumb slug={post.key} format={data.format} />
@@ -221,6 +217,21 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
       animation-timeline: var(--progress-timeline);
     }
   }
+  /* The fold in each identity's material (doc 42): a contour line, an ink line, a dashed valley. */
+  :global(:root[data-direction='basalt-glacier']) .progress::after {
+    background: var(--color-ink);
+  }
+  :global(:root[data-direction='washi-asagi']) .progress::after {
+    background: repeating-linear-gradient(to right, var(--color-accent-ui) 0 8px, transparent 8px 11px);
+  }
+  :global(:root[data-direction='contour-lines']) .progress {
+    height: 8px;
+    background: none;
+  }
+  :global(:root[data-direction='contour-lines']) .progress::after {
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8'%3E%3Cpath d='M0 4 Q7.5 0.5 15 4 T30 4 T45 4 T60 4' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E")
+      repeat-x center / 30px 8px;
+  }
   /* Reduced motion turns scroll-driven animation off site-wide (decision 42); an empty dashed line
      would then say nothing, so the indicator goes too. */
   @media (prefers-reduced-motion: reduce) {
@@ -265,57 +276,23 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
     margin: var(--space-3) 0 0;
     font: italic 1.05rem var(--font-serif);
   }
-  .edition {
-    margin: var(--space-3) 0 0;
-    font: var(--type-caption);
-    color: var(--color-mute);
+  /* The post's facts as a title block, as the colophon's (TitleBlock.astro, doc 42). */
+  .head :global(.title-block) {
+    max-width: 560px;
+    margin-top: var(--space-6);
   }
-  .edition a {
-    color: var(--color-ink);
-    text-decoration-color: var(--color-accent-ui);
-  }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-    margin: var(--space-6) 0 0;
-    font: var(--type-caption);
-    color: var(--color-mute);
-  }
-  .topics {
-    display: grid;
-    gap: var(--space-1);
-    margin-top: var(--space-3);
-  }
-  .topics ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font: var(--type-caption);
-  }
-  .topics li + li::before {
-    content: '/';
-    margin-right: var(--space-2);
-    color: var(--color-mute);
-  }
-  .topics a {
-    /* 24px tall at least, so each link is a comfortable target (WCAG 2.5.8). */
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-    color: var(--color-ink);
-    text-decoration-color: var(--color-accent-ui);
+  .head :global(.post-branches) {
+    margin-bottom: var(--space-3);
   }
   .thumb {
     max-width: 240px;
     justify-self: end;
     width: 100%;
   }
+  .thumb :global(.post-thumb) {
+    box-shadow: 0 18px 0 -12px color-mix(in oklab, var(--color-ink) 14%, transparent);
+  }
   .body {
-    counter-reset: margin-note;
     border-top: var(--stroke-heavy) solid var(--color-accent);
     padding-top: var(--space-8);
     padding-bottom: var(--space-16);
@@ -323,6 +300,66 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
   .body :global(h2) {
     font-family: var(--font-serif);
     font-variation-settings: 'opsz' 48;
+  }
+  /* The opening line, set like a magazine's (doc 42). */
+  .body > :global(p:first-of-type::first-line) {
+    font-family: var(--font-serif);
+    font-size: 1.18em;
+  }
+  /* A crease before each section, in the identity's material: mountain, valley, mountain. */
+  .body > :global(h2::before) {
+    content: '';
+    display: block;
+    width: min(220px, 60%);
+    height: 14px;
+    margin: 0 auto var(--space-8);
+    background: var(--color-accent-ui);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 14'%3E%3Cpath d='M0 7H86M134 7H220' fill='none' stroke='black' stroke-width='1.4'/%3E%3Cpath d='M86 7L110 1L134 7' fill='none' stroke='black' stroke-width='1.4' stroke-dasharray='5 4'/%3E%3C/svg%3E")
+      center / 100% 100% no-repeat;
+  }
+  :global(:root[data-direction='basalt-glacier']) .body > :global(h2::before) {
+    background: var(--color-ink);
+  }
+  /* The essays' demos as plates on the plan's grid, numbered as figures (doc 42). */
+  /* The word before a figure's number, in the page's language (CSS can't read ui.json; two
+     languages, both here). */
+  .body {
+    counter-reset: margin-note figure;
+    --figure-label: 'Figure';
+  }
+  :global(:root:lang(es)) .body {
+    --figure-label: 'Figura';
+  }
+  .body > :global(figure[data-inspect]) {
+    position: relative;
+    counter-increment: figure;
+  }
+  .body > :global(figure[data-inspect]:not(.site-components)) {
+    background-color: var(--color-bg);
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--color-rule) 45%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--color-rule) 45%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .body > :global(figure[data-inspect]::after) {
+    content: var(--figure-label) ' ' counter(figure);
+    display: block;
+    margin-top: var(--space-3);
+    font: 600 var(--size-xs) var(--font-mono);
+    color: var(--color-accent);
+  }
+  /* Inspecting: each figure names the component that draws it. */
+  :global(.inspecting) .body > :global(figure[data-inspect]::before) {
+    content: var(--figure-label) ' ' counter(figure) ' · ' attr(data-inspect);
+    position: absolute;
+    top: -11px;
+    left: 16px;
+    z-index: 2;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-bg);
+    font: 600 10px / 1.4 var(--font-mono);
   }
   .body :global(blockquote) {
     margin-left: 0;
