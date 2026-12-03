@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import { holdStill } from '../hold-still';
+import { holdStill } from '../support/hold-still';
 import { auditedPages, themes } from '../../src/config/quality';
 import { allVisualDirections } from '../../src/config/visual-direction';
+import { expectNoAxeViolations } from '../support/axe';
+import { rememberChoice } from '../support/identity';
 
 // axe measures the settled page: mid-fade text would read as low contrast. Scroll-driven
 // animations have no end to wait for, so only time-based ones (the first-load entrance) count.
@@ -25,21 +26,12 @@ for (const path of auditedPages) {
   for (const direction of allVisualDirections) {
     for (const theme of themes) {
       test(`${path} has no axe violations · ${direction} · ${theme}`, async ({ page }) => {
-        await page.addInitScript(
-          ([d, t]) => {
-            localStorage.setItem('pm.direction', d);
-            localStorage.setItem('pm.theme', t);
-          },
-          [direction, theme] as const,
-        );
+        await rememberChoice(page, { direction: direction, theme: theme });
         await page.goto(path);
         await expect(page.locator('html')).toHaveAttribute('data-direction', direction);
         await settleEntranceAnimations(page);
         await holdStill(page);
-        const results = await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-          .analyze();
-        expect(results.violations).toEqual([]);
+        await expectNoAxeViolations(page);
       });
     }
   }

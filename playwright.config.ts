@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { tipSeen } from './tests/tip-seen';
+import { tipSeen } from './tests/support/tip-seen';
 
 // E2E_PORT lets a run use a server of its own when another checkout's preview already holds 4321:
 // reuseExistingServer would otherwise test that other build.

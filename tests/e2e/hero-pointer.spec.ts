@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
-import { expect, softwareGl, test } from '../software-gl';
+import { expect, softwareGl, test } from '../support/software-gl';
+import { rememberChoice } from '../support/identity';
 
 // The hero's pointer effect (src/scripts/hero-pointer.ts, src/lib/pointer-effect.ts): nothing
 // downloads until a mouse really moves over the hero; then the surface (by default) or the ink,
@@ -26,8 +27,7 @@ const stroke = async (page: Page) => {
   ] as const)
     await page.mouse.move(x, y, { steps: 4 });
 };
-const choose = (page: Page, effect: string) =>
-  page.addInitScript((value) => localStorage.setItem('pm.pointer', value), effect);
+const choose = (page: Page, effect: string) => rememberChoice(page, { pointer: effect });
 
 test('nothing downloads before a mouse really moves over the hero', async ({ page }) => {
   const loaded = requests(page);

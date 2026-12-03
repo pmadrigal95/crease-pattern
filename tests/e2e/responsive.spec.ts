@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { rememberChoice } from '../support/identity';
 
 // Layout fixes from the M8 responsive review (portfolio-discovery/44-responsive.md): each test
 // holds one place that used to widen, clip or overlap at a real device size.
@@ -86,7 +87,7 @@ test('the contact postcard never widens a tablet or a landscape phone', async ({
 
 test('on a small phone Basalt marks the current section with a rule, not a pill', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 });
-  await page.addInitScript(() => localStorage.setItem('pm.direction', 'basalt-glacier'));
+  await rememberChoice(page, { direction: 'basalt-glacier' });
   await page.goto('/work');
   const mark = await page.locator('.mast nav .nav-mark').evaluate((el) => {
     const box = el.getBoundingClientRect();

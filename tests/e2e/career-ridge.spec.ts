@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { rememberChoice } from '../support/identity';
 
 // The home page's changelog as a paper ridge (src/components/site/AltitudeProfile.astro): one
 // volcano per release, a route along the skyline, and the release the route is on shown above.
@@ -82,7 +83,7 @@ for (const [direction, ice, snow] of [
   ['contour-lines', 0, 0],
 ] as const) {
   test(`${direction} draws its own landscape over the same volcanoes and heights`, async ({ page }) => {
-    await page.addInitScript((d) => localStorage.setItem('pm.direction', d), direction);
+    await rememberChoice(page, { direction: direction });
     await page.goto('/');
     const svg = page.locator(`${figure} svg.wide`);
     await expect(svg.locator('.ice:visible')).toHaveCount(ice); // glaciers above 3,000 m

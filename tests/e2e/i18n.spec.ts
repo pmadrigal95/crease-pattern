@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../support/axe';
 
 // The Spanish edition's base (M5.1): every page under /es/, hreflang between the pairs, a language
 // switch in the masthead, the footer and ⌘K, and a suggestion that never redirects (decision 2).
@@ -81,11 +81,7 @@ test.describe('a browser that prefers Spanish', () => {
     await page.goto('/about');
     await page.mouse.wheel(0, 300);
     await expect(page.locator(suggestion)).toBeVisible();
-    const results = await new AxeBuilder({ page })
-      .include(suggestion)
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page, suggestion);
   });
 
   test('sees no suggestion on the Spanish page itself', async ({ page }) => {
@@ -113,10 +109,7 @@ for (const path of ['/es', '/es/about', '/es/precrease', '/es/precrease/el-traba
           .map((a) => a.finished.catch(() => undefined)),
       ),
     );
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page);
   });
 }
 
