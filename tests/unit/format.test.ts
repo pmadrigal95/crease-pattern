@@ -9,6 +9,7 @@ import {
   formatMs,
   formatMsPrecise,
   formatNumber,
+  formatOwnerTimeParts,
   formatPx,
   formatScore,
   formatSpeedup,
@@ -43,6 +44,13 @@ describe('format', () => {
     expect(formatBox(1280.2, 719.7)).toBe('1,280 × 720 px');
     expect(formatScore(0.1234)).toBe('0.123');
     expect(formatSpeedup(3.06, 'es')).toBe('3,1×');
+  });
+
+  test("the owner's time splits into the clock and its day period", () => {
+    const evening = new Date('2026-12-02T23:57:00Z'); // 5:57 p.m. in Costa Rica (UTC-6)
+    expect(formatOwnerTimeParts(evening)).toEqual({ time: '5:57', period: 'PM' });
+    expect(formatOwnerTimeParts(evening, 'es').time).toBe('5:57');
+    expect(formatOwnerTimeParts(evening, 'es').period).toMatch(/p\.\s?m\./);
   });
 
   test('counts pick their sentence, and zero falls back to many without its own form', () => {

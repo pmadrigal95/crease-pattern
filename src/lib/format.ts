@@ -47,6 +47,22 @@ export const formatDate = (date: Date, lang: Lang = DEFAULT_LANG): string => lon
 export const formatOwnerTime = (now: Date, lang: Lang = DEFAULT_LANG): string =>
   costaRicaTime(lang).format(now);
 
+/** The same time in two pieces, for tight spaces: { time: "5:57", period: "p. m." } (period "" in 24 h). */
+export const formatOwnerTimeParts = (
+  now: Date,
+  lang: Lang = DEFAULT_LANG,
+): { time: string; period: string } => {
+  const parts = costaRicaTime(lang).formatToParts(now);
+  const period = parts.find((p) => p.type === 'dayPeriod')?.value ?? '';
+  const time = parts
+    .filter(
+      (p) => p.type === 'hour' || p.type === 'minute' || (p.type === 'literal' && p.value.trim() === ':'),
+    )
+    .map((p) => p.value)
+    .join('');
+  return { time, period };
+};
+
 /** "Sep 2019" from `2019-09`; a bare year stays as it is. */
 export const formatMonth = (value: string, lang: Lang = DEFAULT_LANG): string => {
   const [year, month] = value.split('-').map(Number);
