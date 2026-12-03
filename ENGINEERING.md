@@ -151,8 +151,7 @@ raise the number.
 - A colour that changes with the theme is one `light-dark()` declaration, which follows the
   `color-scheme` the theme's tokens set, instead of a rule for `[data-theme='dark']` and another for
   `prefers-color-scheme: dark`. The selector pair stays for what isn't a colour (a mask, `display`)
-  and for the tokens themselves (`tokens.css`), which the origami sprite reads inside an external
-  `<use>`, where Safari's handling of `light-dark()` is unverified.
+  and for the tokens themselves (`tokens.css`): the origami sprite reads those inside an external `<use>`, and there WebKit resolves `light-dark()` against the wrong scheme (on a dark system with no theme chosen it drew the paper dark; `tests/e2e/sprite.webkit.spec.ts`).
 - Motion uses tokens, respects `prefers-reduced-motion`, and never animates layout properties.
 - A paper object (a note, a title block, a card) declares `background-image: var(--material)` and
   `background-size: var(--material-size)`; which paper each identity and theme gets, if any, is
