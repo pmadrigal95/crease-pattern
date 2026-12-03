@@ -13,13 +13,18 @@
 import { ASSEMBLE, drawStar, star } from '../../lib/sonobe/assemble';
 import { canRun3D, detectDevice } from '../../lib/scene3d-support';
 import { frameLoop } from '../../lib/frame-loop';
+import { stepTweens, type Tween } from '../../lib/tween';
 
 export interface StarRenderer {
   draw(a: number, e: number): void;
   dispose(): void;
 }
 
-const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+/** Less than a quarter of `el` is on screen. */
+const mostlyOutOfSight = (el: HTMLElement) => {
+  const box = el.getBoundingClientRect();
+  return Math.min(box.bottom, innerHeight) - Math.max(box.top, 0) < box.height / 4;
+};
 
 /** The SVG renderer: moves the build-time polygons; each facet keeps its element. */
 const svgRenderer = (svg: SVGSVGElement): StarRenderer => {
@@ -61,19 +66,10 @@ export const animateWorkModel = (figure: HTMLElement) => {
 
   let renderer: StarRenderer = svgRenderer(svg);
   const state = { a: 1, e: root.classList.contains('inspecting') ? 1 : 0 };
-  type Tween = { from: number; to: number; start: number; ms: number };
   const tweens: Partial<Record<'a' | 'e', Tween>> = {};
 
   const { wake: requestFrame } = frameLoop((now) => {
-    let moving = false;
-    for (const key of ['a', 'e'] as const) {
-      const t = tweens[key];
-      if (!t) continue;
-      const k = t.ms ? clamp01((now - t.start) / t.ms) : 1;
-      state[key] = t.from + (t.to - t.from) * k;
-      if (k < 1) moving = true;
-      else delete tweens[key];
-    }
+    const moving = stepTweens(state, tweens, now);
     renderer.draw(state.a, state.e);
     return moving;
   });
@@ -90,21 +86,17 @@ export const animateWorkModel = (figure: HTMLElement) => {
   // The assembly plays once, in view. The loader runs this half a screen early, so while the star
   // is still (mostly) out of sight it takes itself apart; if it's already well in view (a link to
   // #work), it stays assembled rather than vanish and rebuild under the reader's eyes.
-  if (!reduced) {
-    const box = stage.getBoundingClientRect();
-    const seen = Math.min(box.bottom, innerHeight) - Math.max(box.top, 0);
-    if (seen < box.height / 4) {
-      state.a = 0;
-      renderer.draw(0, state.e);
-      new IntersectionObserver(
-        ([entry], observer) => {
-          if (!entry?.isIntersecting) return;
-          observer.disconnect();
-          run('a', 1, ASSEMBLE.ms);
-        },
-        { threshold: 0.35 },
-      ).observe(stage);
-    }
+  if (!reduced && mostlyOutOfSight(stage)) {
+    state.a = 0;
+    renderer.draw(0, state.e);
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        run('a', 1, ASSEMBLE.ms);
+      },
+      { threshold: 0.35 },
+    ).observe(stage);
   }
   if (state.e) renderer.draw(state.a, state.e);
 

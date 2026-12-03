@@ -242,6 +242,29 @@ const renderOptions = (
   });
 };
 
+/**
+ * Where closedby isn't supported (Safari): a press and release outside the box closes the dialog.
+ * The pointer's position, not the target: the dialog is also the target of its own padding.
+ */
+const lightDismissFallback = (dialog: HTMLDialogElement) => {
+  if ('closedBy' in HTMLDialogElement.prototype) return;
+  const outside = (e: PointerEvent) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let pressedOutside = false;
+  dialog.addEventListener('pointerdown', (e) => (pressedOutside = outside(e)));
+  dialog.addEventListener('pointerup', (e) => {
+    if (pressedOutside && outside(e)) dialog.close();
+  });
+};
+
+/** What a query shows: its matches and a search for it; without one, actions and pages only. */
+const shownFor = (query: string, matched: Command[], t: CommandStrings): Command[] =>
+  query
+    ? [...matched, searchCommand(query, t)]
+    : matched.filter((c) => c.group === 'actions' || c.group === 'pages');
+
 /** The menu: what's shown for the query, which option is active, and the keys that move it. */
 const build = (t: CommandStrings) => {
   const { dialog, input, list, status } = createDialog(t);
@@ -255,11 +278,7 @@ const build = (t: CommandStrings) => {
   let active = 0;
   const render = () => {
     const query = input.value.trim();
-    const matched = rank([...actions, ...places], query);
-    // Without a query, sections and posts wait: actions and pages are the starting points.
-    shown = query
-      ? [...matched, searchCommand(query, t)]
-      : matched.filter((c) => c.group === 'actions' || c.group === 'pages');
+    shown = shownFor(query, rank([...actions, ...places], query), t);
     active = Math.min(active, Math.max(0, shown.length - 1));
     renderOptions(list, shown, t, (i, how) => (how === 'move' ? select(i) : runAt(i)));
     const count = shown.length;
@@ -298,19 +317,7 @@ const build = (t: CommandStrings) => {
       runAt(active);
     }
   });
-  // Where closedby isn't supported (Safari): close on a press and release outside the box. The
-  // pointer's position, not the target: the dialog is also the target of its own padding.
-  if (!('closedBy' in HTMLDialogElement.prototype)) {
-    const outside = (e: PointerEvent) => {
-      const r = dialog.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-    let pressedOutside = false;
-    dialog.addEventListener('pointerdown', (e) => (pressedOutside = outside(e)));
-    dialog.addEventListener('pointerup', (e) => {
-      if (pressedOutside && outside(e)) dialog.close();
-    });
-  }
+  lightDismissFallback(dialog);
 
   return {
     // The browser returns focus to what had it before the menu opened.
