@@ -185,6 +185,7 @@ raise the number.
 | Visual     | `tests/visual` (local)      | A refactor changes nothing visible: `pnpm test:visual -- --update-snapshots` before, compare after                                                                                |
 | Essays     | `tests/essay`               | The essays and page transitions, served as Cloudflare serves them (cross-origin isolation, real threads)                                                                          |
 | Budgets    | `scripts/check-*.ts`        | JavaScript and file sizes                                                                                                                                                         |
+| Coverage   | `pnpm test:coverage`        | Which logic the unit tests reach (`coverage/`): a report for deciding what to test next, not a gate                                                                               |
 | Lighthouse | `lighthouserc*.json`        | Performance, accessibility, best practices and SEO scores, LCP, CLS, TBT and initial JavaScript                                                                                   |
 
 A guard's header comment says what went wrong without it. A new exception names its reason.
