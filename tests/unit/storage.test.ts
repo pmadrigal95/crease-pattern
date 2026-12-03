@@ -18,10 +18,7 @@ const used = readdirSync('src', { recursive: true, encoding: 'utf8' })
  * Keys /privacy doesn't name yet, each with its reason. Empty is the goal: a key the visitor can
  * find in their browser and not on /privacy breaks the page's promise.
  */
-const UNLISTED: Record<string, string> = {
-  [SessionKey.RevealCard]:
-    'session-only position of the card a page opened from; its /privacy sentence is pending the author',
-};
+const UNLISTED: Record<string, string> = {};
 
 describe('browser storage keys (src/config/storage.ts)', () => {
   test('every key the code writes is registered', () => {

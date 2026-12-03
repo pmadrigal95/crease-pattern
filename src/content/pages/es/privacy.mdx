@@ -107,8 +107,11 @@ pulsaste "Me sirvió", para que el botón no te cuente dos veces; y `pm.tips`, p
 el recorrido aparezca una sola vez. Solo se escriben cuando haces esas cosas, nunca salen de tu dispositivo y
 se borran cuando borras los datos del sitio. Mientras haces el recorrido, `pm.walkthrough` en el
 almacenamiento de sesión recuerda en qué parada vas de una página a otra; desaparece cuando el recorrido
-termina o cierras la pestaña. Para hacer esa sugerencia, la página compara su idioma con la configuración de
-idioma de tu navegador en tu dispositivo; nada de eso se envía a ningún lado.
+termina o cierras la pestaña. Y cuando un enlace dentro de una tarjeta visible (un caso, una entrada) abre una
+página, `pm.vt.card` en el almacenamiento de sesión guarda por un momento dónde estaba esa tarjeta, para que
+la página nueva crezca desde ahí; la página nueva lo lee y lo borra enseguida. Para hacer esa sugerencia, la
+página compara su idioma con la configuración de idioma de tu navegador en tu dispositivo; nada de eso se
+envía a ningún lado.
 
 <RouteTag kind="always" /> **Las fuentes y todo lo demás** se sirven desde este mismo sitio. No se contacta a
 ningún otro tercero a menos que abras los comentarios o sigas un enlace para compartir.
