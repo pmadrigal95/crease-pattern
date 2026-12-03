@@ -34,13 +34,14 @@ same pull request.
 
 ```
 src/config      data the site is made of: topics, formats, identities      (imports nothing from src)
-src/lib         pure logic and browser helpers, unit-tested                  (imports config)
+src/i18n        languages, dictionaries, routes, fill()                      (imports config)
+src/lib         pure logic and browser helpers, unit-tested                  (imports config, i18n)
 src/components  Astro components, one job each                                (imports lib, config)
 src/layouts     page shells                                                   (imports components, lib)
 src/pages       routes: fetch, compose, nothing clever                        (imports everything above)
 ```
 
-ESLint enforces the direction (`eslint.config.ts`, `no-restricted-imports`). Content (`src/content`)
+ESLint enforces the direction (`eslint.config.ts`, `no-restricted-imports`), `src/i18n` included. Content (`src/content`)
 and tokens (`tokens/`) are data, read through `lib` and generated CSS.
 
 ## Naming
@@ -83,7 +84,7 @@ methods, and the few functions that need their own `this` (patching a prototype 
 - Pages are never copied per language: one `.astro` file under `src/pages/[...locale]/` builds
   every language. Browser scripts get their strings from the page (data attributes), never from
   the dictionaries.
-- Sentences are never concatenated: dynamic values go through `fill()` (`src/lib/template.ts`).
+- Sentences are never concatenated: dynamic values go through `fill()` (`src/i18n/template.ts`, the one place to import it from).
 - Adding a language: an entry in `src/i18n/config.ts`, a `locales/<lang>/` folder, its MDX pages,
   and the code in `src/scripts/restore-identity.ts`; the tests list anything missing.
 - Values become text only in `src/lib/format.ts`: `formatDate`, `formatOwnerTime`, `formatMonth`,

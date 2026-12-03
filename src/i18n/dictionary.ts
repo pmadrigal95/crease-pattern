@@ -100,6 +100,3 @@ export const dictionary = (locale: string | undefined | null): Dictionary => dic
 
 /** The interface copy for a page's language: `copyFor(Astro.currentLocale)`. */
 export const copyFor = (locale: string | undefined | null): Copy => dictionary(locale).ui;
-
-// `fill` lives in src/lib/template so browser scripts can use it without the dictionaries.
-export { fill } from '../lib/template';

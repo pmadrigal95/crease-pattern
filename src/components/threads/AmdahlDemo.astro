@@ -5,7 +5,8 @@
  * joining it, waiting on a lock). The cost model is in essay.ts (`costCurve`). Drawn at build time
  * with the default cost, so it reads without JavaScript; the slider redraws it.
  */
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { bestPoint, costCurve, speedupPath, type ChartFrame } from '../../lib/threads/essay';
 import { formatDecimal, formatMsPrecise } from '../../lib/format';
 import { langOf } from '../../i18n/routing';
@@ -120,7 +121,7 @@ const { d, x, y } = speedupPath(points, frame);
 
 <script>
   import { formatDecimal, formatMsPrecise } from '../../lib/format';
-  import { fill } from '../../lib/template';
+  import { fill } from '../../i18n/template';
   import { bestPoint, costCurve, speedupPath } from '../../lib/threads/essay';
   import { langOf } from '../../i18n/routing';
   // The page's language: numbers that change here read as the server wrote them.

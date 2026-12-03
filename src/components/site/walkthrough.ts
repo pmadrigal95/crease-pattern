@@ -11,7 +11,7 @@
  * come per language from /walkthrough.json, shared with the first-visit tip.
  */
 import { STOPS } from '../../config/walkthrough';
-import { fill } from '../../lib/template';
+import { fill } from '../../i18n/template';
 import { coachmarkStyles, openCoachmark, type Coachmark } from './coachmark';
 import { walkthroughStrings, prefix, type WalkthroughStrings } from './walkthrough-strings';
 

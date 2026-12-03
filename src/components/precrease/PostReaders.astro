@@ -20,7 +20,8 @@
  *   giscus.app in its CSP and fetch it. Off while site.config.ts has no comments config. On an
  *   isolated post they are a link to GitHub instead, since isolation blocks the giscus frame.
  */
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import ShareSheet from './ShareSheet.astro';
 import PostComments from './PostComments.astro';
 import FoldToFigure from './FoldToFigure.astro';

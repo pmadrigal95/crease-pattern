@@ -4,7 +4,7 @@
  * missing translation fails the build instead of showing a case in another language.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { fill } from './template';
+import { fill } from '../i18n/template';
 import { LANGS, localize, type Lang } from '../i18n/routing';
 
 export type Case = CollectionEntry<'cases'>;

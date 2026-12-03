@@ -31,7 +31,7 @@ import { trustSameOriginScripts } from './trusted-types';
 import { readJsonData } from './dom';
 import { formatCount } from './format';
 import { isTypingTarget } from './keyboard';
-import { fill } from './template';
+import { fill } from '../i18n/template';
 
 /** Where scripts/build-search-index.ts writes the bundle. A constant: no input reaches import(). */
 const BUNDLE = '/pagefind/pagefind.js';

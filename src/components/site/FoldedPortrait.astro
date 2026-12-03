@@ -24,7 +24,8 @@
 import { Picture } from 'astro:assets';
 import portrait from '../../assets/portrait/portrait.jpg';
 import contours from '../../assets/portrait/contours.svg?raw';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 const copy = copyFor(Astro.currentLocale);
 
 const REST = 39; // the fold crosses the face through the nose

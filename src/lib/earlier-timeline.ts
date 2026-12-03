@@ -3,7 +3,7 @@
  * role a ribbon from its start month to its end month on a ruler of years, overlapping ones on
  * lanes of their own. Pure, so it can be tested: positions are fractions of the ruler's width.
  */
-import { fill } from './template';
+import { fill } from '../i18n/template';
 import { formatMonth } from './format';
 import type { Lang } from '../i18n/config';
 

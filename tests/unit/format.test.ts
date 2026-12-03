@@ -14,7 +14,7 @@ import {
   formatSpeedup,
   padNumber,
 } from '../../src/lib/format';
-import { fill } from '../../src/lib/template';
+import { fill } from '../../src/i18n/template';
 
 describe('format', () => {
   test('dates are calendar days: midnight UTC never shows as the day before', () => {
