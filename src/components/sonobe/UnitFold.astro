@@ -41,7 +41,7 @@ const fileHref = `${site.repository}/blob/main/src/components/precrease/PostCard
 ---
 
 <figure
-  class="unit-fold"
+  class="unit-fold demo-plate"
   data-unit-fold
   data-strings={JSON.stringify({ stage: t.stage })}
   data-highlight={JSON.stringify(HIGHLIGHT)}
@@ -108,16 +108,6 @@ const fileHref = `${site.repository}/blob/main/src/components/precrease/PostCard
 </figure>
 
 <style>
-  .unit-fold {
-    display: grid;
-    gap: var(--space-4);
-    margin: var(--space-8) 0;
-    padding: var(--space-6);
-    border-radius: 20px;
-    background: var(--color-surface);
-    box-shadow: inset 0 0 0 1px var(--color-rule);
-    font-family: var(--font-sans);
-  }
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

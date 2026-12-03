@@ -31,7 +31,7 @@ const draw = (n: UnitCount) =>
 ---
 
 <figure
-  class="scale"
+  class="scale demo-plate"
   data-sonobe-scale
   data-sizes={JSON.stringify(SIZE)}
   data-pitch={PITCH}
@@ -80,16 +80,6 @@ const draw = (n: UnitCount) =>
 </figure>
 
 <style>
-  .scale {
-    display: grid;
-    gap: var(--space-4);
-    margin: var(--space-8) 0;
-    padding: var(--space-6);
-    border-radius: 20px;
-    background: var(--color-surface);
-    box-shadow: inset 0 0 0 1px var(--color-rule);
-    font-family: var(--font-sans);
-  }
   .models {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

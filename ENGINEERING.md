@@ -123,8 +123,11 @@ raise the number.
 
 - Progressive enhancement: the page works without JavaScript; an element that only works with it
   starts `hidden` and the script reveals it.
-- Server data reaches a script as JSON in a `data-*` attribute, read with `readJsonData()`
-  (`src/lib/dom.ts`). No inline scripts: the CSP allows only hashed ones.
+- Server data reaches a script as JSON in a `data-*` attribute. No inline scripts: the CSP allows
+  only hashed ones. A component's own script parses the attribute its markup wrote
+  (`JSON.parse(root.dataset.strings ?? '{}')`); modules in `src/lib` read one with
+  `readJsonData()` (`src/lib/dom.ts`). Moving the essay demos to the helper was measured
+  (2026-12-02): it became a shared chunk that put the Threads post at 45.9 of its 46 KB.
 - Scripts that run on every page (the masthead, analytics, the About portrait) stay
   self-contained: with no imports Astro inlines a small script, and a helper shared between two
   scripts becomes its own chunk, requested after them. Three such 400-byte chunks pushed About's

@@ -38,7 +38,12 @@ const strings = {
 };
 ---
 
-<figure class="contract" data-contract data-strings={JSON.stringify(strings)} data-inspect="ContractFit">
+<figure
+  class="contract demo-plate"
+  data-contract
+  data-strings={JSON.stringify(strings)}
+  data-inspect="ContractFit"
+>
   {figures.map((f) => (
     <figure class={`drawing ${f.kind}`} data-state={f.state} data-tab={f.tab}>
       <svg viewBox="0 0 10 4" role="img" aria-label={f.caption || t.label}>
@@ -78,16 +83,6 @@ const strings = {
 </figure>
 
 <style>
-  .contract {
-    display: grid;
-    gap: var(--space-4);
-    margin: var(--space-8) 0;
-    padding: var(--space-6);
-    border-radius: 20px;
-    background: var(--color-surface);
-    box-shadow: inset 0 0 0 1px var(--color-rule);
-    font-family: var(--font-sans);
-  }
   .drawing {
     margin: 0;
   }
