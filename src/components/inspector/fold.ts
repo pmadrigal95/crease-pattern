@@ -6,12 +6,12 @@
  *   (fold-gestures.ts); each section's name sits just left of its panel.
  * - `pattern`: it opens flat and its crease pattern draws itself over it (fold-drawings.ts).
  *
- * Real HTML moved by CSS 3D, like the layer view (layers.ts); the geometry is fold-pose.ts.
+ * Real HTML moved by CSS 3D, like the layer view (layers.ts); the geometry is src/lib/fold-pose.ts.
  * Loaded only when a visitor picks a folded view, so the Inspector's own code doesn't carry it.
  */
 import { drawFold, drawPattern, keyed, patternFile, type FoldHooks } from './fold-drawings';
 import { foldGestures } from './fold-gestures';
-import { foldPoses, modelTurn, restShape, type Box, type Shape } from './fold-pose';
+import { foldPoses, modelTurn, restShape, type Box, type Shape } from '../../lib/fold-pose';
 
 export type FoldView = 'fold' | 'pattern';
 export type { FoldHooks } from './fold-drawings';
