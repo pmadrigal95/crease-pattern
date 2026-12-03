@@ -7,14 +7,17 @@ import { rememberChoice } from '../support/identity';
 // They're drawn from one external sprite (/origami.svg, src/lib/origami/sprite.ts) through <use>,
 // and Safari resolves colours there its own way: a nested color-mix() came out black (#169). Each
 // figure, in every identity and theme, is drawn in WebKit and in Chromium and must come out the
-// same colours, so a token change that Safari reads differently fails here first.
+// same colours, so a token change that Safari reads differently fails here first. It already has:
+// tokens written as light-dark() drew the paper dark in WebKit on a dark system with no theme
+// chosen (2026-12-03), so tokens.css keeps its selector pair.
 
 const figure = '[data-hero-fold] .stage svg.origami';
 
 /** The hero's figure, as WebKit or Chromium draws it for this identity and theme. */
 const shoot = async (page: Page, direction: string, theme: string) => {
-  await rememberChoice(page, { direction, theme });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // "system": no choice, on a system set to dark, where the tokens follow color-scheme alone.
+  await rememberChoice(page, theme === 'system' ? { direction } : { direction, theme });
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme === 'system' ? 'dark' : 'light' });
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-direction', direction);
@@ -51,7 +54,7 @@ const colours = (page: Page, png: Buffer) =>
   );
 
 for (const direction of allVisualDirections)
-  for (const theme of themes)
+  for (const theme of [...themes, 'system'])
     test(`the figure has the same colours in WebKit and Chromium · ${direction} · ${theme}`, async ({
       page,
     }) => {
