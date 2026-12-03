@@ -1,1 +1,41 @@
-(()=>{/* A device that will likely run the 3D scenes (src/lib/scene3d-support.ts's rule, canRun3D, short of the WebGL2 context it opens): the changelog shows its relief from the first paint instead of swapping its drawing for it */const m:unknown=Reflect.get(navigator,"deviceMemory");if(window.WebGL2RenderingContext&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(typeof m==="number"?m>=4:navigator.hardwareConcurrency>=4))document.documentElement.setAttribute("data-3d","")})();(()=>{const r=document.documentElement;r.setAttribute("data-js","");try{const a=["basalt-glacier","washi-asagi","contour-lines"],d=localStorage.getItem("pm.direction"),t=localStorage.getItem("pm.theme");if(d&&a.indexOf(d)>-1)r.setAttribute("data-direction",d);if(t==="light"||t==="dark")r.setAttribute("data-theme",t);/* M5: the home page opens in the language the visitor chose with a switch (src/scripts/lang.ts); the list is every language but the default (tests/unit/i18n.test.ts) */const l=localStorage.getItem("pm.lang");if(location.pathname==="/"&&l&&["es"].indexOf(l)>-1)location.replace("/"+l+location.search+location.hash)}catch{/* storage unavailable: keep the server defaults */}})();
+/*
+ * Runs before first paint, inlined in every page's <head> (BaseLayout.astro, through
+ * scripts/inline-script.ts, which erases these comments and joins the lines; the CSP allows it by
+ * its hash, scripts/csp-hashes.ts). It can't import anything, so it names what it needs here;
+ * tests/unit/csp.test.ts, i18n.test.ts and storage.test.ts keep those names in step with
+ * src/config/visual-direction.ts, src/i18n/config.ts and src/config/storage.ts.
+ *
+ * Block comments only, and a semicolon after every statement: the lines are joined into one.
+ */
+(() => {
+  /* A device that will likely run the 3D scenes (src/lib/scene3d-support.ts's rule, canRun3D,
+     short of the WebGL2 context it opens): the changelog shows its relief from the first paint
+     instead of swapping its drawing for it. */
+  const memory: unknown = Reflect.get(navigator, "deviceMemory");
+  const capable = typeof memory === "number" ? memory >= 4 : navigator.hardwareConcurrency >= 4;
+  if (window.WebGL2RenderingContext && !matchMedia("(prefers-reduced-motion: reduce)").matches && capable) {
+    document.documentElement.setAttribute("data-3d", "");
+  }
+})();
+(() => {
+  const root = document.documentElement;
+  /* Styles that need JavaScript apply only under html[data-js]. */
+  root.setAttribute("data-js", "");
+  try {
+    /* The identity and theme the visitor picked in the Inspector, if any. */
+    const directions = ["basalt-glacier", "washi-asagi", "contour-lines"];
+    const direction = localStorage.getItem("pm.direction");
+    const theme = localStorage.getItem("pm.theme");
+    if (direction && directions.includes(direction)) root.setAttribute("data-direction", direction);
+    if (theme === "light" || theme === "dark") root.setAttribute("data-theme", theme);
+    /* M5: the home page opens in the language the visitor chose with a switch (src/scripts/lang.ts).
+       The list is every language but the default. */
+    const lang = localStorage.getItem("pm.lang");
+    const otherLangs = ["es"];
+    if (location.pathname === "/" && lang && otherLangs.includes(lang)) {
+      location.replace("/" + lang + location.search + location.hash);
+    }
+  } catch {
+    /* Storage unavailable: keep the server defaults. */
+  }
+})();
