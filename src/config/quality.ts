@@ -106,6 +106,8 @@ export const jsBudgetKb = {
    * (42 KB); widened from interactive essays to every post when No. 003 brought its own demos.
    * It includes the Inspector every page can open (about 32 KB), so a post's own share is the rest.
    * Raised from 45 to 46 KB with onDemand (2026-11-25), so the Inspector's growth doesn't eat it.
+   * Raised from 46 to 47 KB (Pablo, 2026-12-02) with the clean-code refactor: the Inspector's
+   * shared theme rule and its composables took the Threads essay to 46.0 of 46.
    */
-  post: 46,
+  post: 47,
 } as const;
