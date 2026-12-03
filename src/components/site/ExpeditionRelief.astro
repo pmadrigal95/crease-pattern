@@ -76,7 +76,7 @@ const years = (major: number) => {
   // loads at once, opens on now, and a failure gives the drawing back (relief-off).
   for (const relief of document.querySelectorAll<HTMLElement>('[data-relief]')) {
     const figure = relief.closest('figure')!;
-    const wide = matchMedia('(min-width: 720px)');
+    const wide = matchMedia('(width >= 720px)');
     const shown = document.documentElement.hasAttribute('data-3d') && wide.matches;
     const fallBack = () => figure.classList.toggle('relief-off', !figure.classList.contains('relief-on'));
     const mount = () =>
@@ -125,7 +125,7 @@ const years = (major: number) => {
   /* Where the relief will likely run (data-3d, src/scripts/restore-identity.ts), it is the map from
      the first paint: the readout and the paper stand ready, the models rise into them (the canvas
      fades in, changelog3d.ts), and the names and steps come with the models. */
-  @media (min-width: 720px) {
+  @media (width >= 720px) {
     :global(:root[data-3d] .expedition:not(.relief-off)) .relief {
       display: block;
       opacity: 1;

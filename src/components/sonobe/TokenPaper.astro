@@ -177,7 +177,7 @@ const facets = project(assembly(30), 0.5, 0.42).map((f) => ({
     display: none;
   }
 
-  @media (max-width: 640px) {
+  @media (width <= 640px) {
     .cards {
       grid-template-columns: minmax(0, 1fr);
     }

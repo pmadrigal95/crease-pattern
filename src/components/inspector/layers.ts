@@ -15,7 +15,7 @@ const SETTLE_MS = 1400;
 
 /** Whether this visit gets the 3D view at all. */
 export const layersEnabled = () =>
-  matchMedia('(min-width: 721px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  matchMedia('(width > 720px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Each part's footprint, and what was added to make room for it, so closing takes it all back. */
 const leaveFootprints = (lifted: HTMLElement[]) => {

@@ -301,7 +301,7 @@ const plates = data.plates.toSorted((a, b) => Number(b.lead) - Number(a.lead));
     padding-block: var(--space-8) var(--space-24);
     border-top: 1px solid var(--color-rule);
   }
-  @media (max-width: 860px) {
+  @media (width <= 860px) {
     .head {
       grid-template-columns: 1fr;
     }

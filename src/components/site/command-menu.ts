@@ -94,7 +94,7 @@ const createDialog = (t: CommandStrings) => {
   const dialog = element('dialog', { class: 'cmdk', 'aria-label': t.label, closedby: 'any' });
   const input = element('input', {
     type: 'text',
-    placeholder: matchMedia('(max-width: 480px)').matches ? t.placeholderShort : t.placeholder,
+    placeholder: matchMedia('(width <= 480px)').matches ? t.placeholderShort : t.placeholder,
     autocomplete: 'off',
     spellcheck: 'false',
     role: 'combobox',

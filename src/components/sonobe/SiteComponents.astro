@@ -159,7 +159,7 @@ const fileHref = (path: string) => `${site.repository}/blob/main/${path}`;
     color: var(--color-mute);
   }
   /* On a phone the table keeps what the essay is about: the name, its uses and its files. */
-  @media (max-width: 480px) {
+  @media (width <= 480px) {
     .group {
       display: none;
     }

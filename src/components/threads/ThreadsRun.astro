@@ -239,7 +239,7 @@ const cells = Array.from({ length: ROWS }, (_, row) => {
   .note:empty {
     display: none;
   }
-  @media (max-width: 640px) {
+  @media (width <= 640px) {
     .threads-run {
       grid-template-columns: minmax(0, 1fr);
     }

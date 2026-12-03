@@ -222,7 +222,7 @@ const crease = formats[data.format].family === 'crease' ? creaseCells(post.key) 
     }
   }
 
-  @media (max-width: 720px) {
+  @media (width <= 720px) {
     .piece {
       grid-template-columns: minmax(0, 1fr) 96px;
       gap: var(--space-4);

@@ -52,7 +52,7 @@ export const getStaticPaths = localeStaticPaths;
     type="image/avif"
     href={portraitAvif.src}
     imagesrcset={portraitAvif.srcSet.attribute}
-    imagesizes="(max-width: 880px) 360px, 460px"
+    imagesizes="(width <= 880px) 360px, 460px"
     fetchpriority="high"
   />
   <div class="wrap">
@@ -213,7 +213,7 @@ export const getStaticPaths = localeStaticPaths;
     mask-composite: intersect;
   }
 
-  @media (max-width: 880px) {
+  @media (width <= 880px) {
     .grid {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-8);

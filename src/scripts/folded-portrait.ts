@@ -149,7 +149,7 @@ export const initFoldedPortraits = (): void => {
     const reading =
       !still &&
       CSS.supports('animation-timeline: view()') &&
-      matchMedia('(min-width: 881px)').matches &&
+      matchMedia('(width > 880px)').matches &&
       Boolean(el.closest('[data-story]'));
     if (reading) startReading(p);
     else if (!still) startOpening(p);

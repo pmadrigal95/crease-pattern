@@ -130,7 +130,7 @@ main [data-inspect] {
 
 /* Phones: a bottom sheet with two heights. Half the screen keeps the page in view; the handle
    lifts it to most of the screen. */
-@media (max-width: 720px) {
+@media (width <= 720px) {
   .inspector-panel {
     padding-top: 0;
   }

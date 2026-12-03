@@ -189,7 +189,7 @@
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
-  @media (max-width: 720px) {
+  @media (width <= 720px) {
     .sheet-head {
       grid-template-columns: minmax(0, 1fr);
     }
