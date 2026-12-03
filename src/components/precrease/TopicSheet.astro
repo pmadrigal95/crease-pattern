@@ -281,12 +281,12 @@ const empty = topics.filter((topic) => !topic.count).length;
     display: block;
   }
   /* On a phone the list below says it all: the sheet would be too small to read. */
-  @media (max-width: 720px) {
+  @media (width <= 720px) {
     .topic-sheet {
       display: none;
     }
   }
-  @media (max-width: 900px) {
+  @media (width <= 900px) {
     .topic-sheet {
       grid-template-columns: minmax(0, 1fr);
     }

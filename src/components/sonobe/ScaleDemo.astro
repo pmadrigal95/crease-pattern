@@ -201,7 +201,7 @@ const draw = (n: UnitCount) =>
     display: none;
   }
 
-  @media (max-width: 640px) {
+  @media (width <= 640px) {
     .models {
       grid-template-columns: minmax(0, 1fr);
     }

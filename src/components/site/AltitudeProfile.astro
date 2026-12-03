@@ -202,7 +202,7 @@ const summary = fill(t.profile.summary, {
     // The route starts at now, where the page was drawn.
     toNow();
     // Wide or narrow can change under the visitor: start again at now.
-    matchMedia('(max-width: 719px)').addEventListener('change', () => {
+    matchMedia('(width < 720px)').addEventListener('change', () => {
       at = -1;
       toNow();
     });
@@ -311,7 +311,7 @@ const summary = fill(t.profile.summary, {
       transition: none;
     }
   }
-  @media (max-width: 719px) {
+  @media (width < 720px) {
     .head {
       grid-template-columns: 1fr;
       min-height: 0;

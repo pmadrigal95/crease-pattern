@@ -177,6 +177,28 @@ describe('stylesheets', () => {
   });
 });
 
+// Media and container queries say a width as a range (`(width < 720px)`), Baseline Widely
+// available: `(max-width: 719px)` beside `(min-width: 720px)` leaves a gap at fractional widths
+// (zoom, some phones) where neither applies, and hides which side owns the boundary.
+test('width and height queries use range syntax', () => {
+  const styled = function* (dir: string): Generator<string> {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (name === 'generated') continue;
+      if (statSync(path).isDirectory()) yield* styled(path);
+      else if (/\.(css|astro|vue|ts)$/.test(name) && name !== 'tokens.css') yield path;
+    }
+  };
+  const found = [...styled(SRC)].flatMap((path) =>
+    readFileSync(path, 'utf8')
+      .split('\n')
+      .flatMap((line, i) =>
+        /\((min|max)-(width|height):/.test(line) ? [`${relative(SRC, path)}:${i + 1}  ${line.trim()}`] : [],
+      ),
+  );
+  expect(found, 'Write (width < 720px), (width >= 720px)…').toEqual([]);
+});
+
 describe('cross-origin isolation', () => {
   // A post with `isolated: true` runs code on several threads and needs SharedArrayBuffer, which
   // only exists on pages served with COOP and COEP. Forgetting the headers breaks the essay

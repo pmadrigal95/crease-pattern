@@ -102,7 +102,7 @@ const display = url.replace(/^https?:\/\//, '');
   }
   /* Wide, where anchor positioning exists: the sheet opens beside the button. Elsewhere it stays
      centered on screen, the popover's own default. */
-  @container readers (min-width: 560px) {
+  @container readers (width >= 560px) {
     @supports (position-area: top) {
       .sheet:popover-open {
         position-anchor: --share;
@@ -114,7 +114,7 @@ const display = url.replace(/^https?:\/\//, '');
     }
   }
   /* Narrow: it rises from the bottom of the screen, like a phone's share sheet. */
-  @container readers (max-width: 559px) {
+  @container readers (width < 560px) {
     .sheet:popover-open {
       position: fixed;
       inset: auto 0 0;

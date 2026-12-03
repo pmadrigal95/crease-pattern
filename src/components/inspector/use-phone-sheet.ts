@@ -7,7 +7,7 @@ import { ref } from 'vue';
 const PANEL = 'pm-inspector';
 
 export const usePhoneSheet = () => {
-  const phone = matchMedia('(max-width: 720px)');
+  const phone = matchMedia('(width <= 720px)');
   const tall = ref(false);
   const toggleSheet = () => {
     tall.value = !tall.value;

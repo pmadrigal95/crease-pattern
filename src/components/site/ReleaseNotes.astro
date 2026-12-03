@@ -320,7 +320,7 @@ const lasted = (e: { start: string; end?: string | null | undefined }) =>
   }
 
   /* Phones: the trail moves to the edge and the altitude sits above the release name. */
-  @media (max-width: 720px) {
+  @media (width <= 720px) {
     .ascent {
       --rail: 0px;
     }

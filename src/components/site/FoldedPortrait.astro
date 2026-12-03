@@ -39,7 +39,7 @@ const valueText = (fold: number) => fill(t.value, { photo: fold, contours: 100 -
         src={portrait}
         formats={['avif', 'webp']}
         widths={[360, 720]}
-        sizes="(max-width: 880px) 360px, 460px"
+        sizes="(width <= 880px) 360px, 460px"
         alt={t.alt}
         loading="eager"
         decoding="async"
@@ -274,7 +274,7 @@ const valueText = (fold: number) => fill(t.value, { photo: fold, contours: 100 -
   /* Reading unfolds it: the story's scroll timeline drives the fold, photo to contours, between 85
      and 15 so the tab always stays inside the frame, within reach. */
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-width: 881px) {
+    @media (prefers-reduced-motion: no-preference) and (width > 880px) {
       .portrait:global(.is-reading) {
         --portrait-read-timeline: --story;
         animation-name: portrait-read;

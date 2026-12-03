@@ -363,7 +363,7 @@ const coords = coordsText(profile.city.lat, profile.city.lon, copy.home.hero.coo
   }
   /* Up to a landscape phone or a portrait tablet (812, 768 px) the card is nearly as wide as the
      screen: turned 5° it would widen the page. */
-  @media (prefers-reduced-motion: no-preference) and (max-width: 900px) {
+  @media (prefers-reduced-motion: no-preference) and (width <= 900px) {
     :global(:root[data-js]:not(.inspecting)) .postcard:not(:global(.arrived)) {
       rotate: -1deg;
     }
@@ -387,7 +387,7 @@ const coords = coordsText(profile.city.lat, profile.city.lon, copy.home.hero.coo
       opacity: 1;
     }
   }
-  @media (max-width: 760px) {
+  @media (width <= 760px) {
     .back {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-6);
