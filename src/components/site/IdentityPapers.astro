@@ -61,7 +61,7 @@ const palettes = tokens.directions as Record<string, { light: Palette; dark: Pal
     min-height: 44px;
     padding: var(--space-2);
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--radius-card);
     background: var(--color-surface);
     box-shadow: inset 0 0 0 1px var(--color-rule);
     color: var(--color-ink);
@@ -73,7 +73,7 @@ const palettes = tokens.directions as Record<string, { light: Palette; dark: Pal
       box-shadow var(--motion-fast) var(--motion-ease-out);
   }
   .paper svg {
-    border-radius: 5px;
+    border-radius: var(--radius-tag);
     overflow: hidden;
   }
   .paper[aria-pressed='true'] {

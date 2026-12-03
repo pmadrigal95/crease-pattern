@@ -61,8 +61,17 @@
   },
   "radius": {
     "none": { "$type": "dimension", "$value": "0" },
+    "mark": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "Small marks: swatches, legend keys, focus corners"
+    },
+    "tag": { "$type": "dimension", "$value": "4px", "$description": "Tags, small fields and thumbnails" },
+    "tile": { "$type": "dimension", "$value": "6px", "$description": "Tiles and inner panels" },
     "control": { "$type": "dimension", "$value": "3px", "$description": "Buttons" },
     "panel": { "$type": "dimension", "$value": "8px", "$description": "Floating panels and cards" },
+    "card": { "$type": "dimension", "$value": "12px", "$description": "Cards and notes on the page" },
+    "sheet": { "$type": "dimension", "$value": "16px", "$description": "Sheets and dialogs" },
     "plate": {
       "$type": "dimension",
       "$value": "20px",

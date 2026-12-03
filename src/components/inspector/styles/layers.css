@@ -152,7 +152,7 @@ main [data-inspect] {
     content: '';
     width: 40px;
     height: 4px;
-    border-radius: 2px;
+    border-radius: var(--radius-mark);
     background: var(--color-rule);
   }
   .inspector-panel .top {
@@ -174,7 +174,7 @@ main [data-inspect] {
     transition: max-height var(--motion-base) var(--motion-ease-out);
     border-left: 0;
     border-top: 1px solid var(--color-rule);
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     box-shadow: 0 -12px 32px rgb(0 0 0 / 0.16);
     animation-name: inspector-up;
   }

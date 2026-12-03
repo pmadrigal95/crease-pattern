@@ -153,16 +153,23 @@ describe('stylesheets', () => {
     .map((path) => ({ file: relative(SRC, path).split(sep).join('/'), text: readFileSync(path, 'utf8') }))
     .filter(({ file }) => file !== 'styles/tokens.css');
 
-  // A radius written as a number that a token already names (tokens/base.json, radius.*) is the
-  // same decision in two places: change the token and that corner stays behind.
-  test('a radius a token names is written as the token', () => {
-    const named = /border-radius:[^;]*\b(3px|8px|20px|999px)\b/;
-    const found = styles.flatMap(({ file, text }) =>
-      text.split('\n').flatMap((line, i) => (named.test(line) ? [`${file}:${i + 1}  ${line.trim()}`] : [])),
-    );
+  // A radius written as a number is a decision outside the scale (tokens/base.json, radius.*):
+  // change the scale and that corner stays behind.
+  test('every radius is a token', () => {
+    // Geometry of one drawing, not a step of the scale; each says why.
+    const ONE_OFF: Record<string, string> = {
+      'components/work/CaseCard.astro': "26px: Washi's case card, a sheet of paper rounder than any card",
+      'styles/masthead.css': "1px: half the height of Basalt's 2px current-section rule on small phones",
+    };
+    const raw = /border-radius:[^;]*\b\d+px\b/;
+    const found = styles
+      .filter(({ file }) => !(file in ONE_OFF))
+      .flatMap(({ file, text }) =>
+        text.split('\n').flatMap((line, i) => (raw.test(line) ? [`${file}:${i + 1}  ${line.trim()}`] : [])),
+      );
     expect(
       found,
-      'Use var(--radius-control), var(--radius-panel), var(--radius-plate) or var(--radius-pill)',
+      'Use a radius token (tokens/base.json): mark, tag, control, tile, panel, card, sheet, plate, pill',
     ).toEqual([]);
   });
 
