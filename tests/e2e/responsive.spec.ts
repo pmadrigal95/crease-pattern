@@ -235,3 +235,23 @@ test('targets are at least 24 px on phones', async ({ page }) => {
     }
   }
 });
+
+// The postmark's clock sits inside its inner ring: "5:57 p. m." on one line was wider than it.
+test('the postmark time fits inside its ring, in Spanish on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const time of ['2026-12-02T23:57:00Z', '2026-12-02T15:05:00Z']) {
+    await page.clock.setFixedTime(new Date(time));
+    await page.goto('/es');
+    const mark = page.locator('.postmark');
+    await expect(mark.locator('[data-clock-time]')).toHaveText(/^\d{1,2}:\d{2}$/);
+    await expect(mark.locator('[data-clock-period]')).toHaveText(/m\./);
+    const fit = await mark.evaluate((svg) => {
+      const ring = svg.querySelectorAll('circle')[1]!.getBoundingClientRect();
+      return [...svg.querySelectorAll('tspan')].map((t) => {
+        const b = t.getBoundingClientRect();
+        return b.left >= ring.left && b.right <= ring.right && b.top >= ring.top && b.bottom <= ring.bottom;
+      });
+    });
+    expect(fit, time).toEqual([true, true]);
+  }
+});

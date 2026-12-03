@@ -89,13 +89,19 @@ const coords = coordsText(profile.city.lat, profile.city.lon, copy.home.hero.coo
 
 <script>
   // The postmark's clock, turning the card over, and the stamp when the address is copied.
-  import { formatOwnerTime } from '../../lib/format';
+  import { formatOwnerTimeParts } from '../../lib/format';
   import { langOf } from '../../i18n/routing';
 
   for (const card of document.querySelectorAll<HTMLElement>('[data-postcard]')) {
-    const clock = card.querySelector('[data-clock]');
+    const time = card.querySelector('[data-clock-time]');
+    const period = card.querySelector('[data-clock-period]');
     const lang = langOf(document.documentElement.lang);
-    const tick = () => clock && (clock.textContent = formatOwnerTime(new Date(), lang));
+    // "5:57" and "p. m.", on two lines in the ring.
+    const tick = () => {
+      const now = formatOwnerTimeParts(new Date(), lang);
+      if (time) time.textContent = now.time;
+      if (period) period.textContent = now.period;
+    };
     tick();
     setInterval(tick, 20_000);
 
