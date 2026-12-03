@@ -22,6 +22,24 @@ const yieldToMain = (): Promise<void> => {
 /** The hero's figure comes apart in the layer view; folded, it stays whole until the tour reaches it. */
 const figureApart = (on: boolean) => void heroScene().then((scene) => scene?.setInspecting(on));
 
+/** The folded drawings' words, from the panel's. */
+const foldStrings = (t: InspectorStrings): FoldHooks['strings'] => ({
+  openCrease: t.openCrease,
+  closeCrease: t.closeCrease,
+  lines: t.linesUnit,
+  tokens: t.tokensUnit,
+  mountain: t.mountainFold,
+  valley: t.valleyFold,
+});
+
+/** Hands the visitor `svg` as a file named after this page: crease-pattern-work-buo.svg. */
+const saveSvg = (svg: string) => {
+  const page = location.pathname.replace(/^\/|\/$/g, '').replaceAll('/', '-') || 'home';
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  Object.assign(document.createElement('a'), { href: url, download: `crease-pattern-${page}.svg` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
 export const useViews = (deps: {
   /** Turns the layer view on or off (layers.ts). */
   layers: { on: () => void; off: () => void };
@@ -45,18 +63,7 @@ export const useViews = (deps: {
     await yieldToMain();
     if (view.value === 'layers') return null;
     const keep = [document.querySelector('.inspector-root')].filter((n): n is Element => n !== null);
-    const { t } = deps;
-    return foldPage(keep, {
-      ...deps.hooks,
-      strings: {
-        openCrease: t.openCrease,
-        closeCrease: t.closeCrease,
-        lines: t.linesUnit,
-        tokens: t.tokensUnit,
-        mountain: t.mountainFold,
-        valley: t.valleyFold,
-      },
-    });
+    return foldPage(keep, { ...deps.hooks, strings: foldStrings(deps.t) });
   };
 
   const chooseView = async (next: View) => {
@@ -101,15 +108,7 @@ export const useViews = (deps: {
 
   /** The crease pattern on screen, as an SVG file the visitor can print and fold. */
   const downloadPattern = () => {
-    if (!folded) return;
-    const page = location.pathname.replace(/^\/|\/$/g, '').replaceAll('/', '-') || 'home';
-    const url = URL.createObjectURL(new Blob([folded.patternSvg(deps.title())], { type: 'image/svg+xml' }));
-    const a = Object.assign(document.createElement('a'), {
-      href: url,
-      download: `crease-pattern-${page}.svg`,
-    });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (folded) saveSvg(folded.patternSvg(deps.title()));
   };
 
   /** Folded, a picked part's section comes to the front; false when the page isn't folded. */

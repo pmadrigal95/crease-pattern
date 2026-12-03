@@ -195,6 +195,30 @@ const lay = (scene: Scene, models: Model[]) =>
     return { ...built, x: i * (RELIEF.tile + RELIEF.gap) + RELIEF.tile / 2 };
   });
 
+/** The exploded view, eased: every model's sheets stand apart toward `to` (1 apart, 0 together). */
+const spreader = (built: Built[], from: number) => {
+  let spread = 0;
+  let want = from;
+  return {
+    to: (value: number) => (want = value),
+    /** One step; whether the sheets still move. */
+    step: () => {
+      if (Math.abs(want - spread) <= 0.002) return false;
+      spread += (want - spread) * 0.12;
+      for (const b of built) b.explode(spread);
+      return true;
+    },
+  };
+};
+
+/** The page's colours on the fog, the sky's ground light and every model. */
+const paintRelief = (scene: Scene, sky: HemisphereLight, built: Built[]) => {
+  const c = palette();
+  (scene.fog as Fog).color.copy(c.paper);
+  sky.groundColor.copy(c.ink).lerp(c.paper, 0.6);
+  for (const b of built) b.paint(c);
+};
+
 /** Builds the scene in `figure` (ExpeditionMap.astro) and hands it the map's place. `arrive`: open on
  *  base camp and glide to now; without it (the relief held the place from the first paint, its
  *  readout already on now) it opens on now. */
@@ -215,23 +239,12 @@ export const mountRelief = async (figure: HTMLElement, { arrive = true } = {}): 
 
   let active = 0;
   let touched = false;
-  // The exploded view: where it is, and where it is going.
-  let spread = 0;
-  const inspecting = () => document.documentElement.classList.contains('inspecting');
-  let wantSpread = inspecting() ? 1 : 0;
-  const paint = () => {
-    const c = palette();
-    (scene.fog as Fog).color.copy(c.paper);
-    sky.groundColor.copy(c.ink).lerp(c.paper, 0.6);
-    for (const b of built) b.paint(c);
-  };
+  const inspecting = () => (document.documentElement.classList.contains('inspecting') ? 1 : 0);
+  const apart = spreader(built, inspecting());
+  const paint = () => paintRelief(scene, sky, built);
   const { wake } = frameLoop(() => {
-    let moving = eye.step();
-    if (Math.abs(wantSpread - spread) > 0.002) {
-      spread += (wantSpread - spread) * 0.12;
-      for (const b of built) b.explode(spread);
-      moving = true;
-    }
+    const travelling = eye.step();
+    const moving = apart.step() || travelling;
     renderer.render(scene, camera);
     canvas.style.opacity = '1';
     return moving;
@@ -249,7 +262,7 @@ export const mountRelief = async (figure: HTMLElement, { arrive = true } = {}): 
   watchIdentity(
     () => {
       paint();
-      wantSpread = inspecting() ? 1 : 0;
+      apart.to(inspecting());
       wake();
     },
     { alsoClass: true },

@@ -218,6 +218,39 @@ const handsOn = (
   return { orbit, fold, next, seen: () => onScreen, stop: () => sight.disconnect() };
 };
 
+/** Everything that moves on its own, one frame further; true while anything still moves. */
+const advance = (
+  parts: {
+    figureQ: Progress;
+    refold: Refold;
+    swap: (id: ModelId) => void;
+    hands: ReturnType<typeof handsOn>;
+    actors: ReturnType<typeof identityActors>['actors'];
+  },
+  now: number,
+  dt: number,
+) => {
+  let moving = parts.figureQ.step(now);
+  moving = parts.refold.step(now, parts.swap) || moving;
+  moving = parts.hands.fold.step(now, dt) || moving;
+  moving = parts.hands.orbit.step(dt) || moving;
+  for (const a of parts.actors.values()) moving = a.q.step(now) || moving;
+  return moving;
+};
+
+/**
+ * A new identity's scene takes over from the old one: the old sinks (its exit); while inspecting,
+ * the new one rises just behind it.
+ */
+const exchange = (
+  scenes: ReturnType<typeof identityActors>,
+  change: { from: VisualDirection; to: VisualDirection; inspecting: boolean },
+  now: number,
+) => {
+  scenes.actors.get(change.from)?.q.to(0, now);
+  if (change.inspecting) scenes.actor(change.to).q.to(1, now, EXCHANGE_DELAY_MS);
+};
+
 /** The figure the identity and theme ask for now. */
 const modelNow = () => modelFor(currentDirection(), isDark());
 
@@ -230,7 +263,8 @@ export const mountFigureScene = (stage: HTMLElement, onSlow: () => void = () => 
   const world = new Group();
   scene.add(world);
   // Scenes ask for frames while their details draw in; the loop is set up below.
-  const { actors, actor } = identityActors(world, () => requestFrame());
+  const scenes = identityActors(world, () => requestFrame());
+  const { actors, actor } = scenes;
   let direction = currentDirection();
   const figureQ = new Progress();
   const paint = () => {
@@ -248,11 +282,7 @@ export const mountFigureScene = (stage: HTMLElement, onSlow: () => void = () => 
   const loop = frameLoop((now) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    let moving = figureQ.step(now);
-    moving = refold.step(now, slot.swap) || moving;
-    moving = hands.fold.step(now, dt) || moving;
-    moving = hands.orbit.step(dt) || moving;
-    for (const a of actors.values()) moving = a.q.step(now) || moving;
+    let moving = advance({ figureQ, refold, swap: slot.swap, hands, actors }, now, dt);
     const ease = shown ? Math.min(1, dt * 12) : 1;
     drawFigure(holder, slot.figure(), framed, {
       id: refold.shown,
@@ -291,11 +321,8 @@ export const mountFigureScene = (stage: HTMLElement, onSlow: () => void = () => 
     const now = performance.now();
     refold.request(modelNow(), now, hands.seen() || inspecting ? undefined : slot.swap);
     const next = currentDirection();
-    if (next !== direction) {
-      actors.get(direction)?.q.to(0, now); // the old scene sinks (exit)
-      direction = next;
-      if (inspecting) actor(next).q.to(1, now, EXCHANGE_DELAY_MS); // the new one rises just behind
-    }
+    if (next !== direction) exchange(scenes, { from: direction, to: next, inspecting }, now);
+    direction = next;
     paint();
     requestFrame();
   };
