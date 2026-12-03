@@ -1,10 +1,17 @@
 import { describe, expect, test } from 'vitest';
 import {
+  formatBox,
   formatCount,
   formatDate,
+  formatKb,
   formatList,
   formatMonth,
+  formatMs,
+  formatMsPrecise,
   formatNumber,
+  formatPx,
+  formatScore,
+  formatSpeedup,
   padNumber,
 } from '../../src/lib/format';
 import { fill } from '../../src/lib/template';
@@ -24,6 +31,18 @@ describe('format', () => {
     expect(formatList(['English', 'Spanish', 'Japanese'])).toBe('English, Spanish, and Japanese');
     expect(padNumber(1)).toBe('001');
     expect(padNumber(3, 2)).toBe('03');
+  });
+
+  test('measures read in the page language, with the unit after a space', () => {
+    expect(formatMs(1240.4)).toBe('1,240 ms');
+    expect(formatMsPrecise(2.44)).toBe('2.4 ms');
+    expect(formatMsPrecise(2.44, 'es')).toBe('2,4 ms');
+    expect(formatKb(12.36)).toBe('12.4 KB');
+    expect(formatKb(12.36, 'es')).toBe('12,4 KB');
+    expect(formatPx(319.6)).toBe('320 px');
+    expect(formatBox(1280.2, 719.7)).toBe('1,280 × 720 px');
+    expect(formatScore(0.1234)).toBe('0.123');
+    expect(formatSpeedup(3.06, 'es')).toBe('3,1×');
   });
 
   test('counts pick their sentence, and zero falls back to many without its own form', () => {

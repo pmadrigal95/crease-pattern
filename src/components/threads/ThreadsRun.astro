@@ -10,7 +10,7 @@
  * shared memory are skipped, with a note, where the browser doesn't allow it.
  */
 import { copyFor, fill } from '../../i18n/dictionary';
-import { formatDecimal } from '../../lib/format';
+import { formatDecimal, formatMsPrecise, formatSpeedup } from '../../lib/format';
 import { boardFromText } from '../../lib/threads/board';
 import { ESSAY_BOARD, ESSAY_PIECES, MEASURED, speedup } from '../../lib/threads/essay';
 import { MODELS } from '../../lib/threads/protocol';
@@ -85,10 +85,10 @@ const cells = Array.from({ length: ROWS }, (_, row) => {
             />
           </svg>
           <span class="time" data-time>
-            {formatDecimal(MEASURED.ms[model], lang)} ms
+            {formatMsPrecise(MEASURED.ms[model], lang)}
           </span>
           <span class="speed" data-speed>
-            {formatDecimal(measuredSpeed(model), lang)}×
+            {formatSpeedup(measuredSpeed(model), lang)}
           </span>
         </li>
       ))}
@@ -265,7 +265,7 @@ const cells = Array.from({ length: ROWS }, (_, row) => {
 </style>
 
 <script>
-  import { formatDecimal } from '../../lib/format';
+  import { formatDecimal, formatMsPrecise, formatSpeedup } from '../../lib/format';
   import { fill } from '../../lib/template';
   // Type only: erased from the bundle, so the copy file still never reaches the browser.
   type ThreadsCopy = import('../../i18n/dictionary').Copy['precrease']['threads'];
@@ -273,6 +273,9 @@ const cells = Array.from({ length: ROWS }, (_, row) => {
   import { essayProblem, speedup } from '../../lib/threads/essay';
   import { ROTATIONS } from '../../lib/threads/pieces';
   import { MODELS, sharedMemoryAvailable } from '../../lib/threads/protocol';
+  import { langOf } from '../../i18n/routing';
+  // The page's language: numbers that change here read as the server wrote them.
+  const lang = langOf(document.documentElement.lang);
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-threads-run]')) {
     // Strings come from the page (data-strings), so the copy file never ships to the browser.
@@ -306,7 +309,7 @@ const cells = Array.from({ length: ROWS }, (_, row) => {
         const timed = await time(model, problem);
         times[model] = timed.ms;
         chosen ??= timed.report.result.moves[0];
-        r.querySelector('[data-time]')!.textContent = `${formatDecimal(timed.ms)} ms`;
+        r.querySelector('[data-time]')!.textContent = formatMsPrecise(timed.ms, lang);
         await nextFrame();
       }
 
@@ -315,7 +318,7 @@ const cells = Array.from({ length: ROWS }, (_, row) => {
       const top = Math.max(...speeds, 1);
       MODELS.forEach((m, i) => {
         if (!times[m]) return;
-        row(m).querySelector('[data-speed]')!.textContent = `${formatDecimal(speeds[i]!)}×`;
+        row(m).querySelector('[data-speed]')!.textContent = formatSpeedup(speeds[i]!, lang);
         row(m)
           .querySelector('[data-fill]')!
           .setAttribute('width', ((speeds[i]! / top) * 100).toFixed(1));
@@ -328,7 +331,7 @@ const cells = Array.from({ length: ROWS }, (_, row) => {
       if (fastest)
         readout.textContent = fill(t.result, {
           model: t.models[fastest].toLowerCase(),
-          times: formatDecimal(speedup(serial, times[fastest]!)),
+          times: formatDecimal(speedup(serial, times[fastest]!), lang),
         });
 
       // Mark the chosen move's cells on the board.

@@ -1,7 +1,7 @@
 /**
- * How the site writes a value for people to read: dates, month ranges, numbers, counts and Crease
- * numbers. Pages and components never format on their own; `tests/unit/guards.test.ts` fails if
- * they call `Intl` or pad numbers by hand, and says to use this module.
+ * How the site writes a value for people to read: dates, month ranges, numbers, measures (ms, KB,
+ * px), counts and Crease numbers. Pages and components never format on their own; `tests/unit/guards.test.ts` fails if
+ * they call `Intl`, pad numbers or put a unit after `toFixed` by hand, and says to use this module.
  *
  * Data stays raw (Date, `YYYY-MM`, numbers) everywhere else. Format only where a value is shown,
  * never to sort or compare.
@@ -29,9 +29,11 @@ const lazy = <T>(make: (locale: string) => T): ((lang: Lang) => T) => {
 const longDate = lazy((l) => new Intl.DateTimeFormat(l, { dateStyle: 'long', timeZone: 'UTC' }));
 const shortMonth = lazy((l) => new Intl.DateTimeFormat(l, { month: 'short', timeZone: 'UTC' }));
 const integer = lazy((l) => new Intl.NumberFormat(l));
-const oneDecimal = lazy(
-  (l) => new Intl.NumberFormat(l, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
-);
+/** A fixed number of decimals, one formatter per (language, digits). */
+const decimals = (digits: number) =>
+  lazy((l) => new Intl.NumberFormat(l, { minimumFractionDigits: digits, maximumFractionDigits: digits }));
+const oneDecimal = decimals(1);
+const threeDecimals = decimals(3);
 const andList = lazy((l) => new Intl.ListFormat(l, { type: 'conjunction' }));
 // The owner's clock: Costa Rica keeps one zone all year, with no daylight saving.
 const costaRicaTime = lazy(
@@ -69,6 +71,33 @@ export const formatNumber = (value: number, lang: Lang = DEFAULT_LANG): string =
 /** "2.4": speedups and milliseconds in the Threads essay, always one decimal. */
 export const formatDecimal = (value: number, lang: Lang = DEFAULT_LANG): string =>
   oneDecimal(lang).format(value);
+
+/** "0.123": ratios read to the precision their thresholds use (CLS is judged at 0.1). */
+export const formatScore = (value: number, lang: Lang = DEFAULT_LANG): string =>
+  threeDecimals(lang).format(value);
+
+/** "1,240 ms": a measured duration, rounded to the millisecond. */
+export const formatMs = (ms: number, lang: Lang = DEFAULT_LANG): string =>
+  `${formatNumber(Math.round(ms), lang)} ms`;
+
+/** "2.4 ms": a timed run in the Threads essay, to a tenth of a millisecond. */
+export const formatMsPrecise = (ms: number, lang: Lang = DEFAULT_LANG): string =>
+  `${formatDecimal(ms, lang)} ms`;
+
+/** "2.4×": a speedup, one decimal. */
+export const formatSpeedup = (times: number, lang: Lang = DEFAULT_LANG): string =>
+  `${formatDecimal(times, lang)}×`;
+
+/** "12.4 KB": a size in kilobytes (1 KB = 1,024 bytes), one decimal. */
+export const formatKb = (kb: number, lang: Lang = DEFAULT_LANG): string => `${formatDecimal(kb, lang)} KB`;
+
+/** "320 px": a measured length on screen, rounded to the pixel. */
+export const formatPx = (px: number, lang: Lang = DEFAULT_LANG): string =>
+  `${formatNumber(Math.round(px), lang)} px`;
+
+/** "320 × 180 px": a measured box. */
+export const formatBox = (width: number, height: number, lang: Lang = DEFAULT_LANG): string =>
+  `${formatNumber(Math.round(width), lang)} × ${formatPx(height, lang)}`;
 
 /** "English, Spanish and Japanese". */
 export const formatList = (items: readonly string[], lang: Lang = DEFAULT_LANG): string =>

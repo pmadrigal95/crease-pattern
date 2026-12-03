@@ -86,9 +86,13 @@ methods, and the few functions that need their own `this` (patching a prototype 
 - Sentences are never concatenated: dynamic values go through `fill()` (`src/lib/template.ts`).
 - Adding a language: an entry in `src/i18n/config.ts`, a `locales/<lang>/` folder, its MDX pages,
   and the code in `src/scripts/restore-identity.ts`; the tests list anything missing.
-- Values become text only in `src/lib/format.ts`: `formatDate`, `formatMonth`, `formatRange`,
-  `formatNumber`, `formatList`, `formatCount`, `padNumber`. `creaseNumber` (in `lib/precrease.ts`)
-  builds on it. A guard test fails if any other file calls `Intl` or pads a number.
+- Values become text only in `src/lib/format.ts`: `formatDate`, `formatOwnerTime`, `formatMonth`,
+  `formatRange`, `formatNumber`, `formatDecimal`, `formatScore`, `formatList`, `formatCount`,
+  `padNumber`, and the measures `formatMs`, `formatMsPrecise`, `formatKb`, `formatPx`, `formatBox`
+  and `formatSpeedup`. `creaseNumber` (in `lib/precrease.ts`) builds on it. Guard tests fail if any
+  other file calls `Intl`, pads a number, or writes a unit after a number by hand. Browser scripts
+  pass the page's language (`langOf(document.documentElement.lang)`), so a number that changes on
+  the page reads like the ones the server wrote.
 - Format when showing a value, never to store, sort or compare it. Dates are calendar days at UTC
   midnight.
 

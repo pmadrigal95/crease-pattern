@@ -200,6 +200,9 @@ const t = copy.precrease.threads;
   import { canRun, essayDepth, exclusive, getPool } from '../../lib/threads/client';
   import { essayProblem } from '../../lib/threads/essay';
   import type { Model } from '../../lib/threads/protocol';
+  import { langOf } from '../../i18n/routing';
+  // The page's language: numbers that change here read as the server wrote them.
+  const lang = langOf(document.documentElement.lang);
 
   const NS = 'http://www.w3.org/2000/svg';
 
@@ -258,7 +261,7 @@ const t = copy.precrease.threads;
       const tasks = report.spans.map((s) => s.filter((x) => x.kind === 'work').length);
       summary.textContent = fill(t.summary, {
         model: t.models[model],
-        ms: formatDecimal(span),
+        ms: formatDecimal(span, lang),
         tasks: tasks.join(' / '),
       });
       button.disabled = false;

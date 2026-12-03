@@ -131,12 +131,15 @@ const depths = [1, 2, 3, 4].map((depth) => ({ depth, nodes: search(board, ESSAY_
 </style>
 
 <script>
-  import { formatDecimal } from '../../lib/format';
+  import { formatDecimal, formatSpeedup } from '../../lib/format';
   import { fill } from '../../lib/template';
   // Type only: erased from the bundle, so the copy file still never reaches the browser.
   type ThreadsCopy = import('../../i18n/dictionary').Copy['precrease']['threads'];
   import { canRun, nextFrame, poolSize, time } from '../../lib/threads/client';
   import { essayProblem, speedup } from '../../lib/threads/essay';
+  import { langOf } from '../../i18n/routing';
+  // The page's language: numbers that change here read as the server wrote them.
+  const lang = langOf(document.documentElement.lang);
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-gustafson]')) {
     const t = JSON.parse(root.dataset.strings ?? '{}') as ThreadsCopy;
@@ -153,7 +156,7 @@ const depths = [1, 2, 3, 4].map((depth) => ({ depth, nodes: search(board, ESSAY_
         const s = speedup(serial.ms, fast.ms);
         speeds.push(s);
         const row = root.querySelector<HTMLElement>(`li[data-depth="${depth}"]`)!;
-        row.querySelector('[data-speed]')!.textContent = `${formatDecimal(s)}×`;
+        row.querySelector('[data-speed]')!.textContent = formatSpeedup(s, lang);
         await nextFrame();
       }
       const top = Math.max(...speeds, 1);
@@ -163,7 +166,7 @@ const depths = [1, 2, 3, 4].map((depth) => ({ depth, nodes: search(board, ESSAY_
       });
       readout.textContent = fill(t.depthReadout, {
         depth: 4,
-        times: formatDecimal(speeds[3] ?? 1),
+        times: formatDecimal(speeds[3] ?? 1, lang),
         workers: poolSize(),
       });
       button.disabled = false;
