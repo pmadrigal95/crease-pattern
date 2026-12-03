@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { scrollSettled } from '../support/time';
 
 // The home hero's figure (decision 50): one fold value, reachable by keyboard, and the hero's
 // "See how this page is built" opens the same Inspector as the masthead.
@@ -87,7 +88,7 @@ test('the page scrolling under a resting pointer never unfolds the figure; a rea
   await expect(page.locator('html')).toHaveAttribute('data-direction', 'washi-asagi');
   await expect(page.locator('html')).not.toHaveClass(/vt-identity/); // the switch's transition is over
   await page.evaluate(() => scrollTo(0, 0));
-  await page.waitForTimeout(600);
+  await scrollSettled(page);
   await expect(slider).toHaveAttribute('aria-valuenow', '0');
   // A real move over it still previews the unfold.
   await page.mouse.move(box.x + box.width / 2 + 12, box.y + box.height / 2 + 6, { steps: 3 });

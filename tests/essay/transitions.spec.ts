@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { dwell } from '../support/time';
 
 // Page transitions (doc 39, src/scripts/page-reveal.ts, src/styles/transitions.css). Here and not
 // in the main suite: cross-document View Transitions need the page served as Cloudflare serves it
@@ -19,7 +20,7 @@ const arrived = (page: Page) => page.evaluate(() => sessionStorage.getItem('test
 const follow = async (page: Page, selector: string) => {
   const link = page.locator(selector).first();
   await link.hover();
-  await page.waitForTimeout(400);
+  await dwell(page, 400);
   await link.click();
   await page.waitForLoadState();
 };

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { expectNoAxeViolations } from '../support/axe';
+import { animationsDone } from '../support/time';
 
 // The Inspector's views (src/components/inspector/use-views.ts, fold.ts): the page folded like a
 // Miura-ori, its gestures, and its crease pattern drawn and downloadable.
@@ -149,7 +150,7 @@ for (const view of ['Fold', 'Pattern'] as const) {
     await open(page);
     await choose(page, view);
     await settled(page);
-    await page.waitForTimeout(1_600); // the pattern draws itself in
+    await animationsDone(page); // the pattern draws itself in
     await expectNoAxeViolations(page);
   });
 }

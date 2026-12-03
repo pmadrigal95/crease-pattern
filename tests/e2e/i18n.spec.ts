@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAxeViolations } from '../support/axe';
+import { quietFor } from '../support/time';
 
 // The Spanish edition's base (M5.1): every page under /es/, hreflang between the pairs, a language
 // switch in the masthead, the footer and ⌘K, and a suggestion that never redirects (decision 2).
@@ -61,7 +62,7 @@ test.describe('a browser that prefers Spanish', () => {
     await expect(page).toHaveURL(/\/about$/);
     const hint = page.locator(suggestion);
     // Not over the first view: it comes with the first scroll (src/scripts/lang.ts).
-    await page.waitForTimeout(500);
+    await quietFor(page, 500); // the hint doesn't come before a scroll
     await expect(hint).toBeHidden();
     await page.mouse.wheel(0, 300);
     await expect(hint).toBeVisible();

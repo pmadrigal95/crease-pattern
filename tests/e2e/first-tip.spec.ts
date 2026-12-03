@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAxeViolations } from '../support/axe';
+import { quietFor } from '../support/time';
 
 // First-visit help (src/components/site/first-tip.ts): once per visitor, after their first
 // interaction. On the home page the walkthrough starts on its own, quietly; anywhere else a tip
@@ -24,7 +25,7 @@ test('a resting pointer is not an interaction, a real move is', async ({ page })
   await page.evaluate(() =>
     document.body.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 5, clientY: 5 })),
   );
-  await page.waitForTimeout(1600);
+  await quietFor(page, 1600); // a move with no movement isn't the visitor: no tip
   await expect(page.locator(tip)).toHaveCount(0);
   await page.mouse.move(200, 200);
   await page.mouse.move(260, 240);
@@ -46,7 +47,7 @@ test('after the first interaction it points at Inspect, without taking focus, an
 
   await page.goto('/work');
   await page.mouse.wheel(0, 300);
-  await page.waitForTimeout(3000);
+  await quietFor(page, 3000); // no tip
   await expect(page.locator(tip)).toHaveCount(0);
 });
 
