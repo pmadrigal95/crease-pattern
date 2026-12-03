@@ -139,6 +139,44 @@ describe('guards', () => {
   });
 });
 
+describe('stylesheets', () => {
+  // Styles, read once for the CSS guards below: stylesheets and the <style> of components.
+  const stylesheets = function* (dir: string): Generator<string> {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (name === 'generated') continue;
+      if (statSync(path).isDirectory()) yield* stylesheets(path);
+      else if (/\.(css|astro|vue)$/.test(name)) yield path;
+    }
+  };
+  const styles = [...stylesheets(SRC)]
+    .map((path) => ({ file: relative(SRC, path).split(sep).join('/'), text: readFileSync(path, 'utf8') }))
+    .filter(({ file }) => file !== 'styles/tokens.css');
+
+  // A radius written as a number that a token already names (tokens/base.json, radius.*) is the
+  // same decision in two places: change the token and that corner stays behind.
+  test('a radius a token names is written as the token', () => {
+    const named = /border-radius:[^;]*\b(3px|8px|20px|999px)\b/;
+    const found = styles.flatMap(({ file, text }) =>
+      text.split('\n').flatMap((line, i) => (named.test(line) ? [`${file}:${i + 1}  ${line.trim()}`] : [])),
+    );
+    expect(
+      found,
+      'Use var(--radius-control), var(--radius-panel), var(--radius-plate) or var(--radius-pill)',
+    ).toEqual([]);
+  });
+
+  // A stylesheet past 400 lines holds more than one part's styles; split it by part, as ESLint's
+  // max-lines asks of code (a stylesheet can @import its parts; the build inlines them).
+  test('stylesheets stay under 400 lines', () => {
+    const found = styles
+      .filter(({ file }) => file.endsWith('.css'))
+      .filter(({ text }) => text.split('\n').length > 400)
+      .map(({ file }) => file);
+    expect(found, 'Split the stylesheet by the part it styles').toEqual([]);
+  });
+});
+
 describe('cross-origin isolation', () => {
   // A post with `isolated: true` runs code on several threads and needs SharedArrayBuffer, which
   // only exists on pages served with COOP and COEP. Forgetting the headers breaks the essay

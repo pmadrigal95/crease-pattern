@@ -1,0 +1,165 @@
+/* ---------- the sheets beside the plan ---------- */
+.sheet-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--space-12);
+  align-items: start;
+  padding-bottom: var(--space-24);
+}
+.prose.sheets {
+  max-width: none;
+}
+.sheets > p:first-child {
+  margin-bottom: var(--space-8);
+  font-size: var(--size-lg);
+  color: var(--color-mute);
+}
+.sheets > .sheet + .sheet {
+  margin-top: var(--space-8);
+}
+
+.sheet {
+  position: relative;
+  display: grid;
+  perspective: 1800px;
+}
+.sheet .face {
+  grid-area: 1 / 1;
+  padding: var(--space-8);
+  border: 1px solid var(--color-rule);
+  border-radius: 12px;
+  backface-visibility: hidden;
+}
+.sheet .front {
+  min-height: 230px;
+  background: var(--color-surface);
+}
+.sheet .front > :last-child {
+  margin-bottom: 0;
+}
+.sheet h2 {
+  margin-top: 0;
+  scroll-margin-top: calc(var(--sticky-offset) + 16px);
+}
+/* The sheet's number, from its place: 01, 02… */
+.sheets {
+  counter-reset: sheet;
+}
+.sheet {
+  counter-increment: sheet;
+}
+.sheet h2::before {
+  content: counter(sheet, decimal-leading-zero);
+  margin-right: var(--space-3);
+  font: 500 var(--size-xs) var(--font-mono);
+  color: var(--color-accent);
+  vertical-align: 0.4em;
+}
+
+/* The back: the files that build the section, on the plan's grid. It fits inside the front. */
+.sheet .back {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  border-color: color-mix(in oklab, var(--color-accent-ui) 55%, transparent);
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--color-rule) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-rule) 45%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+  transform: rotateY(180deg);
+  font-size: var(--size-sm);
+}
+.sheet .back p {
+  margin: 0;
+}
+.sheet .back .k {
+  font: var(--type-caption);
+  color: var(--color-mute);
+}
+.sheet .back .file {
+  font: 600 13px var(--font-mono);
+  color: var(--color-accent);
+}
+.sheet .back ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sheet .back li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--color-rule);
+  font: 12px var(--font-mono);
+}
+.sheet .back b {
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Inspecting: every sheet turns over, one after another, to show its back. Pointing at one, or
+   moving into it with the keyboard, turns it back. */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet .face {
+    transition: transform 700ms var(--motion-ease-out);
+  }
+  .sheet:nth-child(2) .face {
+    transition-delay: 70ms;
+  }
+  .sheet:nth-child(3) .face {
+    transition-delay: 140ms;
+  }
+  .sheet:nth-child(4) .face {
+    transition-delay: 210ms;
+  }
+  .sheet:nth-child(5) .face {
+    transition-delay: 280ms;
+  }
+  .sheet:nth-child(6) .face {
+    transition-delay: 350ms;
+  }
+  .sheet:nth-child(7) .face {
+    transition-delay: 420ms;
+  }
+  .sheet:nth-child(n + 8) .face {
+    transition-delay: 490ms;
+  }
+}
+:root.inspecting .sheet .front {
+  transform: rotateY(-180deg);
+}
+:root.inspecting .sheet .back {
+  transform: rotateY(0deg);
+}
+:root.inspecting .sheet:is(:hover, :focus-within) .front {
+  transform: rotateY(0deg);
+  transition-delay: 0ms;
+}
+:root.inspecting .sheet:is(:hover, :focus-within) .back {
+  transform: rotateY(180deg);
+  transition-delay: 0ms;
+}
+
+/* The licences' seal, in the sheet's corner. */
+.sheet .seal {
+  float: right;
+  width: 112px;
+  height: 112px;
+  margin: 0 0 var(--space-4) var(--space-4);
+}
+.sheet .seal circle {
+  fill: none;
+  stroke: var(--color-accent);
+}
+.sheet .seal text {
+  font: 600 8.5px var(--font-mono);
+  fill: var(--color-accent);
+  letter-spacing: 0.12em;
+}
