@@ -8,7 +8,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import measured from '../../data/lighthouse.json';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { langOf } from '../../i18n/routing';
 import { formatDate, formatMs } from '../../lib/format';
 

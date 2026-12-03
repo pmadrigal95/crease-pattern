@@ -12,7 +12,7 @@ import { copyFor } from '../i18n/dictionary';
 import { DEFAULT_LANG, localize, type Lang, type Translations } from '../i18n/routing';
 import { formatsFor } from './taxonomy';
 import { padNumber } from './format';
-import { fill } from './template';
+import { fill } from '../i18n/template';
 import { checkEditions, checkNumbers, isLive, staleEditions } from './precrease-tree';
 
 export type Post = CollectionEntry<'precrease'>;

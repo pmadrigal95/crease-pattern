@@ -5,7 +5,8 @@
  * searched at each depth are counted at build time; the times are measured live, serial against
  * the best parallel model this browser can run.
  */
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { formatNumber } from '../../lib/format';
 import { boardFromText } from '../../lib/threads/board';
 import { ESSAY_BOARD, ESSAY_PIECES } from '../../lib/threads/essay';
@@ -127,7 +128,7 @@ const depths = [1, 2, 3, 4].map((depth) => ({ depth, nodes: search(board, ESSAY_
 
 <script>
   import { formatDecimal, formatSpeedup } from '../../lib/format';
-  import { fill } from '../../lib/template';
+  import { fill } from '../../i18n/template';
   // Type only: erased from the bundle, so the copy file still never reaches the browser.
   type ThreadsCopy = import('../../i18n/dictionary').Copy['precrease']['threads'];
   import { canRun, nextFrame, poolSize, time } from '../../lib/threads/client';

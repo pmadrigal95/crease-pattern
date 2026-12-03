@@ -13,7 +13,7 @@ import { explode, layersEnabled, markCurrent } from './layers';
 import { useViews } from './use-views';
 import InspectorViews from './InspectorViews.vue';
 import InspectorIdentity from './InspectorIdentity.vue';
-import { fill } from '../../lib/template';
+import { fill } from '../../i18n/template';
 import { formatBox, formatDecimal } from '../../lib/format';
 import { langOf } from '../../i18n/routing';
 import { requiredRatio } from '../../lib/contrast';

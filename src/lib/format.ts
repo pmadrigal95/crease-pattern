@@ -9,7 +9,7 @@
  * Each formatter takes the page's language (English when left out). Depends on nothing but `Intl`,
  * ./template and src/i18n/config, so browser scripts can use it too.
  */
-import { fill } from './template';
+import { fill } from '../i18n/template';
 import { DEFAULT_LANG, LOCALES, type Lang } from '../i18n/config';
 
 /**

@@ -6,7 +6,8 @@
  * topics. Static SVG, drawn at build time. The list below it (map.astro) says the same in words.
  * While inspecting, each topic shows its posts and its subtopics, and the creases draw themselves.
  */
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { langOf } from '../../i18n/routing';
 import { formatCount } from '../../lib/format';
 import { topicHref } from '../../lib/precrease';

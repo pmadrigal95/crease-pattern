@@ -14,7 +14,7 @@ import { rank, type Searchable } from '../../lib/command-match';
 import { setDirection, setTheme } from '../inspector/identity';
 import type { Theme } from '../../lib/theme';
 import { allVisualDirections, type VisualDirection } from '../../config/visual-direction';
-import { fill } from '../../lib/template';
+import { fill } from '../../i18n/template';
 import { padNumber } from '../../lib/format';
 import { commandIndexPath, langOfPath, localize } from '../../i18n/routing';
 

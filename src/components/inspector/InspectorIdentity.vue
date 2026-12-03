@@ -9,7 +9,7 @@ import type { InspectorStrings, Manifest } from './InspectorPanel.vue';
 import { currentDirection, setDirection, setTheme } from './identity';
 import { currentTheme, isDark, THEMES, type Theme } from '../../lib/theme';
 import { allVisualDirections, type VisualDirection } from '../../config/visual-direction';
-import { fill } from '../../lib/template';
+import { fill } from '../../i18n/template';
 import InspectorHero from './InspectorHero.vue';
 
 defineProps<{ t: InspectorStrings; identities: Manifest['identities'] }>();
