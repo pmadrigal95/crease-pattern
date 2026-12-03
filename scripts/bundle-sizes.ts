@@ -28,66 +28,61 @@ import { LANGS, commandIndexPath } from '../src/i18n/config.ts';
 export const toKb = (bytes: number): number => Math.round((bytes / 1024) * 10) / 10;
 
 /**
- * The 3D scenes' chunks, as Vite names them after their source files: the scenes, and their loader
- * (src/scripts/hero3d.ts) with the device check it runs first (src/lib/scene3d-support.ts). The
- * hero and the Inspector both call the loader to bring the figure up; it is 3D code either way, so
- * it counts here, not in the Inspector's onDemand (where it took 0.8 KB until 2026-11-20).
+ * Code with a budget of its own (src/config/quality.ts), in the order it is counted: its entry
+ * chunks, as Vite names them after their source files, and the groups counted before it, whose
+ * chunks it doesn't count again. Every group but the scenes stops at the scenes' chunks: they load
+ * only on capable devices. A new lazily loaded feature is one row here and one budget.
  */
-const isScene3d = (file: string): boolean =>
-  /^(scene3d|work3d|changelog3d|hero3d|scene3d-support)\.[\w-]+\.js$/.test(file);
-/** The Work animator's entry chunk. */
-const isWorkModel = (file: string): boolean => /^work-model\.[\w-]+\.js$/.test(file);
-/** The command menu's entry chunk. */
-const isCommandMenu = (file: string): boolean => /^command-menu\.[\w-]+\.js$/.test(file);
-/** The Inspector's folded views' entry chunk. */
-const isInspectorViews = (file: string): boolean => /^fold\.[\w-]+\.js$/.test(file);
-/** The hero's pointer effects and what they share. */
-const isHeroPointer = (file: string): boolean =>
-  /^(hero-pointer|pointer-(layer|surface|ink))\.[\w-]+\.js$/.test(file);
-/** The walkthrough's entry chunk. */
-const isWalkthrough = (file: string): boolean =>
-  /^(walkthrough|walkthrough-strings|coachmark|first-tip)\.[\w-]+\.js$/.test(file);
-/** Where the page and on-demand groups stop: code with budgets of its own. */
-const isOwnBudget = (file: string): boolean =>
-  isScene3d(file) ||
-  isWorkModel(file) ||
-  isCommandMenu(file) ||
-  isInspectorViews(file) ||
-  isHeroPointer(file) ||
-  isWalkthrough(file);
+/** The 3D scenes' entries: every other group stops at them. */
+const SCENE_ENTRIES = /^(scene3d|work3d|changelog3d|hero3d|scene3d-support)\./;
+
+const OWN_BUDGETS = [
+  { group: 'workModel', entries: /^work-model\./, after: [] },
+  /**
+   * The 3D scenes, and their loader (src/scripts/hero3d.ts) with the device check it runs first
+   * (src/lib/scene3d-support.ts). The hero and the Inspector both call the loader to bring the
+   * figure up; it is 3D code either way, so it counts here, not in the Inspector's onDemand (where
+   * it took 0.8 KB until 2026-11-20).
+   */
+  { group: 'scene3d', entries: SCENE_ENTRIES, after: ['workModel'] },
+  { group: 'commandMenu', entries: /^command-menu\./, after: [] },
+  /** The Inspector's folded views. */
+  { group: 'inspectorViews', entries: /^fold\./, after: [] },
+  /** The hero's pointer effects and what they share. */
+  { group: 'heroPointer', entries: /^(hero-pointer|pointer-(layer|surface|ink))\./, after: [] },
+  { group: 'walkthrough', entries: /^(walkthrough|walkthrough-strings|coachmark|first-tip)\./, after: [] },
+] as const satisfies readonly { group: string; entries: RegExp; after: readonly string[] }[];
+
+type OwnGroup = (typeof OWN_BUDGETS)[number]['group'];
+
+/** Whether a chunk is the entry of code with a budget of its own: the page and on-demand groups stop there. */
+const isOwnBudget = (file: string): boolean => OWN_BUDGETS.some((b) => b.entries.test(file));
+
+/** Reading Vite's output folder: chunks, their text, their Brotli size, and the imports between them. */
+const assetsOf = (dist: string) => {
+  const dir = join(dist, '_astro');
+  const read = (file: string): string => readFileSync(join(dir, file), 'utf8');
+  return {
+    dir,
+    scripts: readdirSync(dir).filter((f) => f.endsWith('.js')),
+    read,
+    size: (file: string): number => brotliCompressSync(readFileSync(join(dir, file))).length,
+    // Static (`from"./x.js"`, `import"./x.js"`) and dynamic (`import("./x.js")`) imports between chunks.
+    importsOf: (file: string): string[] =>
+      [...read(file).matchAll(/(?:from|import)\s*\(?\s*["'`]\.\/([^"'`]+\.js)["'`]/g)].map((m) => m[1] ?? ''),
+  };
+};
 
 /** Bytes, Brotli, per group. */
-export const measureBundles = (
-  dist: string,
-): {
-  page: number;
-  onDemand: number;
-  workModel: number;
-  scene3d: number;
-  commandMenu: number;
-  inspectorViews: number;
-  heroPointer: number;
-  walkthrough: number;
-} => {
-  const assets = join(dist, '_astro');
-  const read = (file: string): string => readFileSync(join(assets, file), 'utf8');
-  const size = (file: string): number => brotliCompressSync(readFileSync(join(assets, file))).length;
-  const scripts = readdirSync(assets).filter((f) => f.endsWith('.js'));
+export const measureBundles = (dist: string): Record<'page' | 'onDemand' | OwnGroup, number> => {
+  const { scripts, size, importsOf } = assetsOf(dist);
   const html = readdirSync(dist)
     .filter((f) => f.endsWith('.html'))
     .map((f) => readFileSync(join(dist, f), 'utf8'))
     .join('\n');
 
-  // Static (`from"./x.js"`, `import"./x.js"`) and dynamic (`import("./x.js")`) imports between chunks.
-  const importsOf = (file: string): string[] =>
-    [...read(file).matchAll(/(?:from|import)\s*\(?\s*["'`]\.\/([^"'`]+\.js)["'`]/g)].map((m) => m[1] ?? '');
-
   /** Every chunk reachable from `start`, minus `skip` and anything `stop` matches. */
-  const closure = (
-    start: string[],
-    skip: Set<string>,
-    stop: (file: string) => boolean = () => false,
-  ): Set<string> => {
+  const closure = (start: string[], skip: Set<string>, stop: (file: string) => boolean = () => false) => {
     const seen = new Set<string>();
     const queue = [...start];
     while (queue.length) {
@@ -102,27 +97,27 @@ export const measureBundles = (
 
   const page = new Set(scripts.filter((f) => html.includes(`/_astro/${f}`)));
   const onDemand = closure([...page].flatMap(importsOf), page, isOwnBudget);
+  const counted = new Map<string, Set<string>>([
+    ['page', page],
+    ['onDemand', onDemand],
+  ]);
   // A chunk shared with an earlier group (Vite's helpers, the capability check) counts there once.
-  const workModel = closure(scripts.filter(isWorkModel), new Set([...page, ...onDemand]), isScene3d);
-  const scene3d = closure(scripts.filter(isScene3d), new Set([...page, ...onDemand, ...workModel]));
-  const commandMenu = closure(scripts.filter(isCommandMenu), new Set([...page, ...onDemand]), isScene3d);
-  const inspectorViews = closure(
-    scripts.filter(isInspectorViews),
-    new Set([...page, ...onDemand]),
-    isScene3d,
-  );
-  const heroPointer = closure(scripts.filter(isHeroPointer), new Set([...page, ...onDemand]), isScene3d);
-  const walkthrough = closure(scripts.filter(isWalkthrough), new Set([...page, ...onDemand]), isScene3d);
-  return {
-    page: sum(page),
-    onDemand: sum(onDemand),
-    workModel: sum(workModel),
-    scene3d: sum(scene3d),
-    commandMenu: sum(commandMenu),
-    inspectorViews: sum(inspectorViews),
-    heroPointer: sum(heroPointer),
-    walkthrough: sum(walkthrough),
-  };
+  for (const { group, entries, after } of OWN_BUDGETS) {
+    const skip = new Set([...page, ...onDemand, ...after.flatMap((g) => [...(counted.get(g) ?? [])])]);
+    const stop = group === 'scene3d' ? undefined : (file: string) => SCENE_ENTRIES.test(file);
+    counted.set(
+      group,
+      closure(
+        scripts.filter((f) => entries.test(f)),
+        skip,
+        stop,
+      ),
+    );
+  }
+  return Object.fromEntries([...counted].map(([group, files]) => [group, sum(files)])) as Record<
+    'page' | 'onDemand' | OwnGroup,
+    number
+  >;
 };
 
 /**
@@ -145,35 +140,25 @@ export const measurePage = (dist: string, page: string): number => {
   return [...external, ...inline].reduce((sum, code) => sum + brotliCompressSync(code).length, 0);
 };
 
-/**
- * The Inspector's manifest as Vite emits it (/_astro/inspector.<hash>.json), Brotli. Zero when the
- * build has none.
- */
-export const measureInspectorData = (dist: string): number => {
-  const assets = join(dist, '_astro');
-  return readdirSync(assets)
-    .filter((f) => /^inspector\.[\w-]+\.json$/.test(f))
-    .reduce((sum, f) => sum + brotliCompressSync(readFileSync(join(assets, f))).length, 0);
+/** Every file in Vite's output folder whose name matches `pattern`, Brotli. Zero when there is none. */
+const measureAssets = (dist: string, pattern: RegExp): number => {
+  const { dir } = assetsOf(dist);
+  return readdirSync(dir)
+    .filter((f) => pattern.test(f))
+    .reduce((sum, f) => sum + brotliCompressSync(readFileSync(join(dir, f))).length, 0);
 };
 
-/**
- * The Inspector's styles as Vite emits them (/_astro/inspector.<hash>.css), Brotli: fetched when
- * the panel opens, like its manifest. Zero when the build has none.
- */
-export const measureInspectorStyles = (dist: string): number => {
-  const assets = join(dist, '_astro');
-  return readdirSync(assets)
-    .filter((f) => /^inspector\.[\w-]+\.css$/.test(f))
-    .reduce((sum, f) => sum + brotliCompressSync(readFileSync(join(assets, f))).length, 0);
-};
+/** The Inspector's manifest as Vite emits it (/_astro/inspector.<hash>.json), fetched when the panel opens. */
+export const measureInspectorData = (dist: string): number =>
+  measureAssets(dist, /^inspector\.[\w-]+\.json$/);
+
+/** The Inspector's styles (/_astro/inspector.<hash>.css), fetched when the panel opens, like its manifest. */
+export const measureInspectorStyles = (dist: string): number =>
+  measureAssets(dist, /^inspector\.[\w-]+\.css$/);
 
 /** The coach marks' styles (src/components/site/coachmark.css), fetched with the first one. */
-export const measureCoachmarkStyles = (dist: string): number => {
-  const assets = join(dist, '_astro');
-  return readdirSync(assets)
-    .filter((f) => /^coachmark\.[\w-]+\.css$/.test(f))
-    .reduce((sum, f) => sum + brotliCompressSync(readFileSync(join(assets, f))).length, 0);
-};
+export const measureCoachmarkStyles = (dist: string): number =>
+  measureAssets(dist, /^coachmark\.[\w-]+\.css$/);
 
 /**
  * The command menu's index (/commands.json, /es/commands.json…: scripts/build-command-index.ts),
@@ -187,14 +172,9 @@ export const measureCommandData = (dist: string): number =>
 
 /**
  * The 3D scenes' data files as Vite emits them (/_astro/*.<hash>.bin, such as the Irazú's height
- * grid), Brotli. They download with the scene, on the home page only.
+ * grid). They download with the scene, on the home page only.
  */
-export const measureSceneData = (dist: string): number => {
-  const assets = join(dist, '_astro');
-  return readdirSync(assets)
-    .filter((f) => f.endsWith('.bin'))
-    .reduce((sum, f) => sum + brotliCompressSync(readFileSync(join(assets, f))).length, 0);
-};
+export const measureSceneData = (dist: string): number => measureAssets(dist, /\.bin$/);
 
 /**
  * Pablo's 2022 solver (public/wasm/solver-2022, M7), Brotli: each build is a module and its
@@ -217,14 +197,11 @@ export const measureSolver2022 = (dist: string): number => {
  * skipped, so a production build measures only the posts that are out.
  */
 export const measurePosts = (dist: string, paths: string[]): { path: string; bytes: number }[] => {
-  const assets = join(dist, '_astro');
-  const read = (file: string): string => readFileSync(join(assets, file), 'utf8');
-  const size = (file: string): number => brotliCompressSync(readFileSync(join(assets, file))).length;
-  const scripts = new Set(readdirSync(assets).filter((f) => f.endsWith('.js')));
+  const assets = assetsOf(dist);
+  const { read, size } = assets;
+  const scripts = new Set(assets.scripts);
   const linksOf = (file: string): string[] => [
-    ...[...read(file).matchAll(/(?:from|import)\s*\(?\s*["'`]\.\/([^"'`]+\.js)["'`]/g)].map(
-      (m) => m[1] ?? '',
-    ),
+    ...assets.importsOf(file),
     ...[...read(file).matchAll(/new URL\(\s*["'`]\/_astro\/([^"'`]+\.js)["'`]/g)].map((m) => m[1] ?? ''),
   ];
   return paths.flatMap((path) => {
