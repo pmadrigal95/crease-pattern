@@ -7,7 +7,8 @@
  * Stable fluids on WebGL 2, after Pavel Dobryakov's WebGL Fluid Simulation (MIT,
  * https://github.com/PavelDoGreat/WebGL-Fluid-Simulation).
  */
-import { colorOf, fit, layerCanvas, program, sleepyLoop, type PointerLayer } from './pointer-layer';
+import { colorOf, fit, layerCanvas, program, type PointerLayer } from './pointer-layer';
+import { frameLoop } from '../../lib/frame-loop';
 
 type Preset = {
   colors: [string, string];
@@ -255,7 +256,7 @@ export const mountPointerLayer = (hero: HTMLElement): PointerLayer => {
   let previous: { x: number; y: number } | null = null;
   let lastInput = 0;
   let lastFrame = 0;
-  const loop = sleepyLoop((now) => {
+  const loop = frameLoop((now) => {
     fluid.step(Math.min((now - lastFrame) / 1000 || 0.016, 0.016));
     lastFrame = now;
     return now - lastInput < IDLE_MS;

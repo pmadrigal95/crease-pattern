@@ -14,14 +14,12 @@
  * It renders only while something moves, then stops: a still scene costs nothing.
  */
 import {
-  Color,
   DirectionalLight,
   Group,
   HemisphereLight,
   PerspectiveCamera,
   Scene,
-  SRGBColorSpace,
-  WebGLRenderer,
+  type WebGLRenderer,
 } from 'three';
 import { INSPECT_MS, inspectPhases } from '../../lib/fold3d';
 import { EXCHANGE_DELAY_MS } from '../../lib/identity-scenes';
@@ -34,6 +32,15 @@ import { isDark, watchIdentity } from '../../lib/theme';
 import { CAMERA, drawFigure, mask, type Framed } from './figure-framing';
 import { FoldControl, FrameProbe, Orbit } from './hero-motion';
 import { Refold } from './refold';
+import {
+  createRenderer,
+  cssColor,
+  followSize,
+  MAX_PIXEL_RATIO,
+  overlayCanvas,
+  releaseRenderer,
+} from '../three/stage';
+import { frameLoop } from '../../lib/frame-loop';
 
 export interface FigureScene {
   /** Runs Inspect's progress toward 1 (on) or back to 0 (off). */
@@ -80,27 +87,12 @@ const currentDirection = (): VisualDirection => {
 };
 
 /** The page's colour tokens, as three.js colours. */
-const css: Css = (name) =>
-  new Color(getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888');
+const css: Css = cssColor;
 
 /** The canvas over the hero's square, its renderer, the camera and the lights. */
 const createStage = (stage: HTMLElement) => {
-  const canvas = document.createElement('canvas');
-  canvas.setAttribute('aria-hidden', 'true');
-  // CSSOM, which the Content Security Policy allows; no inline style attribute.
-  Object.assign(canvas.style, {
-    position: 'absolute',
-    inset: '0',
-    width: '100%',
-    height: '100%',
-    opacity: '0',
-    transition: `opacity ${FADE_MS}ms ease-out`,
-  });
-  stage.append(canvas);
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
-  // Sharp on a laptop, but never the full cost of a 3× phone or a 4K monitor.
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.outputColorSpace = SRGBColorSpace;
+  const canvas = overlayCanvas(stage, FADE_MS);
+  const renderer = createRenderer(MAX_PIXEL_RATIO.scene, canvas);
   const scene = new Scene();
   const camera = new PerspectiveCamera(CAMERA.fov, 1, 0.1, 60);
   camera.position.set(0, CAMERA.y, CAMERA.z);
@@ -164,24 +156,6 @@ const drawActors = (actors: ReturnType<typeof identityActors>['actors']) => {
 };
 
 /**
- * Draws only while something moves, then stops: a still scene costs nothing. `step(now)` advances
- * everything and draws one frame; it returns true while anything is still moving.
- */
-const frameLoop = (step: (now: number) => boolean) => {
-  let running = false;
-  const tick = () => {
-    // The same clock the tweens started on (a frame's own timestamp can run on another time base).
-    if (step(performance.now())) requestAnimationFrame(tick);
-    else running = false;
-  };
-  return () => {
-    if (running) return;
-    running = true;
-    requestAnimationFrame(tick);
-  };
-};
-
-/**
  * Once everything is back together (after `settle` ms), the SVG takes the square again; after its
  * fade, the GPU is freed. `stops` end the scene's watchers.
  */
@@ -201,9 +175,7 @@ const handBack = (
     for (const stop of stops) stop();
     setTimeout(() => {
       parts.figure().dispose();
-      parts.renderer.dispose();
-      parts.renderer.forceContextLoss();
-      parts.canvas.remove();
+      releaseRenderer(parts.renderer);
     }, FADE_MS);
   }, settle);
 };
@@ -273,7 +245,7 @@ export const mountFigureScene = (stage: HTMLElement, onSlow: () => void = () => 
   const framed: Framed = { scale: 1, x: 0, y: 0 };
   let last = performance.now();
   const hands = handsOn(stage, canvas, () => requestFrame(), onSlow);
-  const requestFrame = frameLoop((now) => {
+  const loop = frameLoop((now) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     let moving = figureQ.step(now);
@@ -302,14 +274,7 @@ export const mountFigureScene = (stage: HTMLElement, onSlow: () => void = () => 
     }
     return hands.next(now, moving, figureQ.value === 0 && !inspecting);
   });
-  const resize = () => {
-    const { width, height } = stage.getBoundingClientRect();
-    if (!width || !height) return;
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    requestFrame();
-  };
+  const requestFrame = loop.wake;
 
   const setInspecting = (on: boolean) => {
     inspecting = on;
@@ -335,10 +300,8 @@ export const mountFigureScene = (stage: HTMLElement, onSlow: () => void = () => 
     requestFrame();
   };
   const unwatch = watchIdentity(onIdentity, { alsoClass: true });
-  const sizeWatch = new ResizeObserver(resize);
-  sizeWatch.observe(stage);
   paint();
-  resize();
+  const stopFollowing = followSize(stage, { renderer, camera }, requestFrame);
 
   return {
     setInspecting,
@@ -351,11 +314,7 @@ export const mountFigureScene = (stage: HTMLElement, onSlow: () => void = () => 
       refold.cancel();
       const now = performance.now();
       const settle = Math.max(figureQ.remaining(now), ...[...actors.values()].map((a) => a.q.remaining(now)));
-      handBack(settle, { hero, canvas, renderer, figure: slot.figure }, [
-        unwatch,
-        hands.stop,
-        () => sizeWatch.disconnect(),
-      ]);
+      handBack(settle, { hero, canvas, renderer, figure: slot.figure }, [unwatch, hands.stop, stopFollowing]);
     },
   };
 };
