@@ -40,26 +40,28 @@ const strings = JSON.stringify({
 ---
 
 <div class="precrease-search" data-precrease-search data-strings={strings} data-inspect="PrecreaseSearch">
-  <form role="search" aria-label={t.label}>
-    <label for="precrease-q" class="sr-only">
-      {t.label}
-    </label>
-    <svg class="glass" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-      <circle cx="8.5" cy="8.5" r="5.5"></circle>
-      <path d="m13 13 4.5 4.5"></path>
-    </svg>
-    <input
-      id="precrease-q"
-      type="search"
-      placeholder={t.placeholder}
-      autocomplete="off"
-      maxlength="120"
-      spellcheck="false"
-      aria-controls="precrease-results"
-      aria-keyshortcuts="/"
-    />
-    <kbd aria-hidden="true">/</kbd>
-  </form>
+  <search aria-label={t.label}>
+    <form>
+      <label for="precrease-q" class="sr-only">
+        {t.label}
+      </label>
+      <svg class="glass" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <circle cx="8.5" cy="8.5" r="5.5"></circle>
+        <path d="m13 13 4.5 4.5"></path>
+      </svg>
+      <input
+        id="precrease-q"
+        type="search"
+        placeholder={t.placeholder}
+        autocomplete="off"
+        maxlength="120"
+        spellcheck="false"
+        aria-controls="precrease-results"
+        aria-keyshortcuts="/"
+      />
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+  </search>
 
   <div class="panel" id="precrease-results" hidden>
     <div class="filters" role="group" aria-label={t.filters}>

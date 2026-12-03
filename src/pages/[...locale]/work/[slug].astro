@@ -325,7 +325,7 @@ const plates = data.plates.toSorted((a, b) => Number(b.lead) - Number(a.lead));
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc] a')];
   if (plates) {
     const sheets = [...plates.querySelectorAll<HTMLElement>('[data-plate]')];
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       plates.classList.add('will-unfold');
       const unfold = new IntersectionObserver(
         (entries) =>
