@@ -81,8 +81,9 @@ const valueText = (fold: number) => fill(t.value, { photo: fold, contours: 100 -
     margin: 0 0 var(--space-6);
   }
   .portrait {
-    --duo-high: var(--color-surface);
-    --duo-low: var(--color-accent-ui);
+    /* Dark themes invert the duotone (light-dark() follows the theme's color-scheme). */
+    --duo-high: light-dark(var(--color-surface), var(--color-accent-ui));
+    --duo-low: light-dark(var(--color-accent-ui), var(--color-bg));
     --cx: calc(50 + (var(--fold) - 50) * 0.71);
     position: relative;
     aspect-ratio: 1;
@@ -97,20 +98,13 @@ const valueText = (fold: number) => fill(t.value, { photo: fold, contours: 100 -
     container-type: size;
     touch-action: none;
   }
-  /* Dark themes invert the duotone, so the photo's white background would glow: cut it to the
-     silhouette there. Light themes don't need the mask, which keeps it off the LCP path. */
+  /* Inverted, the photo's white background would glow: dark themes cut it to the silhouette.
+     Light themes don't need the mask, which keeps it off the LCP path. A mask is no colour, so
+     this keeps the theme's selector pair. */
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .portrait {
-      --duo-high: var(--color-accent-ui);
-      --duo-low: var(--color-bg);
-    }
     :global(:root:not([data-theme='light'])) .photo {
       mask: url('../../assets/portrait/silhouette.webp?no-inline') center / cover no-repeat;
     }
-  }
-  :global(:root[data-theme='dark']) .portrait {
-    --duo-high: var(--color-accent-ui);
-    --duo-low: var(--color-bg);
   }
   :global(:root[data-theme='dark']) .photo {
     mask: url('../../assets/portrait/silhouette.webp?no-inline') center / cover no-repeat;
