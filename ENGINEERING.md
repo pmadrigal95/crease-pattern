@@ -154,6 +154,9 @@ raise the number.
 - Scroll-driven animations set `animation-timeline` where the minifier can't fold it into the
   `animation` shorthand (a separate rule, or the timeline through a custom property): browsers reject
   a shorthand that carries a timeline, and the whole declaration is lost.
+- The origami sprite (`/origami.svg`, `src/lib/origami/sprite.ts`) never mixes a colour that is
+  itself a `color-mix()`: Safari draws that black inside an external `<use>`. A mix the sprite needs
+  is done at build time in OKLab (`scripts/oklab.ts`); `tests/unit/sprite-colors.test.ts` checks it.
 - Layout inside a component adapts to its container (container queries) where the component can
   sit in columns of different widths.
 
