@@ -232,7 +232,7 @@
     display: none;
   }
 }
-@media (width <= 720px) {
+@media (width < 720px) {
   .ids,
   .prose ul.gauges {
     grid-template-columns: minmax(0, 1fr);

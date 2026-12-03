@@ -255,3 +255,21 @@ test('the postmark time fits inside its ring, in Spanish on a phone', async ({ p
     expect(fit, time).toEqual([true, true]);
   }
 });
+
+// One phone boundary: below 720 px is a phone, 720 is wide, for every part of the page at once
+// (the Inspector's sheet, the masthead and the changelog map used to disagree at exactly 720).
+test('at 720 px every part reads the page as wide, at 719 as a phone', async ({ page }) => {
+  for (const [width, phone] of [
+    [719, true],
+    [720, false],
+    [721, false],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const read = await page.evaluate(() => ({
+      phone: matchMedia('(width < 720px)').matches,
+      wide: matchMedia('(width >= 720px)').matches,
+    }));
+    expect(read, String(width)).toEqual({ phone, wide: !phone });
+  }
+});

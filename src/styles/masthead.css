@@ -236,7 +236,7 @@
 
 /* ---------- Narrower screens ---------- */
 /* Phones: search becomes a round button in the bottom corner, clear of the home indicator. */
-@media (width <= 720px) {
+@media (width < 720px) {
   .mast .commands {
     position: fixed;
     right: max(var(--space-4), env(safe-area-inset-right));

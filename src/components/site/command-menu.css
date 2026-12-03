@@ -122,7 +122,7 @@
   }
 }
 
-@media (width <= 720px) {
+@media (width < 720px) {
   .cmdk {
     margin-top: max(var(--space-4), env(safe-area-inset-top));
     max-height: calc(100dvh - 2 * var(--space-4));
