@@ -85,25 +85,29 @@ const sections = Astro.props.headings.filter((h) => h.depth === 2);
 </style>
 
 <script>
-  // Self-contained (ENGINEERING.md, "Browser scripts"). Marks the section whose heading was the
-  // last to scroll past the top third of the screen.
+  // Self-contained (ENGINEERING.md, "Browser scripts"): on a post, a shared helper would be one
+  // more chunk against the post's budget, which the Threads essay all but fills. Marks the section
+  // whose heading was the last to scroll past the top third of the screen, the way
+  // src/lib/reading-spy.ts does for the case studies and the colophon: an observer whose root is
+  // everything above that line, so there is no scroll listener and no layout read.
   for (const toc of document.querySelectorAll<HTMLElement>('[data-post-toc]')) {
     const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
     const targets = links
       .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
       .filter((el): el is HTMLElement => el !== null);
-    const mark = () => {
-      const line = innerHeight / 3;
-      let current = -1;
-      targets.forEach((el, i) => {
-        if (el.getBoundingClientRect().top <= line) current = i;
-      });
-      links.forEach((a, i) => {
-        if (i === current) a.setAttribute('aria-current', 'location');
-        else a.removeAttribute('aria-current');
-      });
-    };
-    addEventListener('scroll', mark, { passive: true });
-    mark();
+    const passed = targets.map(() => false);
+    const watch = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          passed[targets.indexOf(entry.target as HTMLElement)] = entry.isIntersecting;
+        const current = passed.lastIndexOf(true);
+        links.forEach((a, i) => {
+          if (i === current) a.setAttribute('aria-current', 'location');
+          else a.removeAttribute('aria-current');
+        });
+      },
+      { rootMargin: '100000px 0px -66.7% 0px' },
+    );
+    for (const target of targets) watch.observe(target);
   }
 </script>
