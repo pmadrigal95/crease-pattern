@@ -29,7 +29,8 @@ import type { ModelId } from '../../lib/origami/models';
 import { modelFor } from '../../lib/origami/marks';
 import { allVisualDirections, type VisualDirection } from '../../config/visual-direction';
 import { makeIdentityScene, type IdentityScene } from './identity-scenes3d';
-import { isDark, makeFigure, type Css, type Figure } from './origami-figure3d';
+import { makeFigure, type Css, type Figure } from './origami-figure3d';
+import { isDark, watchIdentity } from '../../lib/theme';
 import { CAMERA, drawFigure, mask, type Framed } from './figure-framing';
 import { FoldControl, FrameProbe, Orbit } from './hero-motion';
 import { Refold } from './refold';
@@ -177,21 +178,6 @@ const frameLoop = (step: (now: number) => boolean) => {
     if (running) return;
     running = true;
     requestAnimationFrame(tick);
-  };
-};
-
-/** Calls `onChange` when the identity, the theme or the system's colour scheme changes. */
-const watchIdentity = (onChange: () => void) => {
-  const attributes = new MutationObserver(onChange);
-  attributes.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-direction', 'data-theme', 'class'],
-  });
-  const scheme = matchMedia('(prefers-color-scheme: dark)');
-  scheme.addEventListener('change', onChange);
-  return () => {
-    attributes.disconnect();
-    scheme.removeEventListener('change', onChange);
   };
 };
 
@@ -348,7 +334,7 @@ export const mountFigureScene = (stage: HTMLElement, onSlow: () => void = () => 
     paint();
     requestFrame();
   };
-  const unwatch = watchIdentity(onIdentity);
+  const unwatch = watchIdentity(onIdentity, { alsoClass: true });
   const sizeWatch = new ResizeObserver(resize);
   sizeWatch.observe(stage);
   paint();

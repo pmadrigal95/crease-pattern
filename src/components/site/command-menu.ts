@@ -11,7 +11,8 @@
  */
 import styles from './command-menu.css?inline';
 import { rank, type Searchable } from '../../lib/command-match';
-import { setDirection, setTheme, type Theme } from '../inspector/identity';
+import { setDirection, setTheme } from '../inspector/identity';
+import type { Theme } from '../../lib/theme';
 import { allVisualDirections, type VisualDirection } from '../../config/visual-direction';
 import { fill } from '../../lib/template';
 import { padNumber } from '../../lib/format';

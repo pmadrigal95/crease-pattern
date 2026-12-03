@@ -10,14 +10,11 @@
  * the home page's hero.
  */
 import { allVisualDirections, type VisualDirection } from '../../config/visual-direction';
-
-export type Theme = 'system' | 'light' | 'dark';
-export const THEMES: Theme[] = ['system', 'light', 'dark'];
+import { currentTheme, isDark, type Theme } from '../../lib/theme';
 
 const root = document.documentElement;
 
 export const currentDirection = () => root.getAttribute('data-direction') as VisualDirection;
-export const currentTheme = (): Theme => (root.getAttribute('data-theme') as Theme | null) ?? 'system';
 
 const remember = (key: string, value: string | null) => {
   try {
@@ -28,9 +25,6 @@ const remember = (key: string, value: string | null) => {
   }
 };
 
-/** Night as the figures see it: chosen, or the system's when the visitor hasn't chosen (origami.css). */
-const isNight = (theme: Theme = currentTheme()) =>
-  theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
 /** The figure an identity shows: Contour lines has a morpho by day and a frog by night. */
 const figureOf = (direction: VisualDirection, night: boolean) =>
   direction === 'contour-lines' ? (night ? 'frog' : 'morpho') : direction;
@@ -79,6 +73,6 @@ export const setTheme = (theme: Theme, from: { x: number; y: number }) => {
       remember('pm.theme', theme === 'system' ? null : theme);
     },
     from,
-    figureOf(currentDirection(), isNight()) !== figureOf(currentDirection(), isNight(theme)),
+    figureOf(currentDirection(), isDark()) !== figureOf(currentDirection(), isDark(theme)),
   );
 };

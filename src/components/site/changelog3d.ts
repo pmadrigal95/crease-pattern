@@ -34,6 +34,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RELIEF, heightOf, model, sampled, sheetMask, type Model } from '../../lib/relief';
+import { watchIdentity } from '../../lib/theme';
 import cartagoUrl from '../../assets/scenes/cartago-dem.bin?url';
 import poasUrl from '../../assets/scenes/poas-dem.bin?url';
 import turrialbaUrl from '../../assets/scenes/turrialba-dem.bin?url';
@@ -190,15 +191,6 @@ const follower = (camera: PerspectiveCamera) => {
   };
 };
 
-/** Calls `onChange` when the identity, the theme or the system's colour scheme changes. */
-const watchIdentity = (onChange: () => void) => {
-  new MutationObserver(onChange).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-direction', 'data-theme', 'class'],
-  });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onChange);
-};
-
 /** Places the models in a row and paints them. */
 const lay = (scene: Scene, models: Model[]) =>
   models.map((m, i) => {
@@ -273,11 +265,14 @@ export const mountRelief = async (figure: HTMLElement, { arrive = true } = {}): 
     wake();
   };
   new ResizeObserver(resize).observe(stage);
-  watchIdentity(() => {
-    paint();
-    wantSpread = inspecting() ? 1 : 0;
-    wake();
-  });
+  watchIdentity(
+    () => {
+      paint();
+      wantSpread = inspecting() ? 1 : 0;
+      wake();
+    },
+    { alsoClass: true },
+  );
   const choose = (i: number) => {
     touched = true;
     show(i);
