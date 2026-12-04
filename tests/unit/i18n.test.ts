@@ -10,8 +10,8 @@ import {
 } from '../../src/i18n/routing';
 import { assertSameShape, assertWellFormed } from '../../src/i18n/dictionary';
 import { DEFAULT_LANG, LANGS } from '../../src/i18n/config';
-import { joinCareer } from '../../src/lib/career';
-import { readFileSync } from 'node:fs';
+import { careerFor, joinCareer, stillUnreleased } from '../../src/lib/career';
+import { existsSync, readFileSync } from 'node:fs';
 
 describe('paths', () => {
   test.each([
@@ -96,11 +96,12 @@ describe('career words', () => {
   const facts = {
     vueSince: '2019-09',
     releases: [{ major: 1, elevationM: 2708, location: { lat: 10, lon: -84 } }],
+    unreleased: [{ id: 'site' }, { id: 'essay', post: 'an-essay' }],
     entries: [{ version: '1.0.0', kind: 'role' as const, start: '2019-09' }],
   };
   const words = {
     releases: { '1': { codename: 'Poás', place: 'Poás', theme: 'Developer' } },
-    unreleased: [],
+    unreleased: { site: 'A new site.', essay: 'An essay.' },
     entries: { '1.0.0': { title: 'Engineer', org: 'MDG' } },
   };
   test('join each release and entry with its words', () => {
@@ -111,6 +112,23 @@ describe('career words', () => {
     expect(() =>
       joinCareer(facts, { ...words, entries: { ...words.entries, '9.0.0': { title: 'x', org: 'y' } } }, 'es'),
     ).toThrow(/9\.0\.0 not in career\.json/);
+  });
+  test('an Unreleased line needs its words, and words need their line', () => {
+    expect(() => joinCareer(facts, { ...words, unreleased: { site: 'A new site.' } }, 'es')).toThrow(
+      /unreleased line essay has no words/,
+    );
+    expect(() =>
+      joinCareer(facts, { ...words, unreleased: { ...words.unreleased, extra: 'x' } }, 'es'),
+    ).toThrow(/unreleased line extra not in career\.json/);
+  });
+  test('a line about a post leaves Unreleased once the post is out', () => {
+    const career = joinCareer(facts, words, 'en');
+    expect(stillUnreleased(career, new Set()).map((u) => u.text)).toEqual(['A new site.', 'An essay.']);
+    expect(stillUnreleased(career, new Set(['an-essay'])).map((u) => u.text)).toEqual(['A new site.']);
+  });
+  test('every Unreleased line about a post names a post that exists', () => {
+    for (const { post } of careerFor('en').unreleased.filter((u) => u.post))
+      expect(existsSync(`src/content/precrease/${post}.mdx`), post).toBe(true);
   });
 });
 

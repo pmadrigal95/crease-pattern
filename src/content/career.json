@@ -34,6 +34,19 @@
       }
     }
   ],
+  "unreleased": [
+    {
+      "id": "inspector"
+    },
+    {
+      "id": "threads",
+      "post": "when-threads-pay-off"
+    },
+    {
+      "id": "sonobe",
+      "post": "one-unit-thirty-shapes"
+    }
+  ],
   "entries": [
     {
       "version": "0.0.1",
