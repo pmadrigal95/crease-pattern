@@ -5,7 +5,7 @@ kind: project
 start: 2026-10-01
 title: This site, a portfolio you can inspect
 summary: A portfolio you can inspect, where every number is measured when it's published.
-lede: "Crease Pattern is this site: my portfolio and Precrease, the blog where I write about how software gets built. I design and build it on my own, in public, and the repository shows how every part of it is made."
+lede: 'Crease Pattern is this site: my portfolio and Precrease, the blog where I write about how software gets built. I design and build it on my own, in public, and the repository shows how every part of it is made.'
 facts:
   - label: Role
     value: Design and development

@@ -3,7 +3,7 @@ company: Buo
 role: Lead Frontend Architect
 start: 2021-12-01
 title: Buo's frontend, from one person to a team
-summary: "From sole frontend developer to team lead: a shared architecture, automatic releases and AI-assisted review."
+summary: 'From sole frontend developer to team lead: a shared architecture, automatic releases and AI-assisted review.'
 lede: Buo is an AI people analytics platform for companies in Mexico and the rest of Latin America. I joined as its only frontend developer; today I lead the team and the architecture of its web applications.
 facts:
   - label: Role

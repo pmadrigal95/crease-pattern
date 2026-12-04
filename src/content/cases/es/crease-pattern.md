@@ -5,7 +5,7 @@ kind: project
 start: 2026-10-01
 title: Este sitio, un portafolio que se puede inspeccionar
 summary: Un portafolio que se puede inspeccionar, donde cada número se mide al publicar.
-lede: "Crease Pattern es este sitio: mi portafolio y Precrease, el blog donde escribo sobre cómo se construye software. Lo diseño y lo construyo por mi cuenta, en público, y el repositorio muestra cómo está hecha cada parte."
+lede: 'Crease Pattern es este sitio: mi portafolio y Precrease, el blog donde escribo sobre cómo se construye software. Lo diseño y lo construyo por mi cuenta, en público, y el repositorio muestra cómo está hecha cada parte.'
 facts:
   - label: Rol
     value: Diseño y desarrollo
