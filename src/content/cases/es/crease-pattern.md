@@ -5,7 +5,7 @@ kind: project
 start: 2026-10-01
 title: Este sitio, un portafolio que se puede inspeccionar
 summary: Un portafolio que se puede inspeccionar, donde cada número se mide al publicar.
-lede: crease-pattern es este sitio, con mi portafolio y Precrease, el blog donde escribo sobre frontend. Lo diseño y lo construyo solo, en público, y lo que afirma se puede comprobar en su repositorio.
+lede: "Crease Pattern es este sitio: mi portafolio y Precrease, el blog donde escribo sobre cómo se construye software. Lo diseño y lo construyo por mi cuenta, en público, y el repositorio muestra cómo está hecha cada parte."
 facts:
   - label: Rol
     value: Diseño y desarrollo
@@ -26,7 +26,7 @@ plates:
     practice: Sistemas de diseño
     figure: system
     labels:
-      primitives: colores primitivos, uno por identidad
+      primitives: colores primitivos, un juego por identidad
       idA: Curvas de nivel
       idB: Basalto y glaciar
       idC: Washi y asagi
@@ -37,9 +37,9 @@ plates:
   - id: presupuestos
     short: Presupuestos
     title: Cada cambio pasa sus presupuestos
-    goal: Que la calidad del sitio no dependa de acordarse de revisarla.
-    approach: Escribí el nivel de calidad como datos, con presupuestos de peso para el JavaScript y umbrales de rendimiento y accesibilidad. Las pruebas, la integración continua y la sección «Este sitio, medido» del inicio leen esos mismos valores, así lo que el sitio dice de sí mismo y lo que se le exige no se pueden separar.
-    result: Un cambio no se fusiona hasta pasar formato, tipos, pruebas, un escaneo de accesibilidad en cada identidad y tema, y los presupuestos de Lighthouse. Después se publica solo.
+    goal: Que cada cambio cumpla el nivel de calidad del sitio sin depender de la memoria de nadie.
+    approach: Escribí el nivel de calidad como datos, con presupuestos de peso para el JavaScript y umbrales de rendimiento y accesibilidad. Las pruebas, la integración continua y la sección «Este sitio, medido» del inicio leen esos mismos valores, para que lo que el sitio dice de sí mismo y lo que se le exige no se puedan separar.
+    result: Un cambio no se fusiona hasta pasar formato, tipos, pruebas, un escaneo de accesibilidad en cada identidad y tema, y los presupuestos de Lighthouse. Después se despliega de forma automática.
     practice: Presupuestos de rendimiento
     figure: gates
     labels:
@@ -56,7 +56,7 @@ plates:
     short: Inspector
     title: La página explica cómo está hecha
     goal: Que quien visita pueda ver cómo está hecha la página que lee, sin abrir las herramientas del navegador.
-    approach: Diseñé el Inspector, que separa la página en sus capas, muestra qué componente dibuja cada parte y lee sus métricas reales. Un manifiesto generado al compilar describe cada parte inspeccionable, y el panel se descarga solo cuando alguien lo abre.
+    approach: Diseñé el Inspector, que separa la página en sus capas, muestra qué componente dibuja cada parte y lee sus métricas. Un manifiesto generado al compilar describe cada parte inspeccionable, y el panel se descarga solo cuando alguien lo abre.
     result: Las páginas del sitio se pueden inspeccionar, y quien no abre el Inspector no descarga su código.
     practice: Diseño de interacción
     figure: layers
@@ -64,15 +64,15 @@ plates:
       page: Página
       interface: interfaz
       components: componentes
-      metrics: métricas reales
+      metrics: métricas
       layers: capas
       onDemand: se descarga al abrirlo
   - id: solucionador
     short: Código de 2022
     title: Mi código de 2022, en el navegador
-    goal: Que el solucionador que escribí en C en 2022 se pueda ejecutar dentro de un ensayo, sin instalar nada.
-    approach: Compilé el código original a WebAssembly con el mismo algoritmo y solo cambié su entrada y su salida. El ensayo lo ejecuta en un hilo o en varios, y compara los tiempos en el dispositivo de quien lee.
-    result: Quien lee el ensayo sobre hilos puede ejecutar el código de 2022. Si su navegador no permite varios hilos, el ensayo lo explica y lo ejecuta en uno.
+    goal: Que el solucionador que escribí en C en 2022 se pueda ejecutar en el navegador, sin instalar nada.
+    approach: Compilé el código original a WebAssembly con el mismo algoritmo y solo cambié su entrada y su salida. Cada ejecución mide sus tiempos con un hilo y con varios, en el dispositivo de quien lee.
+    result: El código de 2022 se ejecuta en el navegador, en un hilo o en varios. Si el navegador no permite varios hilos, se ejecuta en uno y explica por qué.
     practice: Portabilidad de software
     figure: port
     labels:
