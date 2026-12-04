@@ -238,7 +238,9 @@ test('the Spanish feed names its topics in Spanish', async ({ request }) => {
 
 test('the Spanish colophon names each surface by its identity', async ({ page }) => {
   await page.goto('/es/colophon');
-  const row = page.locator('main').getByText(/Basalto y glaciar [\d,]+ KB · Washi y asagi [\d,]+ KB · Curvas de nivel [\d,]+ KB/);
+  const row = page
+    .locator('main')
+    .getByText(/Basalto y glaciar [\d,]+ KB · Washi y asagi [\d,]+ KB · Curvas de nivel [\d,]+ KB/);
   await expect(row).toHaveCount(1);
   await expect(page.locator('main')).not.toContainText('contours ');
 });
