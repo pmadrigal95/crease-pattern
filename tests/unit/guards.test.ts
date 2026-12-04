@@ -197,6 +197,19 @@ test('width and height queries use range syntax', () => {
       ),
   );
   expect(found, 'Write (width < 720px), (width >= 720px)…').toEqual([]);
+
+  // One phone: below 720 px. 720 itself is wide, everywhere, so no width shows one part of the
+  // page as a phone and another as wide (Pablo, 2026-12-03).
+  const split = [...styled(SRC)].flatMap((path) =>
+    readFileSync(path, 'utf8')
+      .split('\n')
+      .flatMap((line, i) =>
+        /width (<=|>) ?72\dpx|width (<|>=) ?72[1-9]px/.test(line)
+          ? [`${relative(SRC, path)}:${i + 1}  ${line.trim()}`]
+          : [],
+      ),
+  );
+  expect(split, 'The phone boundary is (width < 720px) and (width >= 720px)').toEqual([]);
 });
 
 describe('cross-origin isolation', () => {

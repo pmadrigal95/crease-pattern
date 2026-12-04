@@ -170,13 +170,13 @@
 
 /* Wide screens: the page makes room for the panel, as browser DevTools do, so no part of it
    hides under the panel. The shift is the visitor's own action, so it isn't layout instability. */
-@media (width > 720px) {
+@media (width >= 720px) {
   .inspecting body {
     padding-right: min(380px, 100vw);
   }
   /* The masthead stays the full width of the window, above the panel (which starts under it), as
      a browser's toolbar stays above DevTools. Its breakpoints read the window's width, so squeezed
-     into the page beside the panel its row would overlap from 721 to 1280 px. */
+     into the page beside the panel its row would overlap from 720 to 1280 px. */
   .inspecting .mast {
     margin-right: calc(-1 * min(380px, 100vw));
   }
