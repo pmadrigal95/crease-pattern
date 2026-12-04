@@ -90,7 +90,7 @@ const valueText = (fold: number) => fill(t.value, { photo: fold, contours: 100 -
     aspect-ratio: 1;
     max-width: 460px;
     border: 1px solid var(--color-rule);
-    border-radius: 6px;
+    border-radius: var(--radius-tile);
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.08),
       0 30px 50px -34px rgb(0 0 0 / 0.45);
@@ -188,7 +188,7 @@ const valueText = (fold: number) => fill(t.value, { photo: fold, contours: 100 -
     width: 56px;
     height: 44px;
     margin: -22px -28px;
-    border-radius: 6px;
+    border-radius: var(--radius-tile);
     border: 1px solid var(--color-rule);
     background: var(--color-surface);
     box-shadow:
@@ -247,7 +247,7 @@ const valueText = (fold: number) => fill(t.value, { photo: fold, contours: 100 -
     position: absolute;
     z-index: 1;
     padding: 3px 8px;
-    border-radius: 4px;
+    border-radius: var(--radius-tag);
     background: var(--color-surface);
     box-shadow: inset 0 0 0 1px var(--color-rule);
     font: 600 10px / 1.2 var(--font-mono);

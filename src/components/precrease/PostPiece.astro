@@ -107,7 +107,7 @@ const crease = formats[data.format].family === 'crease' ? creaseCells(post.key) 
   .piece:has(h3 a:focus-visible) {
     outline: 2px solid var(--color-accent-ui);
     outline-offset: 4px;
-    border-radius: 6px;
+    border-radius: var(--radius-tile);
   }
   h3 a:hover {
     text-decoration: underline;

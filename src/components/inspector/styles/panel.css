@@ -184,7 +184,7 @@
   min-height: 36px;
   padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--space-2) + var(--d, 0) * 18px);
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-tag);
   background: transparent;
   color: inherit;
   font: 500 var(--size-xs) var(--font-mono);
@@ -218,7 +218,7 @@
   margin: 0;
   padding: var(--space-3) var(--space-4) var(--space-4);
   border: 1px solid var(--color-rule);
-  border-radius: 6px;
+  border-radius: var(--radius-tile);
   background: var(--color-bg);
 }
 
@@ -246,14 +246,14 @@
   gap: var(--space-1);
   padding: 2px 6px;
   border: 1px solid var(--color-rule);
-  border-radius: 6px;
+  border-radius: var(--radius-tile);
   font-size: var(--size-xs);
 }
 
 .inspector-panel .swatch {
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
   border: 1px solid var(--color-rule);
 }
 

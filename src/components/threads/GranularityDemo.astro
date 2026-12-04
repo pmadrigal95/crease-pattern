@@ -65,7 +65,7 @@ const idle = split.filter((cols) => cols.length === 0).length;
     gap: 4px;
     min-height: 2rem;
     padding: 4px 8px;
-    border-radius: 10px;
+    border-radius: var(--radius-card);
     background: var(--color-bg);
   }
   /* Idle reads as an empty outline, not as faded text, so its number keeps full contrast. */
@@ -83,7 +83,7 @@ const idle = split.filter((cols) => cols.length === 0).length;
     place-items: center;
     width: 1.5rem;
     height: 1.5rem;
-    border-radius: 5px;
+    border-radius: var(--radius-tag);
     /* Ink on a tint of the accent: small mono digits stay readable in every identity. */
     background: color-mix(in oklab, var(--color-accent-ui) 28%, var(--color-surface));
     box-shadow: inset 0 0 0 1px var(--color-accent-ui);
