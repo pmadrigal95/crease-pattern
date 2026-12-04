@@ -34,6 +34,7 @@ const commandStrings = JSON.stringify({
   ...copy.commands,
   languages: otherLanguages.map((l) => ({ lang: l.lang, label: copyFor(l.lang).lang.switch })),
   number: copy.precrease.number,
+  inspectShortcut: copy.inspector.shortcut,
   email,
   identities: copy.identities,
 });

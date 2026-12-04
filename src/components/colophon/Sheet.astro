@@ -7,10 +7,11 @@
  * from screen readers. With reduced motion the sheets simply swap.
  */
 import { buildFacts } from '../../lib/build-facts';
+import { allVisualDirections } from '../../config/visual-direction';
 import { copyFor } from '../../i18n/dictionary';
 import { fill } from '../../i18n/template';
 import { langOf } from '../../i18n/routing';
-import { formatDecimal, formatKb, formatNumber, padNumber } from '../../lib/format';
+import { formatKb, formatNumber, padNumber } from '../../lib/format';
 
 type Back = 'architecture' | 'design' | 'scene' | 'portrait' | 'quality' | 'hosting' | 'licences';
 interface Props {
@@ -22,7 +23,7 @@ interface Props {
 }
 const { n, back, seal = false } = Astro.props;
 const lang = langOf(Astro.currentLocale);
-const t = copyFor(lang).colophonPage;
+const { colophonPage: t, identities } = copyFor(lang);
 const b = t.backs;
 const f = buildFacts();
 const kb = (v: number) => formatKb(v, lang);
@@ -47,10 +48,7 @@ const backs: Record<Back, { file: string; rows: { k: string; v: string; metric?:
       { k: b.design.colors, v: fill(b.design.themes, { count: f.colorTokens, themes: f.themes }) },
       {
         k: b.design.surfaces,
-        v:
-          Object.entries(f.surfacesKb)
-            .map(([name, size]) => `${name} ${formatDecimal(size, lang)}`)
-            .join(' · ') + ' KB',
+        v: allVisualDirections.map((id) => `${identities[id]} ${kb(f.surfacesKb[id])}`).join(' · '),
       },
     ],
   },
