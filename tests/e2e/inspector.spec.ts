@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAxeViolations } from '../support/axe';
 import { rememberChoice } from '../support/identity';
+import { scrollSettled } from '../support/time';
 
 // The Inspector (decision 44, M2a): opened with Shift+I, the Inspect button or ?inspect.
 const panel = '#pm-inspector';
@@ -146,7 +147,7 @@ test('the parts pop up in reading order, each leaving its footprint, and the poi
   await expect.poll(turnX).toBeGreaterThan(0.4);
   // The pivot follows the scroll on the next frame, and never glides there afterwards.
   const origin = () => page.locator('main').evaluate((el) => el.style.getPropertyValue('--tilt-origin'));
-  await page.waitForTimeout(400); // nothing pending from earlier scrolls
+  await scrollSettled(page); // nothing pending from earlier scrolls
   const [before, after] = await page.evaluate(async () => {
     const read = () => document.querySelector('main')!.style.getPropertyValue('--tilt-origin');
     const start = read();

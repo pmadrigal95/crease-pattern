@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAxeViolations } from '../support/axe';
+import { quietFor } from '../support/time';
 
 // The 404's walk (NotFoundMap.astro, src/scripts/notfound-walk.ts, doc 38). The English 404 is in
 // a11y.spec.ts's audited pages, in every identity and theme; here, the walk, its pause and Spanish.
@@ -19,7 +20,7 @@ test('the figure walks the trail, says the error, and pauses on request', async 
   const resume = page.getByRole('button', { name: 'Move the figure' });
   await expect(resume).toHaveAttribute('aria-pressed', 'true');
   const stopped = await figureX(page);
-  await page.waitForTimeout(400);
+  await quietFor(page, 400); // paused, it stays
   expect(await figureX(page)).toBe(stopped);
   await expectNoAxeViolations(page);
 

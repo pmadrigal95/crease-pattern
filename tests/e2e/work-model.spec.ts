@@ -3,6 +3,7 @@ import { expect, softwareGl, test } from '../support/software-gl';
 import { holdStill } from '../support/hold-still';
 import { expectNoAxeViolations } from '../support/axe';
 import { rememberChoice } from '../support/identity';
+import { canvasSettles, quietFor } from '../support/time';
 
 // The Work section's Sonobe star (src/components/site/WorkModel.astro, M4.3): drawn at build time,
 // it assembles as the section scrolls into view, in three.js where the device can run it and in
@@ -88,7 +89,7 @@ test('the 3D star floats on its own, and a drag turns it without scrolling the p
   await expect(page.locator(figure)).toHaveClass(/scene-3d/, ready);
   const stage = page.locator(`${figure} [data-stage]`);
   await expect(stage).toHaveClass(/turnable/);
-  await page.waitForTimeout(2_500); // the assembly settles
+  await canvasSettles(page, 2_500); // the assembly
   // It floats: a later frame differs. Polled, not one pair 700 ms apart: on CI's software WebGL a
   // frame can land late, and a single comparison failed there while the star was floating.
   const still = await stage.screenshot();
@@ -111,8 +112,7 @@ test('without WebGL the star assembles in SVG and never downloads three.js', asy
   await page.goto('/');
   await toWork(page);
   await expect.poll(() => requested.some((url) => /\/_astro\/work-model\./.test(url)), ready).toBe(true);
-  await page.waitForTimeout(3_000); // the assembly finishes
-  expect(await page.locator(`${figure} polygon`).count()).toBeGreaterThan(20);
+  await expect.poll(() => page.locator(`${figure} polygon`).count(), ready).toBeGreaterThan(20);
   await expect(page.locator(`${figure} canvas`)).toHaveCount(0);
   expect(requested.filter((url) => /\/_astro\/(work3d|three\.module)\./.test(url))).toEqual([]);
   // In SVG it floats too.
@@ -126,7 +126,7 @@ test('reduced motion keeps the star assembled and still, in SVG', async ({ brows
   await page.goto('/');
   const before = await page.locator(`${figure} polygon`).count();
   await toWork(page);
-  await page.waitForTimeout(1_000);
+  await quietFor(page, 1_000); // with reduced motion, it doesn't move
   expect(await page.locator(`${figure} polygon`).count()).toBe(before);
   await expect(page.locator(`${figure} canvas`)).toHaveCount(0);
   expect(await page.locator(`${figure} svg`).evaluate((el) => el.getAnimations().length)).toBe(0);
@@ -142,7 +142,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator(figure)).toHaveClass(/scene-3d/, ready);
     await page.locator('[data-inspector-toggle]').click();
     await expect(page.locator(counts)).toBeVisible(ready);
-    await page.waitForTimeout(1_000);
+    await canvasSettles(page, 1_000); // the units part to show the count
     await holdStill(page);
     await expectNoAxeViolations(page, '#work');
   });

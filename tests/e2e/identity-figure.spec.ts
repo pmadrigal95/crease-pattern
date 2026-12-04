@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { rememberChoice } from '../support/identity';
+import { quietFor } from '../support/time';
 
 // A change of identity that brings a new origami figure refolds the marks on every page
 // (src/components/inspector/identity.ts, src/styles/origami.css); away from the home page the
@@ -61,7 +62,7 @@ test('a theme change that keeps the figure brings no link', async ({ page }) => 
   await page.goto('/es/work');
   await openInspector(page);
   await pick(page, 'inspector-theme').and(page.locator('[value="dark"]')).check({ force: true });
-  await page.waitForTimeout(1500);
+  await quietFor(page, 1500); // the link doesn't come back
   await expect(page.locator('#pm-inspector').getByRole('link', { name: /figura doblarse/ })).toHaveCount(0);
 });
 

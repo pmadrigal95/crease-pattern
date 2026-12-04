@@ -219,6 +219,16 @@ test('width and height queries use range syntax', () => {
   expect(split, 'The phone boundary is (width < 720px) and (width >= 720px)').toEqual([]);
 });
 
+// A fixed wait in an e2e test hides what it waits for: a state (an assertion that retries) or the
+// absence of something (a window waited out on purpose). tests/support/time.ts names each kind.
+test('e2e tests wait through tests/support/time.ts', () => {
+  const specs = readdirSync('tests', { recursive: true, encoding: 'utf8' })
+    .map((f) => f.split(sep).join('/'))
+    .filter((f) => f.endsWith('.ts') && f !== 'support/time.ts' && !f.startsWith('unit/'));
+  const found = specs.filter((f) => readFileSync(join('tests', f), 'utf8').includes('waitForTimeout('));
+  expect(found, 'Use quietFor, dwell, canvasSettles, animationsDone or scrollSettled').toEqual([]);
+});
+
 describe('cross-origin isolation', () => {
   // A post with `isolated: true` runs code on several threads and needs SharedArrayBuffer, which
   // only exists on pages served with COOP and COEP. Forgetting the headers breaks the essay

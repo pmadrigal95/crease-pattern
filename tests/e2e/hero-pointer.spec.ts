@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, softwareGl, test } from '../support/software-gl';
 import { rememberChoice } from '../support/identity';
+import { quietFor } from '../support/time';
 
 // The hero's pointer effect (src/scripts/hero-pointer.ts, src/lib/pointer-effect.ts): nothing
 // downloads until a mouse really moves over the hero; then the surface (by default) or the ink,
@@ -37,7 +38,7 @@ test('nothing downloads before a mouse really moves over the hero', async ({ pag
   await page.evaluate(() =>
     document.querySelector('.hero')?.dispatchEvent(new PointerEvent('pointermove', { bubbles: true })),
   );
-  await page.waitForTimeout(500);
+  await quietFor(page, 500); // nothing downloads
   expect(loaded()).toEqual([]);
 });
 
@@ -103,7 +104,7 @@ test('reduced motion keeps the hero still, unless the visitor chose an effect', 
   await page.goto('/');
   await stroke(page);
   await stroke(page);
-  await page.waitForTimeout(500);
+  await quietFor(page, 500); // no layer appears
   await expect(page.locator('.hero > canvas.pointer-layer')).toHaveCount(0);
 
   await choose(page, 'surface');
@@ -120,7 +121,7 @@ test('"Off" keeps the hero still and downloads no effect', async ({ page }) => {
   await page.goto('/');
   await stroke(page);
   await stroke(page);
-  await page.waitForTimeout(500);
+  await quietFor(page, 500); // no layer appears
   await expect(page.locator('.hero > canvas.pointer-layer')).toHaveCount(0);
   expect(loaded().filter((n) => n !== 'hero-pointer')).toEqual([]);
 });
