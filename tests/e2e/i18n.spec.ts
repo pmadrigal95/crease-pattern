@@ -129,7 +129,7 @@ test('the Spanish pages read in Spanish, the Inspector included', async ({ page 
 test('the Spanish changelog and topic map use Spanish data', async ({ page }) => {
   await page.goto('/es/changelog');
   await expect(page.locator('main')).toContainText('Campamento base');
-  await expect(page.locator('main')).toContainText('Arquitecto frontend líder');
+  await expect(page.locator('main')).toContainText('Asumí la arquitectura de frontend');
   await page.goto('/es/precrease/map');
   await expect(page.locator('main')).toContainText('Arquitectura y diseño');
   await expect(page.getByRole('link', { name: 'Arquitectura y diseño', exact: true })).toHaveAttribute(

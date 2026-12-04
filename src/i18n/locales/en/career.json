@@ -3,12 +3,12 @@
     "0": {
       "codename": "Base camp",
       "place": "Cartago",
-      "theme": "Foundations. Every climb starts here."
+      "theme": "Studies and first jobs."
     },
     "1": {
       "codename": "Poás",
       "place": "Poás Volcano",
-      "theme": "Developer"
+      "theme": "Development"
     },
     "2": {
       "codename": "Turrialba",
@@ -22,7 +22,7 @@
     }
   },
   "unreleased": [
-    "The Inspector: tilt this page into its layers and read its real metrics.",
+    "The Inspector: tilt this page into its layers and read its metrics.",
     "Parallel code in the browser: an interactive essay on threads.",
     "One unit, thirty shapes: reusable components explained through modular origami."
   ],
@@ -75,7 +75,7 @@
     "3.0.0": {
       "title": "Frontend Lead",
       "org": "Buo",
-      "changed": ["Started leading the frontend team as it grew around the product."]
+      "changed": ["Started leading the frontend team as it grew."]
     },
     "3.1.0": {
       "title": "Lead Frontend Architect",
@@ -83,12 +83,12 @@
       "changed": ["Took ownership of the frontend architecture and its technical direction."]
     },
     "3.2.0": {
-      "title": "crease-pattern",
+      "title": "Crease Pattern",
       "org": "Independent",
       "added": [
         "Launched this site, built in public: one design system with three visual identities.",
         "Enforced WCAG 2.2 AA contrast with unit tests across every identity and theme.",
-        "Every change passes accessibility and performance budgets in CI before it deploys on its own."
+        "Set accessibility and performance budgets that every change passes in CI before it deploys."
       ]
     }
   }
