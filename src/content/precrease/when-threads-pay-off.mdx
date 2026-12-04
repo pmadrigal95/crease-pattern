@@ -60,7 +60,7 @@ import Replay2022 from '../../components/threads/Replay2022.astro';
 
 This is a solver for a falling-blocks puzzle. Before it places a piece, it tries every way to place the next four
 and keeps the best. The button runs that search on your device in four ways: with one worker, and split across
-several.<MarginNote>A **thread** is one line of instructions a program follows, step by step. A **core** is the part of the processor that runs a thread; most computers today have several. In the browser, a **worker** is a thread that runs beside the page, so several workers can keep several cores busy.</MarginNote>
+several.<MarginNote>A **thread** is one sequence of instructions a program follows, step by step. A **core** is the part of the processor that runs a thread; most computers today have several. In the browser, a **worker** is a thread that runs beside the page, so several workers can keep several cores busy.</MarginNote>
 On my desktop, the fastest way finished about 8.6 times sooner than one worker. The table shows what yours does.
 
 The rest of this post is about why the same idea can also make code slower. That's what happened the first time I
@@ -93,7 +93,7 @@ bar above is a task, and each row is a worker. Here are the four ways to hand ou
 - **Shared memory with a queue** keeps that same board, but no fixed shares. A worker that finishes takes the next
   task from a list, so a fast worker simply does more.<MarginNote>Three of the four mirror tools used in C: **MPI** (message passing), **OpenMP** (fork-join) and **pthreads** (shared memory). One worker has no tool of its own; it's the baseline the other three are measured against.</MarginNote>
 
-On my desktop the queue won all three of my runs, by a little: 8.6 times faster than one worker, against 7.6 for
+On my desktop the queue won all three of my runs (each the median of five), by a little: 8.6 times faster than one worker, against 7.6 for
 message passing and 7.4 for fork-join. Notice where the rows end, though. Thirty-four tasks for sixteen workers is
 about two each, and whoever gets a third finishes last while the others wait.
 
