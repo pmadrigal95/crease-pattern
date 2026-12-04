@@ -162,7 +162,7 @@ demo keeps the same device and workers and changes only that:
 <GustafsonDemo />
 
 On my desktop, one piece ahead is 0.8: slower than one worker, just like 2022. Two ahead is 2.2 times faster,
-three is 6.2 and four is 8.5. The threads didn't change. The work grew until the cost of using them stopped
+three is 6.2 and four is 8.5, a separate run of the same setup as the 8.6 above. The threads didn't change. The work grew until the cost of using them stopped
 mattering.<MarginNote>This is **Gustafson's law**, Amdahl's other side: give each thread more work, and the fixed costs shrink in comparison.</MarginNote>
 
 ## What makes the new one scale

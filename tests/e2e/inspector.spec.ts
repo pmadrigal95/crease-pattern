@@ -108,6 +108,29 @@ test('on wide screens the page tilts into layers, nested parts sit higher, and c
   await expect(page.locator('.layer-path')).toHaveCount(0);
 });
 
+test('tilted, no part far below the pivot is left with a box projected from behind the camera', async ({
+  page,
+}) => {
+  // The home page's last sections sit past the camera when the page tilts (layers.ts, BEYOND_PX).
+  // Their boxes once grew to millions of pixels, and axe stalled on them for minutes.
+  await page.goto('/?inspect');
+  await expect(page.locator('html')).toHaveClass(/layers-settled/);
+  await expect(page.locator('main [data-inspect].layer-beyond').first()).toBeAttached();
+  const huge = await page.evaluate(
+    () =>
+      [...document.querySelectorAll<HTMLElement>('main *')]
+        .filter((el) => !el.closest('.layer-beyond'))
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 100_000 || r.height > 100_000).length,
+  );
+  expect(huge).toBe(0);
+  // Still there for assistive tech.
+  await expect(page.getByRole('heading', { name: 'Contact' })).toBeAttached();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.layer-beyond')).toHaveCount(0);
+});
+
 test('the parts pop up in reading order, each leaving its footprint, and the pointer turns the model', async ({
   page,
 }) => {
