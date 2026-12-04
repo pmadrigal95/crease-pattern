@@ -59,6 +59,10 @@ main [data-inspect] {
 .inspector-3d main .layer-anchor {
   position: relative;
 }
+/* Past the camera (layers.ts, BEYOND_PX): already off screen, so this only keeps its box sane. */
+.inspector-3d main [data-inspect].layer-beyond {
+  opacity: 0;
+}
 
 /* The footprint: the dashed outline the part was cut from, on the level below; the perspective
    shows it peeking out from under the part. */

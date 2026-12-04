@@ -26,8 +26,8 @@ Cada dato de esta página se puede comprobar en [el repositorio](https://github.
 
 - **Un sistema, tres identidades.** Curvas de nivel, Basalto y glaciar y Washi y asagi comparten los mismos
   tokens semánticos. Solo cambian los colores primitivos.
-- Los tokens se escriben en el [formato DTCG](https://www.designtokens.org/) y se compilan a CSS al generar el
-  sitio.
+- Los tokens se escriben en el [formato DTCG](https://www.designtokens.org/) y se compilan a CSS al compilar
+  el sitio.
 - **El contraste se prueba.** Una prueba unitaria revisa cada color de texto y de interfaz contra WCAG 2.2 AA,
   en las tres identidades, en claro y en oscuro.
 - La tipografía es **Schibsted Grotesk** y **JetBrains Mono**, con **Newsreader** para los titulares de
@@ -49,10 +49,12 @@ Cada dato de esta página se puede comprobar en [el repositorio](https://github.
 La marca del sitio es una figura de origami, y cada identidad dobla la suya de la misma hoja cuadrada: una
 grulla en Washi y asagi, un zorro ártico en Basalto y glaciar, y en Curvas de nivel una morfo azul de día y una
 rana de ojos rojos de noche. Abre el Inspector en el inicio y, en un dispositivo que pueda ejecutarla, la figura
-se convierte en un modelo 3D que se dobla de verdad: cada faceta gira sobre su bisagra, así ninguna arista se
-estira, y desplegada queda plana como su propio patrón de pliegues. Al cambiar de identidad, una figura se
+se convierte en un modelo 3D que se dobla de verdad: cada faceta gira sobre su bisagra, de modo que ninguna
+arista se estira, y desplegada queda plana como su propio patrón de pliegues. Al cambiar de identidad, una figura se
 despliega hasta la hoja y se dobla la siguiente; al inspeccionar, se desarma. Las pruebas comprueban las dos
-cosas en cada figura. Detrás, cada identidad tiene su propia escena. Para Curvas de nivel es el volcán Irazú con
+cosas en cada figura.
+
+Detrás, cada identidad tiene su propia escena. Para Curvas de nivel es el volcán Irazú con
 datos reales de elevación, con una curva cada 100 m.
 
 - La dibuja [three.js](https://threejs.org/). Solo se carga cuando se abre el Inspector, y solo en dispositivos
@@ -75,8 +77,8 @@ datos reales de elevación, con una curva cada 100 m.
 El retrato de [Sobre mí](/es/about) es una sola foto real, sin tocar con IA generativa, mostrada de dos formas.
 
 - **La interfaz** es la foto misma. El duotono es CSS puro: una imagen en escala de grises mezclada con los
-  colores de la identidad activa y recortada con una máscara de silueta, así sigue cada identidad y tema sin
-  archivos extra.
+  colores de la identidad activa y recortada con una máscara de silueta, para que siga cada identidad y tema
+  sin archivos extra.
 - **La arquitectura** es la misma cara en curvas de nivel. Un mapa de profundidad de la foto sale de
   [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2) (Apache 2.0), ejecutado una vez
   en mi computadora, y un script de marching squares lo traza en un SVG de 11 KB.

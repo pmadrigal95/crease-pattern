@@ -5,7 +5,7 @@ kind: project
 start: 2026-10-01
 title: This site, a portfolio you can inspect
 summary: A portfolio you can inspect, where every number is measured when it's published.
-lede: crease-pattern is this site, with my portfolio and Precrease, the blog where I write about frontend. I design and build it on my own, in public, and what it claims can be checked in its repository.
+lede: 'Crease Pattern is this site: my portfolio and Precrease, the blog where I write about how software gets built. I design and build it on my own, in public, and the repository shows how every part of it is made.'
 facts:
   - label: Role
     value: Design and development
@@ -20,7 +20,7 @@ plates:
     short: Design system
     lead: true
     title: One design system, three identities
-    goal: That the site can change its visual identity without changing its components, and that no identity loses contrast.
+    goal: Change the site's visual identity without touching its components, and without any identity losing contrast.
     approach: I designed a token system in three levels, with primitive colors, semantic tokens and component tokens. The three identities share the same semantic tokens and change only their primitive colors. Each one also has its own origami figure, folded from the same square sheet.
     result: Components are written once for all three identities. A test checks every text and interface color against WCAG 2.2 AA, in each identity, light and dark.
     practice: Design systems
@@ -37,9 +37,9 @@ plates:
   - id: budgets
     short: Budgets
     title: Every change passes its budgets
-    goal: That the site's quality doesn't depend on remembering to check it.
+    goal: Hold every change to the site's quality bar without relying on anyone's memory.
     approach: I wrote the quality bar as data, with weight budgets for the JavaScript and thresholds for performance and accessibility. The tests, continuous integration and the home page's "This site, measured" section read those same values, so what the site says about itself and what it's held to can't drift apart.
-    result: A change can't be merged until it passes formatting, types, tests, an accessibility scan in every identity and theme, and the Lighthouse budgets. Then it publishes itself.
+    result: A change can't be merged until it passes formatting, types, tests, an accessibility scan in every identity and theme, and the Lighthouse budgets. Then it deploys automatically.
     practice: Performance budgets
     figure: gates
     labels:
@@ -55,8 +55,8 @@ plates:
   - id: inspector
     short: Inspector
     title: The page explains how it's built
-    goal: That visitors can see how the page they're reading is built, without opening the browser's developer tools.
-    approach: I designed the Inspector, which takes the page apart into its layers, shows which component draws each part and reads its real metrics. A manifest generated at build time describes every inspectable part, and the panel downloads only when someone opens it.
+    goal: Let visitors see how the page they're reading is built, without opening developer tools.
+    approach: I designed the Inspector, which takes the page apart into its layers, shows which component draws each part and reads its metrics. A manifest generated at build time describes every inspectable part, and the panel downloads only when someone opens it.
     result: The site's pages can be inspected, and visitors who never open the Inspector never download its code.
     practice: Interaction design
     figure: layers
@@ -64,15 +64,15 @@ plates:
       page: Page
       interface: interface
       components: components
-      metrics: real metrics
+      metrics: metrics
       layers: layers
       onDemand: downloads when opened
   - id: solver
     short: 2022 code
     title: My 2022 code, in the browser
-    goal: That the solver I wrote in C in 2022 can run inside an essay, with nothing to install.
-    approach: I compiled the original code to WebAssembly with the same algorithm, changing only its input and output. The essay runs it on one thread or several and compares the times on the reader's own device.
-    result: Anyone reading the essay on threads can run the 2022 code. If their browser doesn't allow several threads, the essay explains why and runs it on one.
+    goal: Run the solver I wrote in C in 2022 in the browser, with nothing to install.
+    approach: I compiled the original code to WebAssembly with the same algorithm, changing only its input and output. Each run times it on one thread and on several, on the reader's own device.
+    result: The 2022 code runs in the browser, on one thread or several. If the browser doesn't allow several threads, it runs on one and says why.
     practice: Software portability
     figure: port
     labels:

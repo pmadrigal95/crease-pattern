@@ -42,7 +42,7 @@ test('the ascent log: each release has its badge, each change its kind, the stac
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/changelog');
   await expect(page.locator('.camp:not(.next) .badge')).toHaveCount(4);
-  const site = page.locator('.entry', { hasText: 'crease-pattern' });
+  const site = page.locator('.entry', { hasText: 'Crease Pattern' });
   await expect(site.locator('.chip')).toContainText(['Astro', 'TypeScript']);
   await expect(site.locator('.changes .kind').first()).toHaveText('Added');
   await expect(page.locator('.entry', { hasText: 'Frontend Consultant' }).locator('.lasted')).toHaveText(

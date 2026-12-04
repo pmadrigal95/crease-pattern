@@ -32,7 +32,7 @@ references:
   - title: SharedArrayBuffer
     author: MDN Web Docs
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer
-    note: La memoria que leen y escriben los modelos de memoria compartida de este post.
+    note: La memoria que leen y escriben los modelos de memoria compartida de esta entrada.
     kind: further
     lang: en
   - title: Atomics
@@ -71,8 +71,8 @@ maneras: con un solo worker, y repartida entre varios.<MarginNote>Un **hilo** es
 En mi computadora de escritorio, la manera más rápida terminó unas 8,6 veces antes que un solo worker. La tabla
 muestra lo que hace la tuya.
 
-El resto de este post explica por qué la misma idea también puede hacer más lento un programa. Eso fue lo que me
-pasó la primera vez que escribí este solucionador.<MarginNote>Un programa **concurrente** está organizado en varias partes de trabajo que pueden avanzar por separado. Un programa **paralelo** es uno concurrente que de verdad ejecuta esas partes al mismo tiempo, en núcleos distintos. Este post trata del paralelo.</MarginNote>
+El resto de esta entrada explica por qué la misma idea también puede hacer más lento un programa. Eso fue lo que me
+pasó la primera vez que escribí este solucionador.<MarginNote>Un programa **concurrente** está organizado en varias partes de trabajo que pueden avanzar por separado. Un programa **paralelo** es uno concurrente que de verdad ejecuta esas partes al mismo tiempo, en núcleos distintos. Esta entrada trata del paralelo.</MarginNote>
 
 ## Qué hace el solucionador
 
@@ -102,7 +102,7 @@ Cada barra del gráfico es una tarea y cada fila es un worker. Estas son las cua
 - **Memoria compartida con una cola** usa ese mismo tablero, pero sin cantidades fijas. El worker que termina toma
   la siguiente tarea de una lista, así que uno rápido simplemente hace más.<MarginNote>Tres de las cuatro imitan herramientas que se usan en C: **MPI** (paso de mensajes), **OpenMP** (fork-join) y **pthreads** (memoria compartida). Un solo worker no tiene herramienta propia; es la referencia contra la que se miden las otras tres.</MarginNote>
 
-En mi computadora, la cola ganó en mis tres corridas, por poco: 8,6 veces más rápida que un solo worker, contra
+En mi computadora, la cola ganó en mis tres corridas (cada una, el valor del medio de cinco), por poco: 8,6 veces más rápida que un solo worker, contra
 7,6 del paso de mensajes y 7,4 de fork-join. Fíjate, eso sí, en dónde terminan las filas. Treinta y cuatro tareas
 para dieciséis workers dan unas dos para cada uno, y al que le toca una tercera termina de último mientras los
 demás esperan.
@@ -172,7 +172,7 @@ según qué tan lejos mire. Esta demo deja el mismo dispositivo y los mismos wor
 <GustafsonDemo />
 
 En mi computadora, con una pieza hacia adelante da 0,8: más lento que un solo worker, igual que en 2022. Con dos
-es 2,2 veces más rápido, con tres 6,2 y con cuatro 8,5. Los hilos no cambiaron. El trabajo creció hasta que el
+es 2,2 veces más rápido, con tres 6,2 y con cuatro 8,5, en otra corrida de la misma configuración que el 8,6 de arriba. Los hilos no cambiaron. El trabajo creció hasta que el
 costo de usarlos dejó de pesar.<MarginNote>Esta es la **ley de Gustafson**, la otra cara de Amdahl: dale a cada hilo más trabajo y los costos fijos se vuelven pequeños en comparación.</MarginNote>
 
 ## Qué hace que el nuevo escale

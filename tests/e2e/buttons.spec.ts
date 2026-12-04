@@ -44,7 +44,7 @@ test("the hero's Inspect names its shortcut in the tooltip, with no chip on the 
 
 test("an action's arrow is decoration, never read out", async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Read the release notes', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Read the changelog', exact: true })).toBeVisible();
   for (const arrow of await page.locator('.action .arrow').all())
     await expect(arrow).toHaveAttribute('aria-hidden', 'true');
 });

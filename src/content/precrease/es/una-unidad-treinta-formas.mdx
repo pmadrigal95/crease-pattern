@@ -48,7 +48,7 @@ paralelogramo pequeño: un cuadrado en el centro y un triángulo en cada extremo
 una estrella de ocho puntas, y con treinta, una de veinte puntas. Nadie diseña una pieza nueva para el modelo más
 grande. Se doblan más de la misma: treinta veces la misma decisión.<MarginNote>Las unidades **Sonobe** llevan el nombre de Mitsunobu Sonobe: el modelo Sonobe más antiguo que se conoce es un cubo que se le atribuye, de 1968. No se sabe con certeza quién diseñó la unidad primero. El origami que se arma con muchas piezas dobladas iguales se llama **origami modular**.</MarginNote>
 
-Con los componentes se hace la misma promesa: construyes una pieza una vez y la usas en todas partes. Este post
+Con los componentes se hace la misma promesa: construyes una pieza una vez y la usas en todas partes. Esta entrada
 dobla la unidad, une algunas y después revisa esa promesa contra el código de este mismo sitio. Todas las cifras
 salen del build del sitio, así que están al día cada vez que se publica la página.
 
@@ -59,9 +59,9 @@ salen del build del sitio, así que están al día cada vez que se publica la p�
 Cada etapa del doblez deja algo resuelto para siempre. El primer pliegue decide dónde está el centro. Las esquinas
 deciden el ángulo que van a compartir todas las unidades que vengan después.
 
-Escribir un componente se parece mucho. PostCard, que muestra un post dentro de una lista en este sitio, salió de
-una necesidad y tres decisiones: qué recibe (un post), qué le deja a la página (dónde va y qué tan ancho es) y qué
-puede cambiar de un lugar a otro (el nivel del título).<MarginNote>Un **componente** es una pieza de la interfaz que se escribe una vez y se usa por su nombre, algo así como una función que devuelve marcado. Sus **props** son los valores que le pasas cada vez que lo usas.</MarginNote>
+Con un componente pasa algo muy parecido. PostCard, que muestra una entrada dentro de una lista en este sitio, salió de
+una necesidad y tres decisiones: qué recibe (una entrada), qué le deja a la página (dónde va y qué tan ancho es) y qué
+puede cambiar de un lugar a otro (el nivel del encabezado).<MarginNote>Un **componente** es una pieza de la interfaz que se escribe una vez y se usa por su nombre, algo así como una función que devuelve marcado. Sus **props** son los valores que le pasas cada vez que lo usas.</MarginNote>
 Dos props son una superficie pequeña, y es a propósito. Todo lo que PostCard no recibe es algo en lo que ninguna
 página tiene que pensar.
 
@@ -75,7 +75,7 @@ bolsillo del mismo tamaño.
 
 El Sonobe muestra dos ideas que a veces se confunden. Reutilizar es usar la misma pieza en varios lugares:
 PostCard aparece en tres archivos. Componer es armar algo más grande con piezas que no saben cómo está hecha la
-otra: PostCard lleva dentro a PostThumb, el dibujo pequeño de cada post.<MarginNote>**Componer** es armar una pieza con otras piezas. Cada una conserva su propio trabajo y solo toca a las demás en sus bordes.</MarginNote>
+otra: PostCard lleva dentro a PostThumb, el dibujo pequeño de cada entrada.<MarginNote>**Componer** es armar una pieza con otras piezas. Cada una conserva su propio trabajo y solo toca a las demás en sus bordes.</MarginNote>
 
 Los componentes se unen por medio de su interfaz. Una prop opcional no rompe nada: los lugares que ya usan el
 componente siguen funcionando igual. Lo que crece es el contrato, con una combinación más que probar. Una prop
@@ -97,7 +97,7 @@ repetición.
 
 Cambia el papel y todas las unidades cambian con él. No hay que volver a doblar nada.
 
-Este sitio tiene tres identidades: Basalt & glacier, Washi & asagi y Contour lines. Cada una define los mismos
+Este sitio tiene tres identidades: Basalto y glaciar, Washi y asagi, y Curvas de nivel. Cada una define los mismos
 nueve nombres de color, de `bg` a `earth`, con valores propios. Los componentes piden un nombre como `accent` o
 `rule`, nunca un valor hexadecimal, así que cambiar de identidad no toca ni un solo componente.<MarginNote>Un **design token** es un valor de diseño con nombre, como un color o un paso de espaciado. Los componentes usan el nombre; cada tema decide el valor.</MarginNote>
 
@@ -109,7 +109,7 @@ Ahora haz que una unidad sea especial: una pestaña un poco distinta, solo para 
 hay dos tipos de unidad que doblar y dos formas que revisar.
 
 Este sitio tiene un ejemplo pequeño propio. FoldTitle, el título grande que se despliega en Precrease, recibe una
-prop `unfold` con dos valores: `hover` en el índice y `load` en un post. Un valor para cada lugar.<MarginNote>Una **variante** es una versión de un componente que se escoge con una prop: un tamaño, un estilo, un comportamiento. Cada una es un caso más que construir y probar.</MarginNote>
+prop `unfold` con dos valores: `hover` en el índice y `load` en una entrada. Un valor para cada lugar.<MarginNote>Una **variante** es una versión de un componente que se escoge con una prop: un tamaño, un estilo, un comportamiento. Cada una es un caso más que construir y probar.</MarginNote>
 Una variante que cambia cómo se ve algo o cuándo se mueve cabe en un solo componente. Cuando una variante empieza
 a hacer otro trabajo, como traer otros datos o cumplir otra función, ya son dos componentes con el mismo nombre.
 FoldTitle está en el primer caso: `hover` y `load` solo cambian cuándo se despliega el título.
@@ -118,12 +118,12 @@ FoldTitle está en el primer caso: `hover` y `load` solo cambian cuándo se desp
 
 <SiteComponents />
 
-Esos son todos los componentes de crease-pattern, contados desde el código cuando se construyó esta página. La
-tabla incluye las seis demos de este post. Sin ellas, cuando escribí esto, el sitio tenía 27 componentes y 42 usos,
+Esos son todos los componentes de Crease Pattern, contados desde el código cuando se compiló esta página. La
+tabla incluye las seis demos de esta entrada. Sin ellas, cuando escribí esto, el sitio tenía 27 componentes y 42 usos,
 y solo 5 componentes se usaban en más de un archivo: PostCard, PostThumb, CopyText, FoldTitle y TopicChips.
 
 Es menos reutilización de la que sugiere la metáfora, y me parece bien. La mayoría de las piezas de un sitio
-pequeño existen para un solo lugar: la apertura del inicio, el retrato plegado de About, las demos de este post.
+pequeño existen para un solo lugar: la apertura del inicio, el retrato plegado de Sobre mí, las demos de esta entrada.
 Escribirlas como componentes igual vale la pena, porque cada página se compone de ellas, y cada una tiene un
 borde claro y una interfaz pequeña. La
 reutilización es lo que pasa cuando un segundo lugar necesita lo mismo. Antes de eso, hacer algo genérico solo suma
@@ -144,4 +144,4 @@ Esto es lo que reviso ahora antes de convertir una pieza en un componente compar
 La estrella de treinta unidades sale de una unidad bien resuelta y de saber dónde se une con la siguiente. Es lo
 que busco en un componente.
 
-Los componentes, sus conteos y el código detrás de este post están en el [repositorio](https://github.com/pmadrigal95/crease-pattern/tree/main/src/components).
+Los componentes, sus conteos y el código detrás de esta entrada están en el [repositorio](https://github.com/pmadrigal95/crease-pattern/tree/main/src/components).

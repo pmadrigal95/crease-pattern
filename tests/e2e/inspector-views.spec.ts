@@ -24,7 +24,7 @@ test('the folded views load only when picked, and the tour waits for them', asyn
   await open(page);
   await page.waitForLoadState('networkidle');
   expect(requested.filter((url) => /\/_astro\/fold\.[\w-]+\.js$/.test(url))).toEqual([]);
-  const tour = page.getByRole('button', { name: 'Walk through' });
+  const tour = page.getByRole('button', { name: 'Tour the layers' });
   await expect(tour).toBeDisabled();
 
   await choose(page, 'Fold');

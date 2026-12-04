@@ -43,7 +43,7 @@ leyó hasta el final y se marcó como útil. Solo se guardan esos tres números.
 <Stamp big="GPC" label="respetada">
 
 **Se respetan las señales de privacidad de tu navegador.** Con Global Privacy Control o Do Not Track
-activados, el script de analítica nunca se carga y las entradas no reportan tu visita ni tu lectura.
+activados, el script de analítica nunca se carga y las entradas no reportan tu visita ni que leíste hasta el final.
 
 </Stamp>
 </Stamps>
@@ -99,19 +99,17 @@ Algunas entradas interactivas que ejecutan código en varios hilos no pueden inc
 "Comentarios" es un enlace simple al hilo en GitHub.
 
 <RouteTag kind="device" /> **Preferencias.** El sitio lee siete valores del almacenamiento local de tu
-navegador: `pm.direction` y `pm.theme`, para mostrar la identidad visual y el tema que elegiste; `pm.pointer`,
-el efecto del puntero que elegiste en el Inspector; `pm.lang`, el idioma que elegiste con el selector de
-idioma, para que el inicio se abra en ese idioma; `pm.langHint`, para que la sugerencia de leer una página en
-el idioma de tu navegador no vuelva a aparecer después de cerrarla; y `pm.helped`, las entradas en las que
-pulsaste "Me sirvió", para que el botón no te cuente dos veces; y `pm.tips`, para que la sugerencia de hacer
-el recorrido aparezca una sola vez. Solo se escriben cuando haces esas cosas, nunca salen de tu dispositivo y
-se borran cuando borras los datos del sitio. Mientras haces el recorrido, `pm.walkthrough` en el
-almacenamiento de sesión recuerda en qué parada vas de una página a otra; desaparece cuando el recorrido
-termina o cierras la pestaña. Y cuando un enlace dentro de una tarjeta visible (un caso, una entrada) abre una
-página, `pm.vt.card` en el almacenamiento de sesión guarda por un momento dónde estaba esa tarjeta, para que
-la página nueva crezca desde ahí; la página nueva lo lee y lo borra enseguida. Para hacer esa sugerencia, la
-página compara su idioma con la configuración de idioma de tu navegador en tu dispositivo; nada de eso se
-envía a ningún lado.
+navegador. Cada uno se escribe solo cuando haces lo que recuerda, nunca sale de tu dispositivo y se borra
+cuando borras los datos del sitio.
+
+- `pm.direction` y `pm.theme`: la identidad visual y el tema que elegiste.
+- `pm.pointer`: el efecto del puntero que elegiste en el Inspector.
+- `pm.lang`: el idioma que elegiste con el selector, para que el inicio se abra en ese idioma.
+- `pm.langHint`: mantiene cerrada la sugerencia de leer una página en el idioma de tu navegador después de que la cierras. Para hacer esa sugerencia, la página compara su idioma con la configuración de idioma de tu navegador, en tu dispositivo; nada de eso se envía a ningún lado.
+- `pm.helped`: las entradas donde pulsaste "Me sirvió", para que el botón no te cuente dos veces.
+- `pm.tips`: hace que la sugerencia de hacer el recorrido aparezca una sola vez.
+
+Hay dos más en el almacenamiento de sesión, y desaparecen solos. `pm.walkthrough` recuerda en qué parada vas mientras haces el recorrido, y se borra cuando termina o cierras la pestaña. `pm.vt.card` guarda por un momento dónde estaba la tarjeta en la que hiciste clic (un caso, una entrada), para que la página nueva crezca desde ahí; esa página lo lee y lo borra enseguida.
 
 <RouteTag kind="always" /> **Las fuentes y todo lo demás** se sirven desde este mismo sitio. No se contacta a
 ningún otro tercero a menos que abras los comentarios o sigas un enlace para compartir.
