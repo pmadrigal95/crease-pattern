@@ -16,6 +16,8 @@ import { auditedPages, jsBudgetKb, themes } from '../../config/quality';
 import { allVisualDirections } from '../../config/visual-direction';
 import { copyFor } from '../../i18n/dictionary';
 import { fill } from '../../i18n/template';
+import { partFamilies } from '../../lib/part-families';
+import { getEditions } from '../../lib/precrease';
 import IdentityPapers from './IdentityPapers.astro';
 
 const copy = copyFor(Astro.currentLocale);
@@ -31,17 +33,10 @@ const CELL = 14;
 const runs = allVisualDirections.flatMap((direction) => themes.map((theme) => ({ direction, theme })));
 const runCount = auditedPages.length * runs.length;
 
-// The parts by family: the folder under src/components, or the page that holds them.
-const order = ['pages', 'site', 'precrease', 'sonobe', 'threads', 'work', 'colophon', 'privacy'] as const;
-type Family = (typeof order)[number];
-const families = new Map<Family, string[]>(order.map((f) => [f, []]));
-for (const [part, file] of Object.entries(manifest.parts)) {
-  const folder = file.split('/')[2];
-  const family = (file.startsWith('src/components/') ? folder : 'pages') as Family;
-  families.get(family)?.push(part);
-}
-const parts = [...families].filter(([, list]) => list.length).sort((a, b) => b[1].length - a[1].length);
-const total = Object.keys(manifest.parts).length;
+// The parts by family; an essay's family counts once its post is out (part-families.ts).
+const posts = new Set((await getEditions()).map((p) => p.key));
+const parts = partFamilies(manifest.parts, posts);
+const total = parts.reduce((sum, [, list]) => sum + list.length, 0);
 ---
 
 <dl class="readout" data-readout data-arrive>
