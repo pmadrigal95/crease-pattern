@@ -3,7 +3,7 @@ import PageLayout from '../../layouts/PageLayout.astro';
 import ExpeditionMap from '../../components/site/ExpeditionMap.astro';
 import ReleaseNotes from '../../components/site/ReleaseNotes.astro';
 import { copyFor } from '../../i18n/dictionary';
-import { localeStaticPaths } from '../../i18n/routing';
+import { langOf, localeStaticPaths, ogCardPath } from '../../i18n/routing';
 const copy = copyFor(Astro.currentLocale);
 
 const page = copy.changelogPage;
@@ -12,7 +12,11 @@ const page = copy.changelogPage;
 export const getStaticPaths = localeStaticPaths;
 ---
 
-<PageLayout title={page.title} description={page.description} image="/og/changelog.png">
+<PageLayout
+  title={page.title}
+  description={page.description}
+  image={ogCardPath('changelog', langOf(Astro.currentLocale))}
+>
   <div class="wrap">
     <header class="page-head" data-inspect="changelog#header">
       <h1>{page.title}</h1>

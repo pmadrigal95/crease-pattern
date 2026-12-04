@@ -13,7 +13,7 @@ import { getProfile } from '../../lib/profile';
 import { copyFor } from '../../i18n/dictionary';
 import { fill } from '../../i18n/template';
 import manifest from '../../generated/inspector.json';
-import { langOf, localeStaticPaths, localize } from '../../i18n/routing';
+import { langOf, localeStaticPaths, localize, ogCardPath } from '../../i18n/routing';
 import '../../styles/buttons-quiet.css';
 const lang = langOf(Astro.currentLocale);
 const copy = copyFor(lang);
@@ -30,7 +30,7 @@ export const getStaticPaths = localeStaticPaths;
 <PageLayout
   title={`${profile.name} · ${profile.role}`}
   description={`${profile.role}. ${profile.summary}`}
-  image="/og/home.png"
+  image={ogCardPath('home', langOf(Astro.currentLocale))}
   standalone
 >
   <section class="hero" aria-labelledby="hero-title" data-inspect="index#hero">

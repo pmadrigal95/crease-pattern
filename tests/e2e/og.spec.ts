@@ -22,12 +22,16 @@ for (const path of pages) {
   });
 }
 
-test('home, About, Changelog and Colophon each have their own card', async ({ page }) => {
+test('home, About, Changelog and Colophon each have their own card, in each language', async ({ page }) => {
   const cards: Record<string, string> = {
     '/': '/og/home.png',
     '/about': '/og/about.png',
     '/changelog': '/og/changelog.png',
     '/colophon': '/og/colophon.png',
+    '/es': '/es/og/home.png',
+    '/es/about': '/es/og/about.png',
+    '/es/changelog': '/es/og/changelog.png',
+    '/es/colophon': '/es/og/colophon.png',
   };
   for (const [path, card] of Object.entries(cards)) {
     await page.goto(path);
