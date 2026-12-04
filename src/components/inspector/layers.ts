@@ -12,10 +12,22 @@
 const CURRENT = 'is-inspected';
 /** How long the parts take to settle back after closing (inspector.css): the footprints go then. */
 const SETTLE_MS = 1400;
+/**
+ * The tilt (layers.css) brings the bottom of the page toward the viewer. On a long page, what lies
+ * about 3,900px below the pivot passes the camera (perspective 1700px, pushed back 260px, at most
+ * 27.5°): the browser no longer draws it, but its box, projected from behind the eye, grows to
+ * millions of pixels. Anything that walks every box then stalls: axe spent minutes on the home
+ * page's last section. Parts that start this far below the pivot get opacity 0 while the page is
+ * tilted, and tools that measure what's on screen skip them. They're off screen long before
+ * (about 1,100px below the pivot, even on a 4K screen), so nothing visible changes, and opacity
+ * keeps them in the accessibility tree.
+ */
+const BEYOND_PX = 3000;
+const BEYOND = 'layer-beyond';
 
 /** Whether this visit gets the 3D view at all. */
 export const layersEnabled = () =>
-  matchMedia('(min-width: 721px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  matchMedia('(width >= 720px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Each part's footprint, and what was added to make room for it, so closing takes it all back. */
 const leaveFootprints = (lifted: HTMLElement[]) => {
@@ -112,7 +124,13 @@ export const explode = (parts: HTMLElement[]): (() => void) => {
   // there afterwards either: motion the visitor didn't make, once they stop, is what makes a tilted
   // page dizzying.
   const mainTop = main.getBoundingClientRect().top + scrollY;
-  const center = () => main.style.setProperty('--tilt-origin', `${scrollY + innerHeight / 2 - mainTop}px`);
+  // Where each part starts on the flat page, read before the tilt changes every box.
+  const tops = lifted.map((el) => ({ el, top: el.getBoundingClientRect().top + scrollY - mainTop }));
+  const center = () => {
+    const pivot = scrollY + innerHeight / 2 - mainTop;
+    main.style.setProperty('--tilt-origin', `${pivot}px`);
+    for (const { el, top } of tops) el.classList.toggle(BEYOND, top - pivot > BEYOND_PX);
+  };
   let still = 0;
   const pivot = () => {
     cancelAnimationFrame(still);
@@ -134,7 +152,7 @@ export const explode = (parts: HTMLElement[]): (() => void) => {
     settling = { timer: setTimeout(clearSettling, SETTLE_MS), clear: clearFootprints };
     root.classList.remove('inspector-3d');
     paths.forEach((node) => node.classList.remove('layer-path'));
-    lifted.forEach((el) => el.classList.remove(CURRENT));
+    lifted.forEach((el) => el.classList.remove(CURRENT, BEYOND));
     // Leave --layer-depth, --pop-order and --tilt-origin in place: the closing transition reads them.
   };
 };

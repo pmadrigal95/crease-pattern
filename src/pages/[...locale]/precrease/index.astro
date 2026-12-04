@@ -5,7 +5,8 @@ import PostThumb from '../../../components/precrease/PostThumb.astro';
 import PostPiece from '../../../components/precrease/PostPiece.astro';
 import PostBranches from '../../../components/precrease/PostBranches.astro';
 import TopicChips from '../../../components/precrease/TopicChips.astro';
-import { copyFor, fill } from '../../../i18n/dictionary';
+import { copyFor } from '../../../i18n/dictionary';
+import { fill } from '../../../i18n/template';
 import { formatCount, formatDate } from '../../../lib/format';
 import { creaseNumber, getPosts, postHref, postKind } from '../../../lib/precrease';
 import { readingMinutes } from '../../../lib/reading';
@@ -152,7 +153,7 @@ export const getStaticPaths = localeStaticPaths;
     display: none;
     margin: var(--space-4) 0 0;
     padding: var(--space-3) var(--space-4);
-    border-radius: 8px;
+    border-radius: var(--radius-panel);
     background: var(--color-ink);
     color: var(--color-bg);
     font: 500 12px / 1.5 var(--font-mono);
@@ -168,7 +169,7 @@ export const getStaticPaths = localeStaticPaths;
     font-size: var(--size-lg);
     color: var(--color-mute);
   }
-  @media (max-width: 760px) {
+  @media (width <= 760px) {
     .featured {
       grid-template-columns: 1fr;
     }

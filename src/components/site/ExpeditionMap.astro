@@ -16,7 +16,8 @@
 import ExpeditionRelief from './ExpeditionRelief.astro';
 import { careerFor, climbs, places } from '../../lib/career';
 import { expeditionMap, type MapFrame } from '../../lib/terrain';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { formatNumber } from '../../lib/format';
 import { langOf } from '../../i18n/routing';
 const lang = langOf(Astro.currentLocale);
@@ -141,7 +142,7 @@ const years = (major: number) => {
   .narrow {
     display: none;
   }
-  @media (max-width: 719px) {
+  @media (width < 720px) {
     .wide {
       display: none;
     }
@@ -160,7 +161,7 @@ const years = (major: number) => {
   /* A device that will likely run the relief (data-3d, src/scripts/restore-identity.ts) opens on
      it: the drawing never shows first, so there is no swap. If the scene can't be built after all,
      relief-off brings the drawing back. */
-  @media (min-width: 720px) {
+  @media (width >= 720px) {
     :global(:root[data-3d]) .expedition:not(.relief-off) .drawing {
       opacity: 0;
       visibility: hidden;

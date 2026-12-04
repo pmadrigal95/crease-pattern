@@ -9,7 +9,8 @@
 import PageLayout from '../../../layouts/PageLayout.astro';
 import CasePlate from '../../../components/work/CasePlate.astro';
 import CaseNext from '../../../components/work/CaseNext.astro';
-import { copyFor, fill } from '../../../i18n/dictionary';
+import { copyFor } from '../../../i18n/dictionary';
+import { fill } from '../../../i18n/template';
 import { padNumber } from '../../../lib/format';
 import { LANGS, DEFAULT_LANG, langOf, localize } from '../../../i18n/routing';
 import { caseSlug, getCases, type Case } from '../../../lib/cases';
@@ -159,7 +160,7 @@ const plates = data.plates.toSorted((a, b) => Number(b.lead) - Number(a.lead));
   }
   .facts {
     margin: 0;
-    border-radius: 14px;
+    border-radius: var(--radius-sheet);
     background: var(--color-surface);
     box-shadow: inset 0 0 0 1px var(--color-rule);
     font-size: var(--size-sm);
@@ -263,7 +264,7 @@ const plates = data.plates.toSorted((a, b) => Number(b.lead) - Number(a.lead));
     padding: var(--space-12) 40px;
     border: 1px solid var(--color-rule);
     border-top: 2px solid var(--color-accent-ui);
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     background: var(--color-surface);
   }
   .plate-brief .sheet {
@@ -301,7 +302,7 @@ const plates = data.plates.toSorted((a, b) => Number(b.lead) - Number(a.lead));
     padding-block: var(--space-8) var(--space-24);
     border-top: 1px solid var(--color-rule);
   }
-  @media (max-width: 860px) {
+  @media (width <= 860px) {
     .head {
       grid-template-columns: 1fr;
     }
@@ -319,57 +320,7 @@ const plates = data.plates.toSorted((a, b) => Number(b.lead) - Number(a.lead));
 </style>
 
 <script>
-  // Self-contained (ENGINEERING.md, "Browser scripts"). Two progressive touches: the plates unfold
-  // as they come into view, and the local index marks the plate being read.
-  const plates = document.querySelector<HTMLElement>('[data-plates]');
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc] a')];
-  if (plates) {
-    const sheets = [...plates.querySelectorAll<HTMLElement>('[data-plate]')];
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-      plates.classList.add('will-unfold');
-      const unfold = new IntersectionObserver(
-        (entries) =>
-          entries.forEach((e) => {
-            if (!e.isIntersecting) return;
-            e.target.classList.add('unfolded');
-            unfold.unobserve(e.target);
-          }),
-        { threshold: 0.2 },
-      );
-      sheets.forEach((s) => unfold.observe(s));
-    }
-    // The index marks the plate crossing the middle of the view. Above the first plate none is
-    // being read, so none is marked.
-    const mark = (id: string | null) =>
-      links.forEach((a) => {
-        if (a.hash === `#${id}`) a.setAttribute('aria-current', 'location');
-        else a.removeAttribute('aria-current');
-      });
-    const reading = new Set<Element>();
-    const spy = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            reading.add(e.target);
-            mark(e.target.id);
-          } else reading.delete(e.target);
-        }
-        const first = sheets[0];
-        if (!reading.size && first && first.getBoundingClientRect().top > innerHeight * 0.45) mark(null);
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    sheets.forEach((s) => spy.observe(s));
-
-    // Reading a note points at its part of the diagram (case-figure.css).
-    for (const note of plates.querySelectorAll<HTMLElement>('[data-step]')) {
-      const plate = note.closest<HTMLElement>('[data-plate]');
-      note.addEventListener('pointerenter', () => {
-        if (plate) plate.dataset.focus = note.dataset.step ?? '';
-      });
-      note.addEventListener('pointerleave', () => {
-        if (plate) delete plate.dataset.focus;
-      });
-    }
-  }
+  // The plates' progressive touches (src/scripts/case-plates.ts).
+  import { initCasePlates } from '../../../scripts/case-plates';
+  initCasePlates();
 </script>

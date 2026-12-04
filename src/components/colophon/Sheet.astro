@@ -7,9 +7,11 @@
  * from screen readers. With reduced motion the sheets simply swap.
  */
 import { buildFacts } from '../../lib/build-facts';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { allVisualDirections } from '../../config/visual-direction';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { langOf } from '../../i18n/routing';
-import { formatDecimal, formatNumber, padNumber } from '../../lib/format';
+import { formatKb, formatNumber, padNumber } from '../../lib/format';
 
 type Back = 'architecture' | 'design' | 'scene' | 'portrait' | 'quality' | 'hosting' | 'licences';
 interface Props {
@@ -21,10 +23,10 @@ interface Props {
 }
 const { n, back, seal = false } = Astro.props;
 const lang = langOf(Astro.currentLocale);
-const t = copyFor(lang).colophonPage;
+const { colophonPage: t, identities } = copyFor(lang);
 const b = t.backs;
 const f = buildFacts();
-const kb = (v: number) => `${formatDecimal(v, lang)} KB`;
+const kb = (v: number) => formatKb(v, lang);
 const num = (v: number) => formatNumber(v, lang);
 
 /** Each back: the files that build the section, and what they measure. */
@@ -46,10 +48,7 @@ const backs: Record<Back, { file: string; rows: { k: string; v: string; metric?:
       { k: b.design.colors, v: fill(b.design.themes, { count: f.colorTokens, themes: f.themes }) },
       {
         k: b.design.surfaces,
-        v:
-          Object.entries(f.surfacesKb)
-            .map(([name, size]) => `${name} ${formatDecimal(size, lang)}`)
-            .join(' · ') + ' KB',
+        v: allVisualDirections.map((id) => `${identities[id]} ${kb(f.surfacesKb[id])}`).join(' · '),
       },
     ],
   },
@@ -110,7 +109,7 @@ const { file, rows } = backs[back];
         <circle cx="56" cy="56" r="54" stroke-width="1.5" />
         <circle cx="56" cy="56" r="34" stroke-width="1" stroke-dasharray="4 3" />
         <text>
-          <textPath href="#seal-ring">CREASE-PATTERN · MIT · CC BY-NC-ND 4.0 ·</textPath>
+          <textPath href="#seal-ring">CREASE PATTERN · MIT · CC BY-NC-ND 4.0 ·</textPath>
         </text>
         <text x="56" y="60" text-anchor="middle">
           {f.version}

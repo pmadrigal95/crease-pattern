@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { themes } from '../../src/config/quality';
 import { allVisualDirections } from '../../src/config/visual-direction';
+import { expectNoAxeViolations } from '../support/axe';
+import { rememberChoice } from '../support/identity';
 
 // Crease No. 002 end to end, on a preview build (drafts included) served with public/_headers, so
 // the page is cross-origin isolated as in production and the demos run real Web Workers.
@@ -74,13 +76,7 @@ test('without JavaScript, the measured figures and the 2022 table still read', a
 for (const direction of allVisualDirections) {
   for (const theme of themes) {
     test(`no axe violations · ${direction} · ${theme}`, async ({ page }) => {
-      await page.addInitScript(
-        ([d, t]) => {
-          localStorage.setItem('pm.direction', d);
-          localStorage.setItem('pm.theme', t);
-        },
-        [direction, theme] as const,
-      );
+      await rememberChoice(page, { direction: direction, theme: theme });
       await page.goto(essay);
       await expect(page.locator('html')).toHaveAttribute('data-direction', direction);
       await page.evaluate(() =>
@@ -91,10 +87,7 @@ for (const direction of allVisualDirections) {
             .map((a) => a.finished.catch(() => undefined)),
         ),
       );
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(results.violations).toEqual([]);
+      await expectNoAxeViolations(page);
     });
   }
 }
@@ -121,6 +114,14 @@ test('no Content Security Policy violations, demos included', async ({ page }) =
   await expect(page.locator('[data-threads-run] [data-run]')).toHaveText('Run again', { timeout: 90_000 });
   violations.push(...(await page.evaluate(() => (window as unknown as { __csp?: string[] }).__csp ?? [])));
   expect(violations).toEqual([]);
+});
+
+test('numbers the demos rewrite read in the page language', async ({ page }) => {
+  await page.goto('/es/precrease/cuando-los-hilos-valen-la-pena');
+  const cost = page.locator('[data-cost]');
+  await cost.scrollIntoViewIfNeeded();
+  await cost.fill('2.5');
+  await expect(page.locator('[data-cost-out]')).toHaveText('2,5 ms');
 });
 
 test('the essay cites Amdahl and Gustafson as sources', async ({ page }) => {

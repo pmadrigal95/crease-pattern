@@ -12,15 +12,20 @@
  */
 import ReleaseBadge from './ReleaseBadge.astro';
 import { howLong, monthsOf } from '../../lib/earlier-timeline';
-import { careerFor, releasesNewestFirst } from '../../lib/career';
+import { careerFor, releasesNewestFirst, stillUnreleased } from '../../lib/career';
+import { getEditions } from '../../lib/precrease';
 import { formatList, formatNumber, formatRange, padNumber } from '../../lib/format';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { langOf } from '../../i18n/routing';
 const lang = langOf(Astro.currentLocale);
 const copy = copyFor(Astro.currentLocale);
 
 const career = careerFor(lang);
 const releases = releasesNewestFirst(career);
+// What's still to come: a line about a post goes once the post is out.
+const published = new Set((await getEditions()).filter((p) => p.live).map((p) => p.key));
+const unreleased = stillUnreleased(career, published);
 const current = releases[0]?.major;
 const t = copy.home.changelog;
 const page = copy.changelogPage;
@@ -37,24 +42,26 @@ const lasted = (e: { start: string; end?: string | null | undefined }) =>
 ---
 
 <div class="ascent" data-inspect="ReleaseNotes">
-  <section class="camp next" aria-labelledby="release-unreleased">
-    <p class="rail" aria-hidden="true">
-      <span class="rail-label">{page.rail.next}</span>
-    </p>
-    <div class="content">
-      <header class="head">
-        <h2 id="release-unreleased">{t.unreleased}</h2>
-      </header>
-      <ul class="changes">
-        {career.unreleased.map((line) => (
-          <li class="add">
-            <span class="sr-only">{t.sections.added}: </span>
-            {line}
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
+  {unreleased.length > 0 && (
+    <section class="camp next" aria-labelledby="release-unreleased">
+      <p class="rail" aria-hidden="true">
+        <span class="rail-label">{page.rail.next}</span>
+      </p>
+      <div class="content">
+        <header class="head">
+          <h2 id="release-unreleased">{t.unreleased}</h2>
+        </header>
+        <ul class="changes">
+          {unreleased.map((line) => (
+            <li class="add">
+              <span class="sr-only">{t.sections.added}: </span>
+              {line.text}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 
   {releases.map((r) => (
     <section class={r.major === current ? 'camp current' : 'camp'} aria-labelledby={`release-${r.major}`}>
@@ -305,7 +312,7 @@ const lasted = (e: { start: string; end?: string | null | undefined }) =>
     display: table;
     margin-bottom: 4px;
     padding: 1px 7px;
-    border-radius: 4px;
+    border-radius: var(--radius-tag);
     font: 600 10px / 1.6 var(--font-mono);
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -320,7 +327,7 @@ const lasted = (e: { start: string; end?: string | null | undefined }) =>
   }
 
   /* Phones: the trail moves to the edge and the altitude sits above the release name. */
-  @media (max-width: 720px) {
+  @media (width < 720px) {
     .ascent {
       --rail: 0px;
     }

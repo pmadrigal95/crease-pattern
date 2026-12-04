@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { rememberChoice } from '../support/identity';
 
 // Layout fixes from the M8 responsive review (portfolio-discovery/44-responsive.md): each test
 // holds one place that used to widen, clip or overlap at a real device size.
@@ -86,7 +87,7 @@ test('the contact postcard never widens a tablet or a landscape phone', async ({
 
 test('on a small phone Basalt marks the current section with a rule, not a pill', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 });
-  await page.addInitScript(() => localStorage.setItem('pm.direction', 'basalt-glacier'));
+  await rememberChoice(page, { direction: 'basalt-glacier' });
   await page.goto('/work');
   const mark = await page.locator('.mast nav .nav-mark').evaluate((el) => {
     const box = el.getBoundingClientRect();
@@ -232,5 +233,43 @@ test('targets are at least 24 px on phones', async ({ page }) => {
       const small = await page.evaluate(smallTargets);
       expect(small, `${path} at ${width}px`).toEqual([]);
     }
+  }
+});
+
+// The postmark's clock sits inside its inner ring: "5:57 p. m." on one line was wider than it.
+test('the postmark time fits inside its ring, in Spanish on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const time of ['2026-12-02T23:57:00Z', '2026-12-02T15:05:00Z']) {
+    await page.clock.setFixedTime(new Date(time));
+    await page.goto('/es');
+    const mark = page.locator('.postmark');
+    await expect(mark.locator('[data-clock-time]')).toHaveText(/^\d{1,2}:\d{2}$/);
+    await expect(mark.locator('[data-clock-period]')).toHaveText(/m\./);
+    const fit = await mark.evaluate((svg) => {
+      const ring = svg.querySelectorAll('circle')[1]!.getBoundingClientRect();
+      return [...svg.querySelectorAll('tspan')].map((t) => {
+        const b = t.getBoundingClientRect();
+        return b.left >= ring.left && b.right <= ring.right && b.top >= ring.top && b.bottom <= ring.bottom;
+      });
+    });
+    expect(fit, time).toEqual([true, true]);
+  }
+});
+
+// One phone boundary: below 720 px is a phone, 720 is wide, for every part of the page at once
+// (the Inspector's sheet, the masthead and the changelog map used to disagree at exactly 720).
+test('at 720 px every part reads the page as wide, at 719 as a phone', async ({ page }) => {
+  for (const [width, phone] of [
+    [719, true],
+    [720, false],
+    [721, false],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const read = await page.evaluate(() => ({
+      phone: matchMedia('(width < 720px)').matches,
+      wide: matchMedia('(width >= 720px)').matches,
+    }));
+    expect(read, String(width)).toEqual({ phone, wide: !phone });
   }
 });

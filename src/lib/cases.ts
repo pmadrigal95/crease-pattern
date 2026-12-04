@@ -4,7 +4,7 @@
  * missing translation fails the build instead of showing a case in another language.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { fill } from './template';
+import { fill } from '../i18n/template';
 import { LANGS, localize, type Lang } from '../i18n/routing';
 
 export type Case = CollectionEntry<'cases'>;
@@ -14,10 +14,12 @@ export const caseSlug = (entry: Case): string => entry.id.split('/').at(-1) ?? e
 
 export const caseHref = (slug: string, lang: Lang): string => localize(`/work/${slug}`, lang);
 
-/** The card's line above the title: "Lead Frontend Architect · since 2021", "Personal project · 2026". */
+/** The card's line above the title: "Lead Frontend Architect · at Buo since 2021", "Personal project · 2026". */
 export const caseMeta = ({ data }: Case, t: { since: string; project: string }): string => {
   const year = data.start.getUTCFullYear();
-  return data.kind === 'project' ? fill(t.project, { year }) : `${data.role} · ${fill(t.since, { year })}`;
+  return data.kind === 'project'
+    ? fill(t.project, { year })
+    : `${data.role} · ${fill(t.since, { company: data.company, year })}`;
 };
 
 /** The cases in `lang`, jobs first, newest first within each; throws if any language is missing one. */

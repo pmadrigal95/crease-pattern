@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../support/axe';
+import { quietFor } from '../support/time';
 
 // The Spanish edition's base (M5.1): every page under /es/, hreflang between the pairs, a language
 // switch in the masthead, the footer and ⌘K, and a suggestion that never redirects (decision 2).
@@ -61,7 +62,7 @@ test.describe('a browser that prefers Spanish', () => {
     await expect(page).toHaveURL(/\/about$/);
     const hint = page.locator(suggestion);
     // Not over the first view: it comes with the first scroll (src/scripts/lang.ts).
-    await page.waitForTimeout(500);
+    await quietFor(page, 500); // the hint doesn't come before a scroll
     await expect(hint).toBeHidden();
     await page.mouse.wheel(0, 300);
     await expect(hint).toBeVisible();
@@ -81,11 +82,7 @@ test.describe('a browser that prefers Spanish', () => {
     await page.goto('/about');
     await page.mouse.wheel(0, 300);
     await expect(page.locator(suggestion)).toBeVisible();
-    const results = await new AxeBuilder({ page })
-      .include(suggestion)
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page, suggestion);
   });
 
   test('sees no suggestion on the Spanish page itself', async ({ page }) => {
@@ -113,10 +110,7 @@ for (const path of ['/es', '/es/about', '/es/precrease', '/es/precrease/el-traba
           .map((a) => a.finished.catch(() => undefined)),
       ),
     );
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page);
   });
 }
 
@@ -135,7 +129,7 @@ test('the Spanish pages read in Spanish, the Inspector included', async ({ page 
 test('the Spanish changelog and topic map use Spanish data', async ({ page }) => {
   await page.goto('/es/changelog');
   await expect(page.locator('main')).toContainText('Campamento base');
-  await expect(page.locator('main')).toContainText('Arquitecto frontend líder');
+  await expect(page.locator('main')).toContainText('Asumí la arquitectura de frontend');
   await page.goto('/es/precrease/map');
   await expect(page.locator('main')).toContainText('Arquitectura y diseño');
   await expect(page.getByRole('link', { name: 'Arquitectura y diseño', exact: true })).toHaveAttribute(
@@ -234,4 +228,25 @@ test('Precrease search in Spanish finds the Spanish editions', async ({ page }) 
   await expect(first).toHaveAttribute('href', '/es/precrease/cuando-los-hilos-valen-la-pena', {
     timeout: 10_000,
   });
+});
+
+test('the Spanish feed names its topics in Spanish', async ({ request }) => {
+  const es = await (await request.get('/es/precrease/topics/concurrency/rss.xml')).text();
+  expect(es).toContain('<category>Concurrencia</category>');
+  expect(es).not.toContain('<category>concurrency</category>');
+});
+
+test('the Spanish colophon names each surface by its identity', async ({ page }) => {
+  await page.goto('/es/colophon');
+  const row = page
+    .locator('main')
+    .getByText(/Basalto y glaciar [\d,]+ KB · Washi y asagi [\d,]+ KB · Curvas de nivel [\d,]+ KB/);
+  await expect(row).toHaveCount(1);
+  await expect(page.locator('main')).not.toContainText('contours ');
+});
+
+test('the Spanish command menu names the Inspector shortcut in Spanish', async ({ page }) => {
+  await page.goto('/es/about');
+  await page.keyboard.press('Control+K');
+  await expect(page.locator('dialog.cmdk .cmdk-keys').first()).toHaveText('Mayús I');
 });

@@ -4,7 +4,8 @@
  * work by board column, ten units dealt round-robin. With more threads than columns, some threads
  * get nothing. Drawn at build time for 16 threads (2022's largest run); the slider redraws it.
  */
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { cyclicColumns } from '../../lib/threads/essay';
 const copy = copyFor(Astro.currentLocale);
 
@@ -16,7 +17,7 @@ const idle = split.filter((cols) => cols.length === 0).length;
 ---
 
 <figure
-  class="granularity"
+  class="granularity demo-plate"
   data-granularity
   data-columns={COLUMNS}
   data-strings={JSON.stringify({ idle: t.idle, allBusy: t.allBusy })}
@@ -44,16 +45,6 @@ const idle = split.filter((cols) => cols.length === 0).length;
 </figure>
 
 <style>
-  .granularity {
-    display: grid;
-    gap: var(--space-4);
-    margin: var(--space-8) 0;
-    padding: var(--space-6);
-    border-radius: 20px;
-    background: var(--color-surface);
-    box-shadow: inset 0 0 0 1px var(--color-rule);
-    font-family: var(--font-sans);
-  }
   .readout {
     margin: 0;
     font-size: var(--size-md);
@@ -74,7 +65,7 @@ const idle = split.filter((cols) => cols.length === 0).length;
     gap: 4px;
     min-height: 2rem;
     padding: 4px 8px;
-    border-radius: 10px;
+    border-radius: var(--radius-card);
     background: var(--color-bg);
   }
   /* Idle reads as an empty outline, not as faded text, so its number keeps full contrast. */
@@ -92,7 +83,7 @@ const idle = split.filter((cols) => cols.length === 0).length;
     place-items: center;
     width: 1.5rem;
     height: 1.5rem;
-    border-radius: 5px;
+    border-radius: var(--radius-tag);
     /* Ink on a tint of the accent: small mono digits stay readable in every identity. */
     background: color-mix(in oklab, var(--color-accent-ui) 28%, var(--color-surface));
     box-shadow: inset 0 0 0 1px var(--color-accent-ui);
@@ -116,7 +107,7 @@ const idle = split.filter((cols) => cols.length === 0).length;
 </style>
 
 <script>
-  import { fill } from '../../lib/template';
+  import { fill } from '../../i18n/template';
   import { cyclicColumns } from '../../lib/threads/essay';
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-granularity]')) {

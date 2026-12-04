@@ -23,6 +23,7 @@ import {
   type Matrix4,
 } from 'three';
 import { stateToState } from '../../lib/fold3d';
+import { isDark } from '../../lib/theme';
 import { creases, faceNormal, foldMatrices, posed, type Fold } from '../../lib/origami/hinge';
 import { models, type ModelId } from '../../lib/origami/models';
 import { EDGE_MIX, FROG_EYE, LIGHT, ROLE_MIX, facetRole, litRole, type Role } from '../../lib/origami/marks';
@@ -38,12 +39,6 @@ const TEARDOWN = 0.3;
 const SHINE = { steps: 2, per: 0.14, lighter: 0.2, deeper: 0.22 };
 
 export type Css = (name: string) => Color;
-
-/** Dark: chosen, or the system's when the visitor hasn't chosen (the same rule as origami.css). */
-export const isDark = () => {
-  const theme = document.documentElement.getAttribute('data-theme');
-  return theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-};
 
 /**
  * Each role's colour from the page's tokens. Paper is light in every theme, and shades toward ink

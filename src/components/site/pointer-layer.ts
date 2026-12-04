@@ -74,28 +74,3 @@ export const colorOf = (el: Element, property: string): [number, number, number]
   const [r = 0, g = 0, b = 0] = probe.getImageData(0, 0, 1, 1).data;
   return [r / 255, g / 255, b / 255];
 };
-
-/**
- * A requestAnimationFrame loop that runs only while `frame` returns true, and wakes again on
- * `wake()`. Effects call wake() from move(); at rest, nothing runs.
- */
-export const sleepyLoop = (frame: (now: number) => boolean) => {
-  let running = false;
-  let handle = 0;
-  const tick = (now: number) => {
-    if (!running) return;
-    if (frame(now)) handle = requestAnimationFrame(tick);
-    else running = false;
-  };
-  return {
-    wake: () => {
-      if (running) return;
-      running = true;
-      handle = requestAnimationFrame(tick);
-    },
-    stop: () => {
-      running = false;
-      cancelAnimationFrame(handle);
-    },
-  };
-};

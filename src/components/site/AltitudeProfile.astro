@@ -15,7 +15,8 @@
 import { careerFor, climbs, currentVersion, releasesNewestFirst } from '../../lib/career';
 import { ridge, type RidgeFrame } from '../../lib/ridge';
 import RidgeDrawing from './RidgeDrawing.astro';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { formatList, formatNumber } from '../../lib/format';
 import { langOf } from '../../i18n/routing';
 const lang = langOf(Astro.currentLocale);
@@ -202,7 +203,7 @@ const summary = fill(t.profile.summary, {
     // The route starts at now, where the page was drawn.
     toNow();
     // Wide or narrow can change under the visitor: start again at now.
-    matchMedia('(max-width: 719px)').addEventListener('change', () => {
+    matchMedia('(width < 720px)').addEventListener('change', () => {
       at = -1;
       toNow();
     });
@@ -288,7 +289,7 @@ const summary = fill(t.profile.summary, {
   .stage {
     position: relative;
     margin-top: var(--space-6);
-    border-radius: 4px;
+    border-radius: var(--radius-tag);
     outline-offset: 6px;
   }
   .stage.walkable {
@@ -311,7 +312,7 @@ const summary = fill(t.profile.summary, {
       transition: none;
     }
   }
-  @media (max-width: 719px) {
+  @media (width < 720px) {
     .head {
       grid-template-columns: 1fr;
       min-height: 0;

@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { careerFor, releasesNewestFirst, yearsSince } from '../../src/lib/career';
 import { formatRange } from '../../src/lib/format';
-import { copyFor, fill } from '../../src/i18n/dictionary';
+import { copyFor } from '../../src/i18n/dictionary';
+import { fill } from '../../src/i18n/template';
 
 const career = careerFor('en');
 const copy = copyFor('en');

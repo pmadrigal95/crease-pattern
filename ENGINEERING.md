@@ -34,13 +34,14 @@ same pull request.
 
 ```
 src/config      data the site is made of: topics, formats, identities      (imports nothing from src)
-src/lib         pure logic and browser helpers, unit-tested                  (imports config)
+src/i18n        languages, dictionaries, routes, fill()                      (imports config)
+src/lib         pure logic and browser helpers, unit-tested                  (imports config, i18n)
 src/components  Astro components, one job each                                (imports lib, config)
 src/layouts     page shells                                                   (imports components, lib)
 src/pages       routes: fetch, compose, nothing clever                        (imports everything above)
 ```
 
-ESLint enforces the direction (`eslint.config.ts`, `no-restricted-imports`). Content (`src/content`)
+ESLint enforces the direction (`eslint.config.ts`, `no-restricted-imports`), `src/i18n` included. Content (`src/content`)
 and tokens (`tokens/`) are data, read through `lib` and generated CSS.
 
 ## Naming
@@ -83,12 +84,16 @@ methods, and the few functions that need their own `this` (patching a prototype 
 - Pages are never copied per language: one `.astro` file under `src/pages/[...locale]/` builds
   every language. Browser scripts get their strings from the page (data attributes), never from
   the dictionaries.
-- Sentences are never concatenated: dynamic values go through `fill()` (`src/lib/template.ts`).
+- Sentences are never concatenated: dynamic values go through `fill()` (`src/i18n/template.ts`, the one place to import it from).
 - Adding a language: an entry in `src/i18n/config.ts`, a `locales/<lang>/` folder, its MDX pages,
   and the code in `src/scripts/restore-identity.ts`; the tests list anything missing.
-- Values become text only in `src/lib/format.ts`: `formatDate`, `formatMonth`, `formatRange`,
-  `formatNumber`, `formatList`, `formatCount`, `padNumber`. `creaseNumber` (in `lib/precrease.ts`)
-  builds on it. A guard test fails if any other file calls `Intl` or pads a number.
+- Values become text only in `src/lib/format.ts`: `formatDate`, `formatOwnerTime`, `formatMonth`,
+  `formatRange`, `formatNumber`, `formatDecimal`, `formatScore`, `formatList`, `formatCount`,
+  `padNumber`, and the measures `formatMs`, `formatMsPrecise`, `formatKb`, `formatPx`, `formatBox`
+  and `formatSpeedup`. `creaseNumber` (in `lib/precrease.ts`) builds on it. Guard tests fail if any
+  other file calls `Intl`, pads a number, or writes a unit after a number by hand. Browser scripts
+  pass the page's language (`langOf(document.documentElement.lang)`), so a number that changes on
+  the page reads like the ones the server wrote.
 - Format when showing a value, never to store, sort or compare it. Dates are calendar days at UTC
   midnight.
 
@@ -119,8 +124,11 @@ raise the number.
 
 - Progressive enhancement: the page works without JavaScript; an element that only works with it
   starts `hidden` and the script reveals it.
-- Server data reaches a script as JSON in a `data-*` attribute, read with `readJsonData()`
-  (`src/lib/dom.ts`). No inline scripts: the CSP allows only hashed ones.
+- Server data reaches a script as JSON in a `data-*` attribute. No inline scripts: the CSP allows
+  only hashed ones. A component's own script parses the attribute its markup wrote
+  (`JSON.parse(root.dataset.strings ?? '{}')`); modules in `src/lib` read one with
+  `readJsonData()` (`src/lib/dom.ts`). Moving the essay demos to the helper was measured
+  (2026-12-02): it became a shared chunk that put the Threads post at 45.9 of its 46 KB.
 - Scripts that run on every page (the masthead, analytics, the About portrait) stay
   self-contained: with no imports Astro inlines a small script, and a helper shared between two
   scripts becomes its own chunk, requested after them. Three such 400-byte chunks pushed About's
@@ -140,6 +148,10 @@ raise the number.
   (MDX, nodes built by a script).
 - No `style` attributes: the CSP forbids them. Dynamic values go through custom properties set from
   script (`el.style.setProperty`) or SVG presentation attributes.
+- A colour that changes with the theme is one `light-dark()` declaration, which follows the
+  `color-scheme` the theme's tokens set, instead of a rule for `[data-theme='dark']` and another for
+  `prefers-color-scheme: dark`. The selector pair stays for what isn't a colour (a mask, `display`)
+  and for the tokens themselves (`tokens.css`): the origami sprite reads those inside an external `<use>`, and there WebKit resolves `light-dark()` against the wrong scheme (on a dark system with no theme chosen it drew the paper dark; `tests/e2e/sprite.webkit.spec.ts`).
 - Motion uses tokens, respects `prefers-reduced-motion`, and never animates layout properties.
 - A paper object (a note, a title block, a card) declares `background-image: var(--material)` and
   `background-size: var(--material-size)`; which paper each identity and theme gets, if any, is
@@ -147,6 +159,9 @@ raise the number.
 - Scroll-driven animations set `animation-timeline` where the minifier can't fold it into the
   `animation` shorthand (a separate rule, or the timeline through a custom property): browsers reject
   a shorthand that carries a timeline, and the whole declaration is lost.
+- The origami sprite (`/origami.svg`, `src/lib/origami/sprite.ts`) never mixes a colour that is
+  itself a `color-mix()`: Safari draws that black inside an external `<use>`. A mix the sprite needs
+  is done at build time in OKLab (`scripts/oklab.ts`); `tests/unit/sprite-colors.test.ts` checks it.
 - Layout inside a component adapts to its container (container queries) where the component can
   sit in columns of different widths.
 
@@ -169,6 +184,7 @@ raise the number.
 | Visual     | `tests/visual` (local)      | A refactor changes nothing visible: `pnpm test:visual -- --update-snapshots` before, compare after                                                                                |
 | Essays     | `tests/essay`               | The essays and page transitions, served as Cloudflare serves them (cross-origin isolation, real threads)                                                                          |
 | Budgets    | `scripts/check-*.ts`        | JavaScript and file sizes                                                                                                                                                         |
+| Coverage   | `pnpm test:coverage`        | Which logic the unit tests reach (`coverage/`): a report for deciding what to test next, not a gate                                                                               |
 | Lighthouse | `lighthouserc*.json`        | Performance, accessibility, best practices and SEO scores, LCP, CLS, TBT and initial JavaScript                                                                                   |
 
 A guard's header comment says what went wrong without it. A new exception names its reason.

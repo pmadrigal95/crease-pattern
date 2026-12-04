@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../support/axe';
+import { rememberChoice } from '../support/identity';
+import { scrollSettled } from '../support/time';
 
 // The Inspector (decision 44, M2a): opened with Shift+I, the Inspect button or ?inspect.
 const panel = '#pm-inspector';
@@ -54,7 +56,7 @@ test('?inspect opens the Inspector on load', async ({ page }) => {
 
 for (const theme of ['light', 'dark'] as const) {
   test(`the open Inspector has no axe violations · ${theme}`, async ({ page }) => {
-    await page.addInitScript((t) => localStorage.setItem('pm.theme', t), theme);
+    await rememberChoice(page, { theme: theme });
     await page.goto('/about?inspect');
     await expect(page.locator(panel)).toBeVisible();
     await page.locator('[data-inspect="FoldedPortrait"] figcaption').click();
@@ -68,10 +70,7 @@ for (const theme of ['light', 'dark'] as const) {
           .map((a) => a.finished.catch(() => undefined)),
       ),
     );
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page);
   });
 }
 
@@ -107,6 +106,29 @@ test('on wide screens the page tilts into layers, nested parts sit higher, and c
   await page.keyboard.press('Escape');
   await expect(page.locator('html')).not.toHaveClass(/inspector-3d/);
   await expect(page.locator('.layer-path')).toHaveCount(0);
+});
+
+test('tilted, no part far below the pivot is left with a box projected from behind the camera', async ({
+  page,
+}) => {
+  // The home page's last sections sit past the camera when the page tilts (layers.ts, BEYOND_PX).
+  // Their boxes once grew to millions of pixels, and axe stalled on them for minutes.
+  await page.goto('/?inspect');
+  await expect(page.locator('html')).toHaveClass(/layers-settled/);
+  await expect(page.locator('main [data-inspect].layer-beyond').first()).toBeAttached();
+  const huge = await page.evaluate(
+    () =>
+      [...document.querySelectorAll<HTMLElement>('main *')]
+        .filter((el) => !el.closest('.layer-beyond'))
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 100_000 || r.height > 100_000).length,
+  );
+  expect(huge).toBe(0);
+  // Still there for assistive tech.
+  await expect(page.getByRole('heading', { name: 'Contact' })).toBeAttached();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.layer-beyond')).toHaveCount(0);
 });
 
 test('the parts pop up in reading order, each leaving its footprint, and the pointer turns the model', async ({
@@ -148,7 +170,7 @@ test('the parts pop up in reading order, each leaving its footprint, and the poi
   await expect.poll(turnX).toBeGreaterThan(0.4);
   // The pivot follows the scroll on the next frame, and never glides there afterwards.
   const origin = () => page.locator('main').evaluate((el) => el.style.getPropertyValue('--tilt-origin'));
-  await page.waitForTimeout(400); // nothing pending from earlier scrolls
+  await scrollSettled(page); // nothing pending from earlier scrolls
   const [before, after] = await page.evaluate(async () => {
     const read = () => document.querySelector('main')!.style.getPropertyValue('--tilt-origin');
     const start = read();

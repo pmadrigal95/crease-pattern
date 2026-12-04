@@ -19,7 +19,8 @@ import newsreader600 from '@fontsource/newsreader/files/newsreader-latin-600-nor
 import newsreader300Italic from '@fontsource/newsreader/files/newsreader-latin-300-italic.woff2?url';
 import PostThumb from '../precrease/PostThumb.astro';
 import PrecreaseCover from './PrecreaseCover.astro';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { formatDate } from '../../lib/format';
 import { getPosts, postHref, postKind, type PostSummary } from '../../lib/precrease';
 import { readingMinutes } from '../../lib/reading';
@@ -243,7 +244,7 @@ const fonts = JSON.stringify([
     margin: var(--space-8) 0 0;
   }
 
-  @media (max-width: 860px) {
+  @media (width <= 860px) {
     .cards {
       grid-template-columns: minmax(0, 1fr);
     }

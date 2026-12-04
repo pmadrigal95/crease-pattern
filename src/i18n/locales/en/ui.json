@@ -11,7 +11,7 @@
     "hero": {
       "title": "Interfaces built to last.",
       "inspect": "See how this page is built",
-      "releases": "Read the release notes",
+      "releases": "Read the changelog",
       "fold": {
         "label": "Unfold the figure into its crease pattern",
         "interface": "Interface",
@@ -64,9 +64,9 @@
           "spare": "to spare"
         },
         "axe": {
-          "label": "accessibility errors found by automated checks, across {pages} pages, {identities} visual styles, light and dark",
+          "label": "accessibility errors found by automated checks, across {pages} pages, {identities} visual identities, light and dark",
           "note": "run with axe on every change",
-          "grid": "{pages} pages × {identities} styles × {themes} themes",
+          "grid": "{pages} pages × {identities} identities × {themes} themes",
           "clean": "{runs} of {runs} clean"
         },
         "parts": {
@@ -84,7 +84,7 @@
           }
         },
         "identities": {
-          "label": "visual styles, one design system",
+          "label": "visual identities, one design system",
           "note": "switch them here or in the Inspector; only the colors change"
         }
       },
@@ -105,7 +105,7 @@
         "added": "Added",
         "changed": "Changed"
       },
-      "full": "Read the full release notes",
+      "full": "Read the full changelog",
       "profile": {
         "summary": "My career as an elevation profile, from {from} to today: {releases}. I'm on version {version} now.",
         "release": "v{major} {codename}, {elevation}, {theme}",
@@ -144,7 +144,7 @@
           "paper": "Paper · the identity's surface",
           "ink": "Ink · Newsreader, the site's serif",
           "stamp": "Stamp · the identity's figure",
-          "postmark": "Postmark · time from your browser, Costa Rica's zone"
+          "postmark": "Postmark · your browser's clock, in Costa Rica time"
         }
       }
     }
@@ -164,7 +164,7 @@
     "eyebrow": "Error 404",
     "title": "This page isn't on the map.",
     "body": "The link may be outdated or mistyped.",
-    "aside": "I've taken a few wrong trails myself. This one leads back home.",
+    "aside": "I've taken a few wrong turns myself. This one leads back home.",
     "action": "Back to the home page",
     "map": {
       "label": "A contour map of the Irazú volcano, drawn from real elevation data. You are here, just outside its edge, and a dashed trail leads in to the summit.",
@@ -182,11 +182,11 @@
   },
   "changelogPage": {
     "title": "Changelog",
-    "description": "Pablo Madrigal's career as release notes, from base camp to Irazú.",
-    "intro": "My career as release notes, newest first. Each major version takes the name of a Costa Rican volcano, a higher one each time. Choose a summit on the map to go to its release.",
+    "description": "Pablo Madrigal's career as a changelog, from base camp to Irazú.",
+    "intro": "My career as a changelog, newest version first. Each major version takes the name of a Costa Rican volcano, a higher one each time. Choose a summit on the map to go to its version.",
     "map": {
       "label": "Map of the volcanoes behind each release",
-      "pin": "v{major} {codename}, {elevation}, {years}. Go to its release notes.",
+      "pin": "v{major} {codename}, {elevation}, {years}. Go to that version.",
       "caption": "Costa Rica's Central Volcanic Range at real coordinates. Contour lines every 250 m; the route follows the releases in order.",
       "relief": {
         "prev": "Previous place",
@@ -235,7 +235,7 @@
       "built": "Built",
       "pages": "HTML pages",
       "sheets": "Sheets",
-      "licences": "Licences",
+      "licences": "Licenses",
       "licencesValue": "Code MIT · Writing CC BY-NC-ND 4.0"
     },
     "back": "The back of sheet {n}",
@@ -256,7 +256,7 @@
       "design": {
         "tokens": "Compiled tokens",
         "base": "Base tokens",
-        "colors": "Colour tokens per identity",
+        "colors": "Color tokens per identity",
         "themes": "{count} × {themes} themes",
         "surfaces": "Surfaces"
       },
@@ -384,8 +384,8 @@
       "fold": "Fold",
       "pattern": "Pattern"
     },
-    "tour": "Walk through",
-    "tourStop": "Stop the tour",
+    "tour": "Tour the layers",
+    "tourStop": "Stop",
     "openCrease": "Open this crease",
     "closeCrease": "Close this crease",
     "mountainFold": "mountain fold",
@@ -415,7 +415,7 @@
     "pass": "good",
     "fail": "needs work",
     "waiting": "interact to measure",
-    "scripts": "JavaScript before the Inspector",
+    "scripts": "JavaScript loaded before the Inspector opened",
     "selectedAnnouncement": "Selected {name}",
     "identity": "Identity",
     "identityNote": "The same {count} color tokens in every identity. Only their values change.",
@@ -739,11 +739,11 @@
   "cases": {
     "index": {
       "title": "Case studies",
-      "description": "Pablo Madrigal's case studies: what had to be achieved, what he decided and what came of it, with only what each company approved for publication.",
+      "description": "Pablo Madrigal's case studies: what had to be achieved, what he decided and what came of it.",
       "eyebrow": "Work",
-      "intro": "How I approached real work: what had to be achieved, what I decided and what came of it. Each case includes only what the company approved for publication.",
+      "intro": "What had to be achieved, what I decided and what came of it, case by case.",
       "read": "Read the case",
-      "since": "since {year}",
+      "since": "at {company} since {year}",
       "project": "Personal project · {year}",
       "earlier": {
         "title": "Earlier work",
@@ -773,7 +773,7 @@
       "mountain": "mountain",
       "built": "what I built",
       "back": "Back to case studies",
-      "career": "See my career, version by version",
+      "career": "See my career in the changelog",
       "colophon": "See how it's built, in the colophon",
       "next": "Next case study",
       "legend": "How to read a plate",
@@ -836,19 +836,19 @@
       },
       "inspect": {
         "title": "Every page, in layers",
-        "body": "Inspect opens any page into its layers, with the component behind each part and its real metrics."
+        "body": "Inspect opens any page into its layers, with the component behind each part and its metrics."
       },
       "measured": {
         "title": "Measured, not written",
         "body": "Every number in this section comes from the last build, not from a sentence I typed."
       },
       "case": {
-        "title": "Real work",
-        "body": "Each case shows what had to be achieved, what I decided and what came of it, with only what the company approved."
+        "title": "Case studies",
+        "body": "Each case shows the goal, what I decided and how it turned out."
       },
       "career": {
-        "title": "A career, version by version",
-        "body": "Each major version is a step up in responsibility, named after a Costa Rican volcano."
+        "title": "My career, as a changelog",
+        "body": "A changelog lists what changed in each version of a piece of software. Mine does it for my career: each major version is a step up in responsibility, named after a Costa Rican volcano."
       },
       "precrease": {
         "title": "Precrease",

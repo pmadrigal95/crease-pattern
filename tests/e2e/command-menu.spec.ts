@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../support/axe';
+import { rememberChoice } from '../support/identity';
 
 // The command menu (M4.7): Ctrl/Cmd+K or its button on every page; pages, sections, posts and a
 // few actions; full-text post search handed over to Precrease.
@@ -78,15 +79,11 @@ test('on phones the button sits in the bottom corner and opens the menu', async 
 
 for (const theme of ['light', 'dark'] as const) {
   test(`the open menu has no axe violations · ${theme}`, async ({ page }) => {
-    await page.addInitScript((t) => localStorage.setItem('pm.theme', t), theme);
+    await rememberChoice(page, { theme: theme });
     await page.goto('/about');
     await page.keyboard.press('Control+K');
     await page.locator(input).fill('irazu');
     await expect(active(page)).toBeVisible();
-    const results = await new AxeBuilder({ page })
-      .include(dialog)
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page, dialog);
   });
 }

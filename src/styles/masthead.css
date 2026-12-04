@@ -236,7 +236,7 @@
 
 /* ---------- Narrower screens ---------- */
 /* Phones: search becomes a round button in the bottom corner, clear of the home indicator. */
-@media (max-width: 720px) {
+@media (width < 720px) {
   .mast .commands {
     position: fixed;
     right: max(var(--space-4), env(safe-area-inset-right));
@@ -258,7 +258,7 @@
 }
 /* Each width drops what the row can't hold, measured in Spanish, the longer menu, with a few
    pixels to spare: the name beside the mark, then the menu's padding, then Inspect's label. */
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .mast .wrap {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: var(--space-2);
@@ -273,7 +273,7 @@
     padding: 0 10px;
   }
 }
-@media (max-width: 700px) {
+@media (width <= 700px) {
   /* Inspect keeps its name for assistive tech but shows only its icon, still the filled one. */
   .mast .inspect {
     justify-content: center;
@@ -300,7 +300,7 @@
     width: 28px;
   }
 }
-@media (max-width: 520px) {
+@media (width <= 520px) {
   .mast .wrap {
     gap: 4px;
   }
@@ -318,7 +318,7 @@
   }
 }
 /* The smallest phones (375–420 px): the sections touch, with just enough room for their highlight. */
-@media (max-width: 420px) {
+@media (width <= 420px) {
   .mast .wrap {
     gap: 2px;
   }
@@ -344,14 +344,14 @@
     right: 3px;
   }
 }
-@media (max-width: 390px) {
+@media (width <= 390px) {
   .mast nav a {
     padding: 0 2px;
   }
 }
 /* Basalt's current section on a small phone: a pill with 2–5 px of padding hugs the word like a
    circle, so it becomes a short rule under the word instead, which needs no padding. */
-@media (max-width: 420px) {
+@media (width <= 420px) {
   :root[data-direction='basalt-glacier'] .mast nav .nav-mark {
     inset: auto 2px 5px;
     height: 2px;
@@ -362,7 +362,7 @@
 /* Below 360 px even the Spanish menu, the longer one, doesn't fit beside the logo, the language
    and Inspect, and would be cut mid-word. The language steps out (it stays in the footer and in
    ⌘K) and the bar's margins narrow, which leaves the menu about 8 px to spare. */
-@media (max-width: 359px) {
+@media (width < 360px) {
   .mast .lang {
     display: none;
   }

@@ -5,7 +5,8 @@
  * book's chapter. The number ("Crease No. 003") lives in the post's own header, labelled.
  */
 import PostThumb from './PostThumb.astro';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { formatDate } from '../../lib/format';
 import { postHref, postKind, type PostSummary } from '../../lib/precrease';
 import { readingMinutes } from '../../lib/reading';

@@ -4,7 +4,7 @@
  * career changelog (src/lib/career.ts), never written again here: every finished job, assignment
  * or contract at a company with no case of its own, linking to the full log.
  *
- * On a wide screen, a timeline first (src/lib/earlier-timeline.ts): a ruler of years with each role
+ * On a wide screen, a timeline first (EarlierTimeline.astro, src/lib/earlier-timeline.ts): a ruler of years with each role
  * as a ribbon from its start month to its end, overlapping ones on lanes of their own (an
  * assignment is named after its client: it was another company's job), and the next company's
  * ribbon running on into its case. Then each role as a strip of paper that unfolds to its lines; a
@@ -12,11 +12,12 @@
  * as attributes, no inline styles), hidden from screen readers, which get it all from the strips.
  * While inspecting, each ribbon and strip shows its dimension: start, end and months.
  */
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { langOf, localize } from '../../i18n/routing';
 import { careerFor } from '../../lib/career';
-import { formatMonth } from '../../lib/format';
-import { howLong, monthIndex, monthsOf, timeline } from '../../lib/earlier-timeline';
+import { howLong, monthsOf, roleAnchor, roleSpan } from '../../lib/earlier-timeline';
+import EarlierTimeline from './EarlierTimeline.astro';
 
 interface Props {
   /** Companies with a case study of their own, left out here; the first by date runs on into its case. */
@@ -35,89 +36,26 @@ const roles = career
   .toSorted((a, b) => b.start.localeCompare(a.start));
 const period = (start: string, end: string) =>
   year(start) === year(end) ? year(start) : `${year(start)}–${year(end)}`;
-const months = (n: number) => (n === 1 ? t.month : fill(t.months, { n }));
 const duration = (n: number) => howLong(n, t);
-const span = (r: { start: string; end: string }) =>
-  fill(t.span, {
-    start: formatMonth(r.start, lang),
-    end: formatMonth(r.end, lang),
-    months: months(monthsOf(r)),
-  });
+const span = (r: { start: string; end: string }) => roleSpan(r, t, lang);
 const company = (r: { org: string; client?: string | undefined }) =>
   r.client ? fill(t.via, { client: r.client, org: r.org }) : r.org;
-const anchor = (version: string) => `role-${version.replaceAll('.', '-')}`;
+const anchor = roleAnchor;
 
-// The timeline, 1000 units wide: a ruler, then a lane per row of ribbons, then the next case.
-const W = 1000;
-const LANE = 44;
-const TOP = 40;
-const line = timeline(roles);
+// The next company, whose ribbon runs on into its case.
 const next = career
   .filter((e) => exclude.includes(e.org))
   .toSorted((a, b) => a.start.localeCompare(b.start))[0];
 const nextCase = next && cases.find((c) => c.company === next.org);
-const height = TOP + (line.lanes + (nextCase ? 1 : 0)) * LANE;
-const x = (f: number) => (f * W).toFixed(1);
 ---
 
 <section class="earlier" aria-labelledby="t-earlier" data-inspect="EarlierWork" data-earlier>
   <h2 id="t-earlier">{t.title}</h2>
   <p class="intro">{t.intro}</p>
-  <figure class="chart" aria-hidden="true">
-    <svg viewBox={`0 0 ${W} ${height}`} focusable="false">
-      <line class="axis" x1="0" x2={W} y1="24" y2="24" />
-      {line.years.map((y, i) => (
-        <g class="year">
-          <line x1={x(y.at)} x2={x(y.at)} y1="24" y2="30" />
-          <text class:list={{ first: i === 0 }} x={x(y.at)} y="14">
-            {y.year}
-          </text>
-        </g>
-      ))}
-      {line.ribbons.map((r) => {
-        const y = TOP + r.lane * LANE;
-        const left = Number(x(r.from));
-        const width = Math.max(10, Number(x(r.to)) - left);
-        const hit = Math.max(width, 32); // a lane tall, never under 24 px on a phone on its side
-        return (
-          <a href={`#${anchor(r.role.version)}`} tabindex="-1" data-ribbon={r.role.version}>
-            <rect class="hit" x={left} y={y - 7} width={hit} height={LANE} opacity="0" />
-            <rect class="ribbon" x={left} y={y} width={width} height="30" rx="6" />
-            <rect class="edge" x={left} y={y} width="3" height="30" />
-            <text
-              class:list={['name', { outside: r.outside }]}
-              x={r.outside ? left + width + 10 : left + 12}
-              y={y + 20}
-            >
-              {r.role.client ?? r.role.org}
-            </text>
-            <text class="dim" x={left} y={y - 4}>
-              {span(r.role)}
-            </text>
-          </a>
-        );
-      })}
-      {nextCase && next && (
-        <a href={nextCase.href} tabindex="-1">
-          <rect
-            class="next"
-            x={x(line.at(monthIndex(next.start)))}
-            y={TOP + line.lanes * LANE}
-            width={W - Number(x(line.at(monthIndex(next.start))))}
-            height="30"
-            rx="6"
-          />
-          <text
-            class="next-name"
-            x={Number(x(line.at(monthIndex(next.start)))) + 12}
-            y={TOP + line.lanes * LANE + 20}
-          >
-            {next.org} →
-          </text>
-        </a>
-      )}
-    </svg>
-  </figure>
+  <EarlierTimeline
+    roles={roles}
+    next={next && nextCase ? { org: next.org, start: next.start, href: nextCase.href } : undefined}
+  />
   <ol class="strips">
     {roles.map((r) => {
       const head = (
@@ -209,64 +147,6 @@ const x = (f: number) => (f * W).toFixed(1);
     display: block;
   }
 
-  /* The timeline. */
-  .chart {
-    margin: 0 0 var(--space-8);
-  }
-  .chart svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-  }
-  .axis,
-  .year line {
-    stroke: var(--color-rule);
-    stroke-width: 1;
-  }
-  .year text {
-    font: 500 12px var(--font-mono);
-    fill: var(--color-mute);
-    text-anchor: middle;
-  }
-  .year text.first {
-    text-anchor: start;
-  }
-  .ribbon {
-    fill: var(--color-surface);
-    stroke: var(--color-rule);
-    transition: stroke 0.3s var(--ease);
-  }
-  .edge {
-    fill: var(--color-accent-ui);
-  }
-  .name {
-    font: 600 13px var(--font-sans);
-    fill: var(--color-ink);
-  }
-  [data-ribbon]:global(.on) .ribbon,
-  [data-ribbon]:hover .ribbon {
-    stroke: var(--color-accent-ui);
-    stroke-width: 1.5;
-  }
-  .next {
-    fill: none;
-    stroke: color-mix(in oklab, var(--color-accent-ui) 60%, var(--color-rule));
-    stroke-dasharray: 5 4;
-  }
-  .next-name {
-    font: 500 13px var(--font-sans);
-    fill: var(--color-accent);
-  }
-  .chart .dim {
-    font: 500 10px var(--font-mono);
-    fill: var(--color-accent);
-  }
-  :global(.inspecting) .ribbon {
-    stroke: var(--color-accent);
-    stroke-dasharray: 3 3;
-  }
-
   /* The strips: paper that unfolds to its lines. */
   .strips {
     display: grid;
@@ -276,7 +156,7 @@ const x = (f: number) => (f * W).toFixed(1);
     list-style: none;
   }
   .strips li {
-    border-radius: 8px;
+    border-radius: var(--radius-panel);
     background: var(--color-surface);
     box-shadow:
       inset 0 0 0 1px var(--color-rule),
@@ -388,10 +268,7 @@ const x = (f: number) => (f * W).toFixed(1);
     font-weight: 600;
     color: var(--color-accent);
   }
-  @media (max-width: 719px) {
-    .chart {
-      display: none;
-    }
+  @media (width < 720px) {
     summary,
     .flat {
       grid-template-columns: minmax(0, 1fr) 12px;

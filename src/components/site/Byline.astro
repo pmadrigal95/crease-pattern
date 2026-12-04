@@ -5,7 +5,8 @@
  * from the profile (src/lib/profile.ts); the city is limited to two decimals by its schema.
  */
 import { getProfile } from '../../lib/profile';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { coordsText } from '../../lib/coords';
 
 const profile = await getProfile(Astro.currentLocale);

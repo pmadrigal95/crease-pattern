@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { themes } from '../../src/config/quality';
 import { allVisualDirections } from '../../src/config/visual-direction';
+import { expectNoAxeViolations } from '../support/axe';
+import { rememberChoice } from '../support/identity';
 
 // Crease No. 003's demos (acts 1 and 3), on the preview build where the draft exists.
 const post = '/precrease/one-unit-thirty-shapes';
@@ -78,13 +79,7 @@ test('the demos cause no layout shift while the page loads', async ({ page }) =>
 for (const direction of allVisualDirections) {
   for (const theme of themes) {
     test(`no axe violations · ${direction} · ${theme}`, async ({ page }) => {
-      await page.addInitScript(
-        ([d, t]) => {
-          localStorage.setItem('pm.direction', d);
-          localStorage.setItem('pm.theme', t);
-        },
-        [direction, theme] as const,
-      );
+      await rememberChoice(page, { direction: direction, theme: theme });
       await page.goto(post);
       await expect(page.locator('html')).toHaveAttribute('data-direction', direction);
       await page.evaluate(() =>
@@ -97,10 +92,7 @@ for (const direction of allVisualDirections) {
             .map((a) => a.finished.catch(() => undefined)),
         ),
       );
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(results.violations).toEqual([]);
+      await expectNoAxeViolations(page);
     });
   }
 }

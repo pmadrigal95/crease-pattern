@@ -3,12 +3,12 @@
     "0": {
       "codename": "Campamento base",
       "place": "Cartago",
-      "theme": "Fundamentos. Todo ascenso empieza aquí."
+      "theme": "Estudios y primeros trabajos."
     },
     "1": {
       "codename": "Poás",
       "place": "Volcán Poás",
-      "theme": "Desarrollador"
+      "theme": "Desarrollo"
     },
     "2": {
       "codename": "Turrialba",
@@ -21,18 +21,18 @@
       "theme": "Arquitectura y liderazgo"
     }
   },
-  "unreleased": [
-    "El Inspector: inclina esta página en sus capas y lee sus métricas reales.",
-    "Código paralelo en el navegador: un ensayo interactivo sobre hilos.",
-    "Una unidad, treinta formas: componentes reutilizables explicados con origami modular."
-  ],
+  "unreleased": {
+    "inspector": "El Inspector: inclina esta página en sus capas y lee sus métricas.",
+    "threads": "Código paralelo en el navegador: un ensayo interactivo sobre hilos.",
+    "sonobe": "Una unidad, treinta formas: componentes reutilizables explicados con origami modular."
+  },
   "entries": {
     "0.0.1": {
       "title": "Diplomado en Tecnologías de Información",
       "org": "Colegio Universitario de Cartago"
     },
     "0.1.0": {
-      "title": "Desarrollador de software, pasantía",
+      "title": "Software Developer, pasantía",
       "org": "MDG Developers Group",
       "added": [
         "Trabajé como pasante en un sistema web heredado, en Node.js, Express y Pug.",
@@ -40,7 +40,7 @@
       ]
     },
     "0.2.0": {
-      "title": "Ingeniero de TI",
+      "title": "IT Engineer",
       "org": "Jardines del Recuerdo"
     },
     "0.3.0": {
@@ -48,7 +48,7 @@
       "org": "Universidad Fidélitas"
     },
     "1.0.0": {
-      "title": "Ingeniero de desarrollo de software",
+      "title": "Software Development Engineer",
       "org": "MDG Developers Group",
       "added": [
         "Definí la base de frontend en Vue de la que partía cada proyecto de la empresa.",
@@ -56,43 +56,43 @@
       ]
     },
     "1.1.0": {
-      "title": "Ingeniero de software, asignado a NICE Actimize",
+      "title": "Software Engineer, asignado a NICE Actimize",
       "org": "MDG Developers Group",
       "added": [
-        "Diagnostiqué y resolví problemas en aplicaciones Java y JavaScript para NICE Actimize, una empresa de software contra delitos financieros y de cumplimiento normativo."
+        "Diagnostiqué y resolví problemas en aplicaciones Java y JavaScript para NICE Actimize, una empresa de software de cumplimiento normativo y prevención de delitos financieros."
       ]
     },
     "2.0.0": {
-      "title": "Consultor frontend",
+      "title": "Frontend Consultant",
       "org": "Buo",
       "added": [
         "Entré a Buo, una plataforma de analítica de personas con IA, como su único desarrollador frontend."
       ]
     },
     "2.1.0": {
-      "title": "Desarrollador frontend",
+      "title": "Frontend Developer",
       "org": "Buo",
       "changed": [
         "Pasé de consultor a tiempo completo, todavía como el único desarrollador frontend del producto."
       ]
     },
     "3.0.0": {
-      "title": "Líder de frontend",
+      "title": "Frontend Lead",
       "org": "Buo",
-      "changed": ["Empecé a liderar el equipo de frontend a medida que crecía alrededor del producto."]
+      "changed": ["Empecé a liderar el equipo de frontend a medida que crecía."]
     },
     "3.1.0": {
-      "title": "Arquitecto frontend líder",
+      "title": "Lead Frontend Architect",
       "org": "Buo",
       "changed": ["Asumí la arquitectura de frontend y su dirección técnica."]
     },
     "3.2.0": {
-      "title": "crease-pattern",
+      "title": "Crease Pattern",
       "org": "Independiente",
       "added": [
         "Lancé este sitio, construido en público: un sistema de diseño con tres identidades visuales.",
         "Aseguré el contraste WCAG 2.2 AA con pruebas unitarias en cada identidad y tema.",
-        "Cada cambio pasa presupuestos de accesibilidad y rendimiento en CI antes de publicarse solo."
+        "Definí presupuestos de accesibilidad y rendimiento que cada cambio pasa en CI antes de desplegarse."
       ]
     }
   }

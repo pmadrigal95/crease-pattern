@@ -7,7 +7,7 @@
  *
  * Opening a single crease is a button on the crease itself (fold-drawings.ts).
  */
-import { REST_SQUEEZE, type Shape } from './fold-pose';
+import { REST_SQUEEZE, type Shape } from '../../lib/fold-pose';
 
 const SQUEEZE = { min: 0.08, max: 1, perPixel: 0.0022, perKey: 0.08 } as const;
 const YAW = { limit: 35, perPixel: 0.12, perKey: 8 } as const;
@@ -82,17 +82,16 @@ export const foldGestures = (surface: HTMLElement, shape: Shape, change: (live: 
       }, KEY_HOLD);
   };
 
-  surface.addEventListener('pointerdown', down);
-  surface.addEventListener('pointermove', move);
-  surface.addEventListener('pointerup', up);
-  surface.addEventListener('pointercancel', up);
-  addEventListener('keydown', key);
+  // One signal ends every listener below.
+  const listening = new AbortController();
+  const { signal } = listening;
+  surface.addEventListener('pointerdown', down, { signal });
+  surface.addEventListener('pointermove', move, { signal });
+  surface.addEventListener('pointerup', up, { signal });
+  surface.addEventListener('pointercancel', up, { signal });
+  addEventListener('keydown', key, { signal });
   return () => {
     clearTimeout(settle);
-    surface.removeEventListener('pointerdown', down);
-    surface.removeEventListener('pointermove', move);
-    surface.removeEventListener('pointerup', up);
-    surface.removeEventListener('pointercancel', up);
-    removeEventListener('keydown', key);
+    listening.abort();
   };
 };

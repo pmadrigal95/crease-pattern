@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { quietFor } from '../support/time';
 
 // The end of a post (M3a.3): public counts from the site's own API, "This helped" folding its
 // sheet into the identity's figure (doc 42), the share sheet and comments on request. The Worker isn't part of the static
@@ -70,7 +71,7 @@ test('with Global Privacy Control on, nothing is reported, and the totals still 
   const events = await fakeApi(page);
   await page.goto(post);
   await expect(count(page, 'views')).toHaveText('1,204');
-  await page.waitForTimeout(500);
+  await quietFor(page, 500); // nothing is sent
   expect(events).toEqual([]);
 });
 

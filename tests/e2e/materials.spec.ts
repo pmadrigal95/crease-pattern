@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { rememberChoice } from '../support/identity';
 
 // The paper objects' material (doc 43, src/styles/materials.css): Washi's sheet and Contour's
 // printed grain lie under the paper objects only; the page stays smooth, plates and thumbnails
@@ -6,13 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 const post = '/precrease/one-unit-thirty-shapes';
 
 const open = async (page: Page, direction: string, theme: string) => {
-  await page.addInitScript(
-    ([d, t]) => {
-      localStorage.setItem('pm.direction', d);
-      localStorage.setItem('pm.theme', t);
-    },
-    [direction, theme] as const,
-  );
+  await rememberChoice(page, { direction: direction, theme: theme });
   await page.goto(post);
   await expect(page.locator('html')).toHaveAttribute('data-direction', direction);
 };

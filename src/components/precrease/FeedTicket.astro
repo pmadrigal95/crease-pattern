@@ -43,7 +43,7 @@ const t = copy.subscribe;
     margin-top: var(--space-4);
     padding: var(--space-8);
     border: 1.5px solid var(--color-ink);
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     background: var(--color-surface);
     background-image: var(--material);
     background-size: var(--material-size);
@@ -73,7 +73,7 @@ const t = copy.subscribe;
     font: 700 22px var(--font-mono);
     letter-spacing: 0;
   }
-  @media (max-width: 720px) {
+  @media (width < 720px) {
     .ticket {
       grid-template-columns: minmax(0, 1fr);
       padding: var(--space-6) 20px;

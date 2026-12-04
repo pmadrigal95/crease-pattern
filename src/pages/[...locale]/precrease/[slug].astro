@@ -13,7 +13,8 @@ import PostReaders from '../../../components/precrease/PostReaders.astro';
 import PostReferences from '../../../components/precrease/PostReferences.astro';
 import site from '../../../../site.config';
 import { formatsFor, topicsFor } from '../../../lib/taxonomy';
-import { copyFor, fill } from '../../../i18n/dictionary';
+import { copyFor } from '../../../i18n/dictionary';
+import { fill } from '../../../i18n/template';
 import { formatDate, padNumber } from '../../../lib/format';
 import {
   creaseNumber,
@@ -165,14 +166,14 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-12);
   }
-  @media (min-width: 1100px) {
+  @media (width >= 1100px) {
     .reading {
       grid-template-columns: minmax(0, 1fr) 15rem;
     }
   }
   /* Room for margin notes (MarginNote): the index moves to the left and the right column (12rem, from 1200 px) is
      left free for the notes, which float out of the text into it. */
-  @media (min-width: 1200px) {
+  @media (width >= 1200px) {
     .reading {
       grid-template-columns: 12rem minmax(0, 1fr) 12rem;
       gap: var(--space-8);
@@ -357,7 +358,7 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
     left: 16px;
     z-index: 2;
     padding: 2px 8px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--color-ink);
     color: var(--color-bg);
     font: 600 10px / 1.4 var(--font-mono);
@@ -385,7 +386,7 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: var(--space-8);
   }
-  @media (max-width: 760px) {
+  @media (width <= 760px) {
     .head {
       grid-template-columns: 1fr;
     }

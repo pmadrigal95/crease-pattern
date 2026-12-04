@@ -62,6 +62,20 @@ describe('guards', () => {
     ).toEqual([]);
   });
 
+  // A measure written by hand ("${x.toFixed(1)} KB", "${Math.round(ms)} ms") reads in English on
+  // every page and drifts from the site's rounding. CSS values (`${x}px`, no space) stay allowed.
+  test('measures shown to people go through lib/format.ts', () => {
+    const found = offenders(
+      /(toFixed\([^)]*\)|Math\.round\([^)]*\)!?|formatDecimal\([^)]*\)|formatNumber\([^)]*\))\} ?(ms|KB|px|×)|\} (ms|KB|px)`/,
+      {
+        'lib/format.ts': 'the one place that formats',
+      },
+    );
+    expect(found, 'Use formatMs, formatMsPrecise, formatKb, formatPx, formatBox or formatSpeedup').toEqual(
+      [],
+    );
+  });
+
   // A shadow layer that blurs (its third length isn't 0) in the ink color. A 1px ring in ink is a
   // border, and stays allowed.
   const BLURRED_INK =
@@ -123,6 +137,96 @@ describe('guards', () => {
     const found = offenders(/\bconsole\.(log|debug|info)\(|\bdebugger\b/, {});
     expect(found, 'Remove it, or use console.error for a real failure the visitor cannot see').toEqual([]);
   });
+});
+
+describe('stylesheets', () => {
+  // Styles, read once for the CSS guards below: stylesheets and the <style> of components.
+  const stylesheets = function* (dir: string): Generator<string> {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (name === 'generated') continue;
+      if (statSync(path).isDirectory()) yield* stylesheets(path);
+      else if (/\.(css|astro|vue)$/.test(name)) yield path;
+    }
+  };
+  const styles = [...stylesheets(SRC)]
+    .map((path) => ({ file: relative(SRC, path).split(sep).join('/'), text: readFileSync(path, 'utf8') }))
+    .filter(({ file }) => file !== 'styles/tokens.css');
+
+  // A radius written as a number is a decision outside the scale (tokens/base.json, radius.*):
+  // change the scale and that corner stays behind.
+  test('every radius is a token', () => {
+    // Geometry of one drawing, not a step of the scale; each says why.
+    const ONE_OFF: Record<string, string> = {
+      'components/work/CaseCard.astro': "26px: Washi's case card, a sheet of paper rounder than any card",
+      'styles/masthead.css': "1px: half the height of Basalt's 2px current-section rule on small phones",
+    };
+    const raw = /border-radius:[^;]*\b\d+px\b/;
+    const found = styles
+      .filter(({ file }) => !(file in ONE_OFF))
+      .flatMap(({ file, text }) =>
+        text.split('\n').flatMap((line, i) => (raw.test(line) ? [`${file}:${i + 1}  ${line.trim()}`] : [])),
+      );
+    expect(
+      found,
+      'Use a radius token (tokens/base.json): mark, tag, control, tile, panel, card, sheet, plate, pill',
+    ).toEqual([]);
+  });
+
+  // A stylesheet past 400 lines holds more than one part's styles; split it by part, as ESLint's
+  // max-lines asks of code (a stylesheet can @import its parts; the build inlines them).
+  test('stylesheets stay under 400 lines', () => {
+    const found = styles
+      .filter(({ file }) => file.endsWith('.css'))
+      .filter(({ text }) => text.split('\n').length > 400)
+      .map(({ file }) => file);
+    expect(found, 'Split the stylesheet by the part it styles').toEqual([]);
+  });
+});
+
+// Media and container queries say a width as a range (`(width < 720px)`), Baseline Widely
+// available: `(max-width: 719px)` beside `(min-width: 720px)` leaves a gap at fractional widths
+// (zoom, some phones) where neither applies, and hides which side owns the boundary.
+test('width and height queries use range syntax', () => {
+  const styled = function* (dir: string): Generator<string> {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (name === 'generated') continue;
+      if (statSync(path).isDirectory()) yield* styled(path);
+      else if (/\.(css|astro|vue|ts)$/.test(name) && name !== 'tokens.css') yield path;
+    }
+  };
+  const found = [...styled(SRC)].flatMap((path) =>
+    readFileSync(path, 'utf8')
+      .split('\n')
+      .flatMap((line, i) =>
+        /\((min|max)-(width|height):/.test(line) ? [`${relative(SRC, path)}:${i + 1}  ${line.trim()}`] : [],
+      ),
+  );
+  expect(found, 'Write (width < 720px), (width >= 720px)…').toEqual([]);
+
+  // One phone: below 720 px. 720 itself is wide, everywhere, so no width shows one part of the
+  // page as a phone and another as wide (Pablo, 2026-12-03).
+  const split = [...styled(SRC)].flatMap((path) =>
+    readFileSync(path, 'utf8')
+      .split('\n')
+      .flatMap((line, i) =>
+        /width (<=|>) ?72\dpx|width (<|>=) ?72[1-9]px/.test(line)
+          ? [`${relative(SRC, path)}:${i + 1}  ${line.trim()}`]
+          : [],
+      ),
+  );
+  expect(split, 'The phone boundary is (width < 720px) and (width >= 720px)').toEqual([]);
+});
+
+// A fixed wait in an e2e test hides what it waits for: a state (an assertion that retries) or the
+// absence of something (a window waited out on purpose). tests/support/time.ts names each kind.
+test('e2e tests wait through tests/support/time.ts', () => {
+  const specs = readdirSync('tests', { recursive: true, encoding: 'utf8' })
+    .map((f) => f.split(sep).join('/'))
+    .filter((f) => f.endsWith('.ts') && f !== 'support/time.ts' && !f.startsWith('unit/'));
+  const found = specs.filter((f) => readFileSync(join('tests', f), 'utf8').includes('waitForTimeout('));
+  expect(found, 'Use quietFor, dwell, canvasSettles, animationsDone or scrollSettled').toEqual([]);
 });
 
 describe('cross-origin isolation', () => {

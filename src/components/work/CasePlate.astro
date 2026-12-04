@@ -13,7 +13,7 @@
 import CaseFigure from './CaseFigure.astro';
 import type { Case } from '../../lib/cases';
 import { padNumber } from '../../lib/format';
-import { fill } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 
 type Plate = Case['data']['plates'][number];
 interface Props {
@@ -90,7 +90,7 @@ const steps = [
     position: relative;
     padding: var(--space-12) 40px;
     border: 1px solid var(--color-rule);
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     background-color: var(--color-bg);
     background-image:
       linear-gradient(color-mix(in oklab, var(--color-rule) 45%, transparent) 1px, transparent 1px),
@@ -256,10 +256,10 @@ const steps = [
     opacity: 1;
   }
 
-  @media (max-width: 860px) {
+  @media (width <= 860px) {
     .plate {
       padding: 20px;
-      border-radius: 10px;
+      border-radius: var(--radius-card);
     }
     .body,
     .lead .body,

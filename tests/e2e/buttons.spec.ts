@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { rememberChoice } from '../support/identity';
 
 // One button system (src/styles/buttons.css): three roles, one structure, and the identity's
 // material. Contrast is axe's job (a11y.spec.ts, every identity and theme); this checks that each
 // role takes its identity's shape and line, and keeps its size and its shortcut.
 const as = async (page: Page, direction: string, path: string) => {
-  await page.addInitScript((d) => localStorage.setItem('pm.direction', d), direction);
+  await rememberChoice(page, { direction: direction });
   await page.goto(path);
   await expect(page.locator('html')).toHaveAttribute('data-direction', direction);
 };
@@ -43,7 +44,7 @@ test("the hero's Inspect names its shortcut in the tooltip, with no chip on the 
 
 test("an action's arrow is decoration, never read out", async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Read the release notes', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Read the changelog', exact: true })).toBeVisible();
   for (const arrow of await page.locator('.action .arrow').all())
     await expect(arrow).toHaveAttribute('aria-hidden', 'true');
 });

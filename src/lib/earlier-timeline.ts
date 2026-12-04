@@ -3,7 +3,9 @@
  * role a ribbon from its start month to its end month on a ruler of years, overlapping ones on
  * lanes of their own. Pure, so it can be tested: positions are fractions of the ruler's width.
  */
-import { fill } from './template';
+import { fill } from '../i18n/template';
+import { formatMonth } from './format';
+import type { Lang } from '../i18n/config';
 
 export interface Span {
   /** `YYYY-MM`. */
@@ -84,3 +86,20 @@ export const howLong = (total: number, w: LengthWords): string => {
   if (!years) return m;
   return months ? fill(w.and, { years: y, months: m }) : y;
 };
+
+/** "Sep 2019 – Jul 2022 · 35 months": a role's months, for its ribbon and its strip. */
+export const roleSpan = (
+  role: Span,
+  w: Pick<LengthWords, 'month' | 'months'> & { span: string },
+  lang: Lang,
+): string => {
+  const n = monthsOf(role);
+  return fill(w.span, {
+    start: formatMonth(role.start, lang),
+    end: formatMonth(role.end, lang),
+    months: n === 1 ? w.month : fill(w.months, { n }),
+  });
+};
+
+/** The id a ribbon links to: its strip's. */
+export const roleAnchor = (version: string): string => `role-${version.replaceAll('.', '-')}`;

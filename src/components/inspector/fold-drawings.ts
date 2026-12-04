@@ -10,7 +10,12 @@
  *
  * Built with the DOM APIs (no inline style attributes: the Content Security Policy forbids them).
  */
-import type { Crease } from './fold-pose';
+import type { Crease } from '../../lib/fold-pose';
+import { formatNumber, formatPx } from '../../lib/format';
+import { langOf } from '../../i18n/routing';
+
+/** The page's language: measures in the drawing read as its words do. */
+const pageLang = () => langOf(document.documentElement.lang);
 
 export interface Facts {
   lines?: number | undefined;
@@ -148,8 +153,8 @@ export const drawFold = (
 const describe = (el: HTMLElement, hooks: FoldHooks) => {
   const f = hooks.facts(el);
   const bits = [hooks.name(el)];
-  if (f.lines) bits.push(`${f.lines} ${hooks.strings.lines}`);
-  if (f.tokens) bits.push(`${f.tokens} ${hooks.strings.tokens}`);
+  if (f.lines) bits.push(`${formatNumber(f.lines, pageLang())} ${hooks.strings.lines}`);
+  if (f.tokens) bits.push(`${formatNumber(f.tokens, pageLang())} ${hooks.strings.tokens}`);
   if (f.date) bits.push(f.date);
   return bits.join(' · ');
 };
@@ -236,7 +241,7 @@ export const drawPattern = (
     const h = nodes.get(`pdim-${i}`, () =>
       Object.assign(document.createElement('div'), { className: 'fold-dim late' }),
     );
-    h.textContent = `${Math.round(heights[i]!)} px`;
+    h.textContent = formatPx(heights[i]!, pageLang());
     place(h, x + 8, r.top + r.height / 2 - 7);
   });
   ink.append(legend(sheet.left, sheet.bottom + 26, hooks));

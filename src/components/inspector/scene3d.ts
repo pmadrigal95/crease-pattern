@@ -14,14 +14,12 @@
  * It renders only while something moves, then stops: a still scene costs nothing.
  */
 import {
-  Color,
   DirectionalLight,
   Group,
   HemisphereLight,
   PerspectiveCamera,
   Scene,
-  SRGBColorSpace,
-  WebGLRenderer,
+  type WebGLRenderer,
 } from 'three';
 import { INSPECT_MS, inspectPhases } from '../../lib/fold3d';
 import { EXCHANGE_DELAY_MS } from '../../lib/identity-scenes';
@@ -29,10 +27,20 @@ import type { ModelId } from '../../lib/origami/models';
 import { modelFor } from '../../lib/origami/marks';
 import { allVisualDirections, type VisualDirection } from '../../config/visual-direction';
 import { makeIdentityScene, type IdentityScene } from './identity-scenes3d';
-import { isDark, makeFigure, type Css, type Figure } from './origami-figure3d';
+import { makeFigure, type Css, type Figure } from './origami-figure3d';
+import { isDark, watchIdentity } from '../../lib/theme';
 import { CAMERA, drawFigure, mask, type Framed } from './figure-framing';
 import { FoldControl, FrameProbe, Orbit } from './hero-motion';
 import { Refold } from './refold';
+import {
+  createRenderer,
+  cssColor,
+  followSize,
+  MAX_PIXEL_RATIO,
+  overlayCanvas,
+  releaseRenderer,
+} from '../three/stage';
+import { frameLoop } from '../../lib/frame-loop';
 
 export interface FigureScene {
   /** Runs Inspect's progress toward 1 (on) or back to 0 (off). */
@@ -79,27 +87,12 @@ const currentDirection = (): VisualDirection => {
 };
 
 /** The page's colour tokens, as three.js colours. */
-const css: Css = (name) =>
-  new Color(getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888');
+const css: Css = cssColor;
 
 /** The canvas over the hero's square, its renderer, the camera and the lights. */
 const createStage = (stage: HTMLElement) => {
-  const canvas = document.createElement('canvas');
-  canvas.setAttribute('aria-hidden', 'true');
-  // CSSOM, which the Content Security Policy allows; no inline style attribute.
-  Object.assign(canvas.style, {
-    position: 'absolute',
-    inset: '0',
-    width: '100%',
-    height: '100%',
-    opacity: '0',
-    transition: `opacity ${FADE_MS}ms ease-out`,
-  });
-  stage.append(canvas);
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
-  // Sharp on a laptop, but never the full cost of a 3× phone or a 4K monitor.
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.outputColorSpace = SRGBColorSpace;
+  const canvas = overlayCanvas(stage, FADE_MS);
+  const renderer = createRenderer(MAX_PIXEL_RATIO.scene, canvas);
   const scene = new Scene();
   const camera = new PerspectiveCamera(CAMERA.fov, 1, 0.1, 60);
   camera.position.set(0, CAMERA.y, CAMERA.z);
@@ -163,39 +156,6 @@ const drawActors = (actors: ReturnType<typeof identityActors>['actors']) => {
 };
 
 /**
- * Draws only while something moves, then stops: a still scene costs nothing. `step(now)` advances
- * everything and draws one frame; it returns true while anything is still moving.
- */
-const frameLoop = (step: (now: number) => boolean) => {
-  let running = false;
-  const tick = () => {
-    // The same clock the tweens started on (a frame's own timestamp can run on another time base).
-    if (step(performance.now())) requestAnimationFrame(tick);
-    else running = false;
-  };
-  return () => {
-    if (running) return;
-    running = true;
-    requestAnimationFrame(tick);
-  };
-};
-
-/** Calls `onChange` when the identity, the theme or the system's colour scheme changes. */
-const watchIdentity = (onChange: () => void) => {
-  const attributes = new MutationObserver(onChange);
-  attributes.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-direction', 'data-theme', 'class'],
-  });
-  const scheme = matchMedia('(prefers-color-scheme: dark)');
-  scheme.addEventListener('change', onChange);
-  return () => {
-    attributes.disconnect();
-    scheme.removeEventListener('change', onChange);
-  };
-};
-
-/**
  * Once everything is back together (after `settle` ms), the SVG takes the square again; after its
  * fade, the GPU is freed. `stops` end the scene's watchers.
  */
@@ -215,9 +175,7 @@ const handBack = (
     for (const stop of stops) stop();
     setTimeout(() => {
       parts.figure().dispose();
-      parts.renderer.dispose();
-      parts.renderer.forceContextLoss();
-      parts.canvas.remove();
+      releaseRenderer(parts.renderer);
     }, FADE_MS);
   }, settle);
 };
@@ -260,6 +218,39 @@ const handsOn = (
   return { orbit, fold, next, seen: () => onScreen, stop: () => sight.disconnect() };
 };
 
+/** Everything that moves on its own, one frame further; true while anything still moves. */
+const advance = (
+  parts: {
+    figureQ: Progress;
+    refold: Refold;
+    swap: (id: ModelId) => void;
+    hands: ReturnType<typeof handsOn>;
+    actors: ReturnType<typeof identityActors>['actors'];
+  },
+  now: number,
+  dt: number,
+) => {
+  let moving = parts.figureQ.step(now);
+  moving = parts.refold.step(now, parts.swap) || moving;
+  moving = parts.hands.fold.step(now, dt) || moving;
+  moving = parts.hands.orbit.step(dt) || moving;
+  for (const a of parts.actors.values()) moving = a.q.step(now) || moving;
+  return moving;
+};
+
+/**
+ * A new identity's scene takes over from the old one: the old sinks (its exit); while inspecting,
+ * the new one rises just behind it.
+ */
+const exchange = (
+  scenes: ReturnType<typeof identityActors>,
+  change: { from: VisualDirection; to: VisualDirection; inspecting: boolean },
+  now: number,
+) => {
+  scenes.actors.get(change.from)?.q.to(0, now);
+  if (change.inspecting) scenes.actor(change.to).q.to(1, now, EXCHANGE_DELAY_MS);
+};
+
 /** The figure the identity and theme ask for now. */
 const modelNow = () => modelFor(currentDirection(), isDark());
 
@@ -272,7 +263,8 @@ export const mountFigureScene = (stage: HTMLElement, onSlow: () => void = () => 
   const world = new Group();
   scene.add(world);
   // Scenes ask for frames while their details draw in; the loop is set up below.
-  const { actors, actor } = identityActors(world, () => requestFrame());
+  const scenes = identityActors(world, () => requestFrame());
+  const { actors, actor } = scenes;
   let direction = currentDirection();
   const figureQ = new Progress();
   const paint = () => {
@@ -287,14 +279,10 @@ export const mountFigureScene = (stage: HTMLElement, onSlow: () => void = () => 
   const framed: Framed = { scale: 1, x: 0, y: 0 };
   let last = performance.now();
   const hands = handsOn(stage, canvas, () => requestFrame(), onSlow);
-  const requestFrame = frameLoop((now) => {
+  const loop = frameLoop((now) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    let moving = figureQ.step(now);
-    moving = refold.step(now, slot.swap) || moving;
-    moving = hands.fold.step(now, dt) || moving;
-    moving = hands.orbit.step(dt) || moving;
-    for (const a of actors.values()) moving = a.q.step(now) || moving;
+    let moving = advance({ figureQ, refold, swap: slot.swap, hands, actors }, now, dt);
     const ease = shown ? Math.min(1, dt * 12) : 1;
     drawFigure(holder, slot.figure(), framed, {
       id: refold.shown,
@@ -316,14 +304,7 @@ export const mountFigureScene = (stage: HTMLElement, onSlow: () => void = () => 
     }
     return hands.next(now, moving, figureQ.value === 0 && !inspecting);
   });
-  const resize = () => {
-    const { width, height } = stage.getBoundingClientRect();
-    if (!width || !height) return;
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    requestFrame();
-  };
+  const requestFrame = loop.wake;
 
   const setInspecting = (on: boolean) => {
     inspecting = on;
@@ -340,19 +321,14 @@ export const mountFigureScene = (stage: HTMLElement, onSlow: () => void = () => 
     const now = performance.now();
     refold.request(modelNow(), now, hands.seen() || inspecting ? undefined : slot.swap);
     const next = currentDirection();
-    if (next !== direction) {
-      actors.get(direction)?.q.to(0, now); // the old scene sinks (exit)
-      direction = next;
-      if (inspecting) actor(next).q.to(1, now, EXCHANGE_DELAY_MS); // the new one rises just behind
-    }
+    if (next !== direction) exchange(scenes, { from: direction, to: next, inspecting }, now);
+    direction = next;
     paint();
     requestFrame();
   };
-  const unwatch = watchIdentity(onIdentity);
-  const sizeWatch = new ResizeObserver(resize);
-  sizeWatch.observe(stage);
+  const unwatch = watchIdentity(onIdentity, { alsoClass: true });
   paint();
-  resize();
+  const stopFollowing = followSize(stage, { renderer, camera }, requestFrame);
 
   return {
     setInspecting,
@@ -365,11 +341,7 @@ export const mountFigureScene = (stage: HTMLElement, onSlow: () => void = () => 
       refold.cancel();
       const now = performance.now();
       const settle = Math.max(figureQ.remaining(now), ...[...actors.values()].map((a) => a.q.remaining(now)));
-      handBack(settle, { hero, canvas, renderer, figure: slot.figure }, [
-        unwatch,
-        hands.stop,
-        () => sizeWatch.disconnect(),
-      ]);
+      handBack(settle, { hero, canvas, renderer, figure: slot.figure }, [unwatch, hands.stop, stopFollowing]);
     },
   };
 };

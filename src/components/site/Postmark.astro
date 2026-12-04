@@ -1,8 +1,9 @@
 ---
 /**
  * The contact postcard's postmark (ContactPostcard.astro): a ring with the place and its
- * coordinates, the local time in the middle (filled in by the postcard's script, `data-clock`), and
- * the wavy cancellation lines. Decorative: the postcard says all of it in words elsewhere.
+ * coordinates, the local time in the middle, its day period under it (filled in by the postcard's
+ * script, `data-clock`), and the wavy cancellation lines. Decorative: the postcard says all of it
+ * in words elsewhere.
  */
 interface Props {
   /** The ring's words, as printed: "COSTA RICA · 9.86° N · 83.92° W ·". */
@@ -23,7 +24,10 @@ const path = 'M66 66m-50 0a50 50 0 1 1 100 0a50 50 0 1 1-100 0';
       {ring}
     </textPath>
   </text>
-  <text class="time" x="66" y="71" text-anchor="middle" data-clock></text>
+  <text class="time" text-anchor="middle" data-clock>
+    <tspan x="66" y="68" data-clock-time></tspan>
+    <tspan class="period" x="66" y="82" data-clock-period></tspan>
+  </text>
   {[0, 1, 2, 3].map((k) => (
     <path class="wave" d={`M128 ${48 + k * 12}q10 -6 20 0t20 0t20 0t20 0`} />
   ))}
@@ -53,7 +57,12 @@ const path = 'M66 66m-50 0a50 50 0 1 1 100 0a50 50 0 1 1-100 0';
   .time {
     font-size: 15px;
   }
-  @media (max-width: 760px) {
+  /* The time on one line, its day period ("p. m.", "PM") under it: in Spanish the two together are
+     wider than the inner ring. */
+  .period {
+    font-size: 9px;
+  }
+  @media (width <= 760px) {
     .wave {
       display: none;
     }

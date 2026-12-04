@@ -8,7 +8,8 @@
 import PostBranches from './PostBranches.astro';
 import PostThumb from './PostThumb.astro';
 import { formats } from '../../config/precrease';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { LOCALES, langOf } from '../../i18n/routing';
 import { formatDate } from '../../lib/format';
 import { creaseNumber, postHref, postKind, type PostSummary } from '../../lib/precrease';
@@ -106,7 +107,7 @@ const crease = formats[data.format].family === 'crease' ? creaseCells(post.key) 
   .piece:has(h3 a:focus-visible) {
     outline: 2px solid var(--color-accent-ui);
     outline-offset: 4px;
-    border-radius: 6px;
+    border-radius: var(--radius-tile);
   }
   h3 a:hover {
     text-decoration: underline;
@@ -222,7 +223,7 @@ const crease = formats[data.format].family === 'crease' ? creaseCells(post.key) 
     }
   }
 
-  @media (max-width: 720px) {
+  @media (width < 720px) {
     .piece {
       grid-template-columns: minmax(0, 1fr) 96px;
       gap: var(--space-4);

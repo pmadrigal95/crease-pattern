@@ -64,7 +64,7 @@ jobs:
 
       - name: Accessibility (axe in every identity and theme)
         run: |
-          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright install --with-deps chromium webkit
           pnpm test:e2e
 
       - name: Lighthouse budgets

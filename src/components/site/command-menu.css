@@ -8,7 +8,7 @@
   overflow: hidden;
   border: 1px solid var(--color-rule);
   border-top: 4px solid var(--color-accent);
-  border-radius: 8px;
+  border-radius: var(--radius-panel);
   background: var(--color-surface);
   color: var(--color-ink);
   box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.55);
@@ -78,7 +78,7 @@
   gap: var(--space-4);
   min-height: 2.75rem;
   padding: 0 var(--space-3);
-  border-radius: 4px;
+  border-radius: var(--radius-tag);
   cursor: pointer;
 }
 
@@ -115,14 +115,14 @@
   }
 }
 /* A phone on its side (375 px tall): the menu takes the height there is, not 70% of it. */
-@media (max-height: 500px) {
+@media (height <= 500px) {
   .cmdk {
     margin-top: var(--space-4);
     max-height: calc(100dvh - 2 * var(--space-4));
   }
 }
 
-@media (max-width: 720px) {
+@media (width < 720px) {
   .cmdk {
     margin-top: max(var(--space-4), env(safe-area-inset-top));
     max-height: calc(100dvh - 2 * var(--space-4));

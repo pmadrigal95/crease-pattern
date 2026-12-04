@@ -184,7 +184,7 @@ const columns = [
     background: var(--color-surface);
     border: 1px solid var(--color-rule);
     border-top: 0;
-    border-radius: 0 0 14px 14px;
+    border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
     box-shadow: 0 30px 50px -40px rgb(0 0 0 / 0.5);
     transform-origin: 50% 0;
   }
@@ -312,13 +312,13 @@ const columns = [
       0 30px 50px -40px rgb(0 0 0 / 0.55);
   }
   :global(:root[data-direction='basalt-glacier']) .langs {
-    border-radius: 10px;
+    border-radius: var(--radius-card);
   }
   :global(:root[data-direction='basalt-glacier']) .langs a {
-    border-radius: 8px;
+    border-radius: var(--radius-panel);
   }
   :global(:root[data-direction='washi-asagi']) .panel {
-    border-radius: 0 0 4px 4px;
+    border-radius: 0 0 var(--radius-tag) var(--radius-tag);
   }
   :global(:root[data-direction='washi-asagi']) .bottom {
     border-top-style: dashed;
@@ -362,7 +362,7 @@ const columns = [
     }
   }
 
-  @media (max-width: 860px) {
+  @media (width <= 860px) {
     .grid {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-8);

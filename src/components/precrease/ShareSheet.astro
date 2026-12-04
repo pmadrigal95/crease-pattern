@@ -6,7 +6,8 @@
  * button. Its links are plain links; script only adds Copy and the system share menu ("More…")
  * where they exist.
  */
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 const copy = copyFor(Astro.currentLocale);
 
 interface Props {
@@ -90,7 +91,7 @@ const display = url.replace(/^https?:\/\//, '');
     width: min(360px, calc(100vw - 2 * var(--space-4)));
     padding: var(--space-4);
     border: 0;
-    border-radius: 18px;
+    border-radius: var(--radius-sheet);
     background: var(--color-surface);
     color: var(--color-ink);
     box-shadow:
@@ -102,7 +103,7 @@ const display = url.replace(/^https?:\/\//, '');
   }
   /* Wide, where anchor positioning exists: the sheet opens beside the button. Elsewhere it stays
      centered on screen, the popover's own default. */
-  @container readers (min-width: 560px) {
+  @container readers (width >= 560px) {
     @supports (position-area: top) {
       .sheet:popover-open {
         position-anchor: --share;
@@ -114,14 +115,14 @@ const display = url.replace(/^https?:\/\//, '');
     }
   }
   /* Narrow: it rises from the bottom of the screen, like a phone's share sheet. */
-  @container readers (max-width: 559px) {
+  @container readers (width < 560px) {
     .sheet:popover-open {
       position: fixed;
       inset: auto 0 0;
       width: min(440px, 100%);
       margin: 0 auto;
       padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
-      border-radius: 18px 18px 0 0;
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
       animation-name: sheet-rise;
     }
     .sheet::before {
@@ -130,7 +131,7 @@ const display = url.replace(/^https?:\/\//, '');
       width: 36px;
       height: 5px;
       margin: 0 auto var(--space-3);
-      border-radius: 3px;
+      border-radius: var(--radius-control);
       background: var(--color-rule);
     }
     .sheet::backdrop {
@@ -164,7 +165,7 @@ const display = url.replace(/^https?:\/\//, '');
     gap: 6px;
     padding: var(--space-2) 2px;
     border: 0;
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     background: transparent;
     color: var(--color-mute);
     font: 11px / 1.3 var(--font-sans);
@@ -182,7 +183,7 @@ const display = url.replace(/^https?:\/\//, '');
     place-items: center;
     width: 44px;
     height: 44px;
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     background: var(--color-bg);
     box-shadow: inset 0 0 0 1px var(--color-rule);
     color: var(--color-ink);
@@ -207,7 +208,7 @@ const display = url.replace(/^https?:\/\//, '');
     gap: var(--space-2);
     margin: var(--space-3) 0 0;
     padding: var(--space-2) var(--space-3);
-    border-radius: 10px;
+    border-radius: var(--radius-card);
     background: var(--color-bg);
     font: var(--type-caption);
     color: var(--color-mute);

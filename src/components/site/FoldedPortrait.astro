@@ -24,7 +24,8 @@
 import { Picture } from 'astro:assets';
 import portrait from '../../assets/portrait/portrait.jpg';
 import contours from '../../assets/portrait/contours.svg?raw';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 const copy = copyFor(Astro.currentLocale);
 
 const REST = 39; // the fold crosses the face through the nose
@@ -39,7 +40,7 @@ const valueText = (fold: number) => fill(t.value, { photo: fold, contours: 100 -
         src={portrait}
         formats={['avif', 'webp']}
         widths={[360, 720]}
-        sizes="(max-width: 880px) 360px, 460px"
+        sizes="(width <= 880px) 360px, 460px"
         alt={t.alt}
         loading="eager"
         decoding="async"
@@ -81,14 +82,15 @@ const valueText = (fold: number) => fill(t.value, { photo: fold, contours: 100 -
     margin: 0 0 var(--space-6);
   }
   .portrait {
-    --duo-high: var(--color-surface);
-    --duo-low: var(--color-accent-ui);
+    /* Dark themes invert the duotone (light-dark() follows the theme's color-scheme). */
+    --duo-high: light-dark(var(--color-surface), var(--color-accent-ui));
+    --duo-low: light-dark(var(--color-accent-ui), var(--color-bg));
     --cx: calc(50 + (var(--fold) - 50) * 0.71);
     position: relative;
     aspect-ratio: 1;
     max-width: 460px;
     border: 1px solid var(--color-rule);
-    border-radius: 6px;
+    border-radius: var(--radius-tile);
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.08),
       0 30px 50px -34px rgb(0 0 0 / 0.45);
@@ -97,20 +99,13 @@ const valueText = (fold: number) => fill(t.value, { photo: fold, contours: 100 -
     container-type: size;
     touch-action: none;
   }
-  /* Dark themes invert the duotone, so the photo's white background would glow: cut it to the
-     silhouette there. Light themes don't need the mask, which keeps it off the LCP path. */
+  /* Inverted, the photo's white background would glow: dark themes cut it to the silhouette.
+     Light themes don't need the mask, which keeps it off the LCP path. A mask is no colour, so
+     this keeps the theme's selector pair. */
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .portrait {
-      --duo-high: var(--color-accent-ui);
-      --duo-low: var(--color-bg);
-    }
     :global(:root:not([data-theme='light'])) .photo {
       mask: url('../../assets/portrait/silhouette.webp?no-inline') center / cover no-repeat;
     }
-  }
-  :global(:root[data-theme='dark']) .portrait {
-    --duo-high: var(--color-accent-ui);
-    --duo-low: var(--color-bg);
   }
   :global(:root[data-theme='dark']) .photo {
     mask: url('../../assets/portrait/silhouette.webp?no-inline') center / cover no-repeat;
@@ -193,7 +188,7 @@ const valueText = (fold: number) => fill(t.value, { photo: fold, contours: 100 -
     width: 56px;
     height: 44px;
     margin: -22px -28px;
-    border-radius: 6px;
+    border-radius: var(--radius-tile);
     border: 1px solid var(--color-rule);
     background: var(--color-surface);
     box-shadow:
@@ -252,7 +247,7 @@ const valueText = (fold: number) => fill(t.value, { photo: fold, contours: 100 -
     position: absolute;
     z-index: 1;
     padding: 3px 8px;
-    border-radius: 4px;
+    border-radius: var(--radius-tag);
     background: var(--color-surface);
     box-shadow: inset 0 0 0 1px var(--color-rule);
     font: 600 10px / 1.2 var(--font-mono);
@@ -280,7 +275,7 @@ const valueText = (fold: number) => fill(t.value, { photo: fold, contours: 100 -
   /* Reading unfolds it: the story's scroll timeline drives the fold, photo to contours, between 85
      and 15 so the tab always stays inside the frame, within reach. */
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-width: 881px) {
+    @media (prefers-reduced-motion: no-preference) and (width > 880px) {
       .portrait:global(.is-reading) {
         --portrait-read-timeline: --story;
         animation-name: portrait-read;

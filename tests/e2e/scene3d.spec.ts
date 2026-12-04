@@ -1,7 +1,9 @@
 import type { Page } from '@playwright/test';
-import { expect, softwareGl, test } from '../software-gl';
-import AxeBuilder from '@axe-core/playwright';
-import { holdStill } from '../hold-still';
+import { expect, softwareGl, test } from '../support/software-gl';
+import { holdStill } from '../support/hold-still';
+import { expectNoAxeViolations } from '../support/axe';
+import { rememberChoice } from '../support/identity';
+import { quietFor } from '../support/time';
 
 // The hero's 3D figure (src/scripts/hero3d.ts, src/components/inspector/scene3d.ts): on devices
 // that can run it, the hero's square turns 3D at the visitor's first move; the Inspector takes the
@@ -60,7 +62,7 @@ test('a pointermove without movement is not the visitor moving', async ({ page }
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => dispatchEvent(new PointerEvent('pointermove', { clientX: 10, clientY: 10 })));
-  await page.waitForTimeout(500);
+  await quietFor(page, 500); // nothing downloads
   expect(sceneRequests(requested)).toEqual([]);
 });
 
@@ -139,7 +141,7 @@ test('changing identity while inspecting exchanges the scene in the same canvas'
     await expect(page.locator('[data-hero-fold]')).toHaveClass(/scene-3d/);
   }
   await page.getByRole('radio', { name: 'Dark' }).check();
-  await page.waitForTimeout(2_000); // the last exchange settles
+  await quietFor(page, 2_000); // no error while the last exchange settles
   expect(errors).toEqual([]);
 });
 
@@ -181,7 +183,7 @@ test('Contour lines draws the Irazú from its real height grid', async ({ page }
   expect(response.status()).toBe(200);
   expect((await response.body()).byteLength).toBe(161 * 161 * 2);
   await expect(page.locator('[data-hero-fold]')).toHaveClass(/scene-3d/, sceneReady);
-  await page.waitForTimeout(2_000);
+  await quietFor(page, 2_000); // no warning while the scene runs
   expect(warnings).toEqual([]);
 });
 
@@ -208,7 +210,7 @@ for (const theme of ['light', 'dark'] as const) {
     // while axe reads (tests/hold-still.ts).
     test.setTimeout(180_000);
     await allowSoftwareGl(page);
-    await page.addInitScript((t) => localStorage.setItem('pm.theme', t), theme);
+    await rememberChoice(page, { theme: theme });
     await page.goto('/?inspect');
     await expect(page.locator('[data-hero-fold]')).toHaveClass(/scene-3d/, sceneReady);
     await page.evaluate(() =>
@@ -222,9 +224,6 @@ for (const theme of ['light', 'dark'] as const) {
       ),
     );
     await holdStill(page);
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page);
   });
 }

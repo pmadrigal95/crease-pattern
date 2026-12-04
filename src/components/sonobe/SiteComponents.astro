@@ -7,7 +7,8 @@
  */
 import usage from '../../generated/components.json';
 import site from '../../../site.config';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { formatNumber } from '../../lib/format';
 import { langOf } from '../../i18n/routing';
 const lang = langOf(Astro.currentLocale);
@@ -21,7 +22,7 @@ const [shown, folded] = [components.slice(0, SHOWN), components.slice(SHOWN)];
 const fileHref = (path: string) => `${site.repository}/blob/main/${path}`;
 ---
 
-<figure class="site-components" data-inspect="SiteComponents">
+<figure class="site-components demo-plate" data-inspect="SiteComponents">
   <p class="summary">
     {fill(t.summary, {
       components: formatNumber(totals.components, lang),
@@ -88,16 +89,6 @@ const fileHref = (path: string) => `${site.repository}/blob/main/${path}`;
 </figure>
 
 <style>
-  .site-components {
-    display: grid;
-    gap: var(--space-4);
-    margin: var(--space-8) 0;
-    padding: var(--space-6);
-    border-radius: 20px;
-    background: var(--color-surface);
-    box-shadow: inset 0 0 0 1px var(--color-rule);
-    font-family: var(--font-sans);
-  }
   .summary {
     margin: 0;
     font-size: var(--size-md);
@@ -169,7 +160,7 @@ const fileHref = (path: string) => `${site.repository}/blob/main/${path}`;
     color: var(--color-mute);
   }
   /* On a phone the table keeps what the essay is about: the name, its uses and its files. */
-  @media (max-width: 480px) {
+  @media (width <= 480px) {
     .group {
       display: none;
     }

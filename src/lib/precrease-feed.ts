@@ -7,6 +7,7 @@ import rss from '@astrojs/rss';
 import site from '../../site.config';
 import { copyFor } from '../i18n/dictionary';
 import { LOCALES, localize, type Lang } from '../i18n/routing';
+import { topicsFor } from './taxonomy';
 import { creaseNumber, getPosts, postHref, type PostSummary } from './precrease';
 
 /** Where a language's feed lives: the whole blog, or one topic. */
@@ -23,7 +24,8 @@ export const feedItem = (p: PostSummary, lang: Lang) => ({
   description: p.entry.data.description,
   pubDate: p.entry.data.date,
   link: postHref(p),
-  categories: p.entry.data.topics,
+  // Each topic by its name in the feed's language, not its id.
+  categories: p.entry.data.topics.map((id) => topicsFor(lang).find((t) => t.id === id)?.label ?? id),
 });
 
 export const feed = (posts: PostSummary[], lang: Lang, title: string, description: string) => {

@@ -10,7 +10,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { auditedPages, themes } from '../config/quality';
-import { allVisualDirections } from '../config/visual-direction';
+import { SURFACE_FILES, allVisualDirections, type VisualDirection } from '../config/visual-direction';
 import { IRAZU_DEM } from './identity-scenes';
 import { MODEL_IDS } from './origami/models';
 
@@ -41,7 +41,7 @@ export interface BuildFacts {
   colorTokens: number;
   identities: number;
   themes: number;
-  surfacesKb: Record<string, number>;
+  surfacesKb: Record<VisualDirection, number>;
   demKb: number;
   demSize: number;
   figures: number;
@@ -64,9 +64,10 @@ export const buildFacts = (): BuildFacts => {
     colorTokens: tokens(contour.light),
     identities: allVisualDirections.length,
     themes: themes.length,
+    // Each identity's surface (public/textures/<file>.svg), keyed by the identity.
     surfacesKb: Object.fromEntries(
-      ['contours', 'basalt', 'washi'].map((name) => [name, kb('public', 'textures', `${name}.svg`)]),
-    ),
+      Object.entries(SURFACE_FILES).map(([id, file]) => [id, kb('public', 'textures', `${file}.svg`)]),
+    ) as Record<VisualDirection, number>,
     demKb: kb('src', 'assets', 'scenes', 'irazu-dem.bin'),
     demSize: IRAZU_DEM.size,
     figures: MODEL_IDS.length,

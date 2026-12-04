@@ -6,16 +6,16 @@
  */
 import { ref } from 'vue';
 import type { InspectorStrings, Manifest } from './InspectorPanel.vue';
-import { currentDirection, currentTheme, setDirection, setTheme, THEMES, type Theme } from './identity';
+import { currentDirection, setDirection, setTheme } from './identity';
+import { currentTheme, isDark, THEMES, type Theme } from '../../lib/theme';
 import { allVisualDirections, type VisualDirection } from '../../config/visual-direction';
-import { fill } from '../../lib/template';
+import { fill } from '../../i18n/template';
 import InspectorHero from './InspectorHero.vue';
 
 defineProps<{ t: InspectorStrings; identities: Manifest['identities'] }>();
 const direction = ref<VisualDirection>(currentDirection());
 const theme = ref<Theme>(currentTheme());
-const dark = () =>
-  theme.value === 'dark' || (theme.value === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+const dark = () => isDark(theme.value);
 // The point the contour transition rises from: the control the visitor used.
 const origin = (e: Event) => {
   const r = (e.target as HTMLElement).closest('label')?.getBoundingClientRect();

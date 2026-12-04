@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { animationsDone, scrollSettled } from '../support/time';
 
 // About's folded portrait (FoldedPortrait.astro, doc 35): on a wide screen, reading the story
 // unfolds it from the photo to the contour lines; the handle takes it over; reduced motion keeps
@@ -26,7 +27,7 @@ test('the tab stays inside the portrait from the top of the story to its end', a
   const frame = (await page.locator('[data-folded-portrait]').boundingBox())!;
   for (const y of [0, 600, 1200, 2400, 6000]) {
     await page.evaluate((to) => scrollTo(0, to), y);
-    await page.waitForTimeout(250);
+    await scrollSettled(page);
     const tab = (await handle(page).boundingBox())!;
     const box = (await page.locator('[data-folded-portrait]').boundingBox())!;
     expect(tab.x).toBeGreaterThanOrEqual(box.x - 1);
@@ -43,7 +44,7 @@ test('the handle takes the fold from the story', async ({ page }) => {
   await expect(handle(page)).toHaveAttribute('aria-valuenow', '15');
   await expect(page.locator('[data-folded-portrait]')).not.toHaveClass(/is-reading/);
   await page.mouse.wheel(0, 1200);
-  await page.waitForTimeout(400);
+  await scrollSettled(page);
   expect(await fold(page)).toBe(15);
 });
 
@@ -56,7 +57,7 @@ test('reduced motion keeps the portrait at rest, and still movable', async ({ br
   await page.goto('/about');
   await expect(page.locator('[data-folded-portrait]')).not.toHaveClass(/is-reading/);
   await page.mouse.wheel(0, 1200);
-  await page.waitForTimeout(400);
+  await scrollSettled(page);
   expect(await fold(page)).toBe(39);
   await handle(page).focus();
   await page.keyboard.press('ArrowRight');
@@ -90,7 +91,7 @@ test('on a phone the portrait opens when it is reached, not while the page loads
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/about');
   const portrait = page.locator('[data-folded-portrait]');
-  await page.waitForTimeout(600);
+  await animationsDone(page);
   await expect(portrait).not.toHaveClass(/is-opening/);
   await portrait.scrollIntoViewIfNeeded();
   await expect(portrait).toHaveClass(/is-opening/);

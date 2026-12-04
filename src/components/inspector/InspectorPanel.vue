@@ -5,19 +5,18 @@
  * page's accessibility outline and this visit's Web Vitals. Non-modal: the page stays readable.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
-import {
-  GOOD,
-  accessibilityOutline,
-  lowestTextContrast,
-  observeVitals,
-  scriptBytes,
-  type Vitals,
-} from './measure';
+import { accessibilityOutline, lowestTextContrast } from './measure';
+import { useVitals } from './use-vitals';
+import { usePageParts } from './use-page-parts';
+import { usePhoneSheet } from './use-phone-sheet';
 import { explode, layersEnabled, markCurrent } from './layers';
 import { useViews } from './use-views';
 import InspectorViews from './InspectorViews.vue';
 import InspectorIdentity from './InspectorIdentity.vue';
-import { fill } from '../../lib/template';
+import { fill } from '../../i18n/template';
+import { formatBox, formatDecimal } from '../../lib/format';
+import { langOf } from '../../i18n/routing';
+import { requiredRatio } from '../../lib/contrast';
 import type { Copy } from '../../i18n/dictionary';
 
 /** The panel's strings in the page's language, from the Inspect button (Masthead.astro). */
@@ -41,6 +40,8 @@ export interface Manifest {
 
 const props = defineProps<{ manifest: Manifest; openedAt: number; strings: InspectorStrings }>();
 const t = props.strings;
+/** The page's language: the panel's numbers read the way its words do. */
+const lang = langOf(document.documentElement.lang);
 const emit = defineEmits<{ close: [] }>();
 // The walkthrough points at the page itself, so the panel steps aside first.
 const walk = () => {
@@ -48,10 +49,10 @@ const walk = () => {
   void import('../site/walkthrough').then((m) => m.startWalkthrough());
 };
 
-const elements = ref<HTMLElement[]>([]);
+const { elements, collect, idOf, depthOf, label, part } = usePageParts(props.manifest);
+const { metrics, scripts } = useVitals(lang, props.openedAt);
 const pinned = ref<HTMLElement | null>(null);
 const hovered = ref<HTMLElement | null>(null);
-const vitals = ref<Vitals>({ lcp: null, cls: 0, inp: null });
 const outline = ref(accessibilityOutline());
 const announce = ref('');
 const firstRun = ref(true);
@@ -60,32 +61,9 @@ const box = ref<DOMRect | null>(null);
 const threeD = layersEnabled();
 const heading = ref<HTMLElement | null>(null);
 const layerButtons = ref<HTMLButtonElement[]>([]);
-const scripts = scriptBytes(props.openedAt);
 
-const idOf = (el: Element | null) => el?.getAttribute('data-inspect') ?? '';
-/** How many inspectable parts hold this one: the layer list draws it as a tree. */
-const depthOf = (el: Element) => {
-  let depth = 0;
-  for (let p = el.parentElement?.closest('[data-inspect]'); p; p = p.parentElement?.closest('[data-inspect]'))
-    depth++;
-  return depth;
-};
-// Phones: a bottom sheet with two heights, half the screen or most of it.
-const phone = matchMedia('(max-width: 720px)');
-const tall = ref(false);
-const toggleSheet = () => {
-  tall.value = !tall.value;
-  document.getElementById('pm-inspector')?.toggleAttribute('data-tall', tall.value);
-};
-const part = (el: Element | null) => {
-  const id = idOf(el);
-  const file = props.manifest.parts[id];
-  const facts = file ? props.manifest.files[file] : undefined;
-  return file && facts
-    ? { id, file, kind: file.startsWith('src/pages/') ? 'section' : 'component', ...facts }
-    : undefined;
-};
-const label = (id: string) => id.replace('#', ' · ');
+// Phones: a bottom sheet with two heights (use-phone-sheet.ts).
+const { tall, toggleSheet, bringIntoView } = usePhoneSheet();
 const current = computed(() => hovered.value ?? pinned.value);
 const details = computed(() => {
   const el = current.value;
@@ -96,10 +74,10 @@ const details = computed(() => {
   const root = getComputedStyle(document.documentElement);
   return {
     ...p,
-    size: `${Math.round(rect.width)} × ${Math.round(rect.height)} px`,
+    size: formatBox(rect.width, rect.height, lang),
     source: `${props.manifest.repository}/blob/${props.manifest.commit || 'main'}/${p.file}`,
     contrast,
-    contrastPasses: contrast ? contrast.ratio >= (contrast.large ? 3 : 4.5) : true,
+    contrastPasses: contrast ? contrast.ratio >= requiredRatio(contrast.large) : true,
     tokens: p.tokens.map((name) => ({
       name,
       value: root.getPropertyValue(`--${name}`).trim(),
@@ -111,16 +89,6 @@ const details = computed(() => {
 const place = () => {
   if (threeD) markCurrent(elements.value, current.value);
   else box.value = current.value ? current.value.getBoundingClientRect() : null;
-};
-
-/** Scrolls a part into view; on phones, into the space above the sheet that covers the bottom. */
-const bringIntoView = (el: HTMLElement) => {
-  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  if (!phone.matches) return el.scrollIntoView({ block: 'nearest', behavior });
-  const sheet = document.getElementById('pm-inspector')?.getBoundingClientRect().height ?? 0;
-  const rect = el.getBoundingClientRect();
-  const free = innerHeight - sheet;
-  scrollBy({ top: rect.top - Math.max(16, (free - rect.height) / 2), behavior });
 };
 
 const pin = (el: HTMLElement, focusList = false) => {
@@ -190,46 +158,26 @@ const { view, touring, chooseView, tour, downloadPattern, bringForward, close } 
   title: () => `${document.title} · ${t.views.pattern}`,
 });
 
-let stopVitals = () => {};
 let settle = () => {};
+// The page itself, while the panel is open: one signal ends every listener on it.
+const listening = new AbortController();
 onMounted(async () => {
-  elements.value = [...document.querySelectorAll<HTMLElement>('[data-inspect]')];
-  stopVitals = observeVitals((v) => (vitals.value = v));
-  document.addEventListener('pointerover', onPointerOver);
-  document.addEventListener('click', onClick, true);
-  document.addEventListener('keydown', onKey);
-  addEventListener('scroll', place, { passive: true });
-  addEventListener('resize', place);
+  collect();
+  const { signal } = listening;
+  document.addEventListener('pointerover', onPointerOver, { signal });
+  document.addEventListener('click', onClick, { capture: true, signal });
+  document.addEventListener('keydown', onKey, { signal });
+  addEventListener('scroll', place, { passive: true, signal });
+  addEventListener('resize', place, { signal });
   if (threeD) settle = explode(elements.value);
   await nextTick();
   heading.value?.focus();
 });
 onBeforeUnmount(() => {
   close();
-  stopVitals();
   settle();
-  document.removeEventListener('pointerover', onPointerOver);
-  document.removeEventListener('click', onClick, true);
-  document.removeEventListener('keydown', onKey);
-  removeEventListener('scroll', place);
-  removeEventListener('resize', place);
+  listening.abort();
 });
-
-const ms = (v: number | null) => (v === null ? null : `${Math.round(v)} ms`);
-const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
-const metrics = computed(() => [
-  {
-    name: 'LCP',
-    value: ms(vitals.value.lcp),
-    good: vitals.value.lcp !== null && vitals.value.lcp <= GOOD.lcp,
-  },
-  { name: 'CLS', value: vitals.value.cls.toFixed(3), good: vitals.value.cls <= GOOD.cls },
-  {
-    name: 'INP',
-    value: ms(vitals.value.inp),
-    good: vitals.value.inp !== null && vitals.value.inp <= GOOD.inp,
-  },
-]);
 </script>
 
 <template>
@@ -323,7 +271,7 @@ const metrics = computed(() => [
             <template v-if="details.contrast">
               {{
                 fill(details.contrastPasses ? t.contrastPass : t.contrastFail, {
-                  ratio: details.contrast.ratio.toFixed(1),
+                  ratio: formatDecimal(details.contrast.ratio, lang),
                 })
               }}
             </template>
@@ -373,7 +321,7 @@ const metrics = computed(() => [
           </div>
           <div>
             <dt>{{ t.scripts }}</dt>
-            <dd>{{ kb(scripts) }}</dd>
+            <dd>{{ scripts }}</dd>
           </div>
         </dl>
       </section>

@@ -82,9 +82,10 @@ export default [
       ],
     },
   },
-  // Layers (ENGINEERING.md): config → lib → components → layouts → pages. Each layer imports only
-  // from the layers before it, so data and logic never depend on markup.
-  ...layer('src/config/**', ['lib', 'components', 'layouts', 'pages']),
+  // Layers (ENGINEERING.md): config → i18n → lib → components → layouts → pages. Each layer
+  // imports only from the layers before it, so data and logic never depend on markup.
+  ...layer('src/config/**', ['i18n', 'lib', 'components', 'layouts', 'pages']),
+  ...layer('src/i18n/**', ['lib', 'components', 'layouts', 'pages']),
   ...layer('src/lib/**', ['components', 'layouts', 'pages']),
   ...layer('src/components/**', ['layouts', 'pages']),
   ...layer('src/layouts/**', ['pages']),

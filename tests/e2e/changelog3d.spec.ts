@@ -1,7 +1,9 @@
 import type { Page } from '@playwright/test';
-import { expect, softwareGl, test } from '../software-gl';
-import AxeBuilder from '@axe-core/playwright';
-import { holdStill } from '../hold-still';
+import { expect, softwareGl, test } from '../support/software-gl';
+import { holdStill } from '../support/hold-still';
+import { expectNoAxeViolations } from '../support/axe';
+import { rememberChoice } from '../support/identity';
+import { quietFor } from '../support/time';
 
 // The changelog's 3D relief (src/components/site/ExpeditionRelief.astro, changelog3d.ts): on a wide
 // screen whose device can run it, the map's drawing gives way to the places as paper models of
@@ -85,7 +87,7 @@ test('on a capable device the relief holds the map from the first paint, on now'
   });
   await open(page);
   await expect(page.locator(map)).toHaveClass(/relief-on/, ready);
-  await page.waitForTimeout(1_500);
+  await quietFor(page, 1_500); // Base camp is never pressed: the relief opens on now
   const seen = await page.evaluate(
     () => (window as unknown as { seen: { drawing: string; pressed: string[] } }).seen,
   );
@@ -122,7 +124,7 @@ test('without WebGL the drawing stays and nothing for the relief downloads', asy
   await open(page);
   await page.locator(map).scrollIntoViewIfNeeded();
   await expect.poll(() => requested.some((url) => /scene3d-support\./.test(url)), ready).toBe(true);
-  await page.waitForTimeout(1_000);
+  await quietFor(page, 1_000); // the relief never comes up
   await expect(page.locator(`${map} svg.drawing.wide`)).toBeVisible();
   await expect(page.locator(`${map} [data-relief]`)).toBeHidden();
   expect(requested.filter((url) => relief3d.test(url))).toEqual([]);
@@ -137,7 +139,7 @@ test('reduced motion and phones keep the drawing', async ({ browser }) => {
     page.on('request', (r) => requested.push(r.url()));
     await page.goto('/changelog');
     await page.locator(map).scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1_500);
+    await quietFor(page, 1_500); // the relief never comes up
     await expect(page.locator(map)).not.toHaveClass(/relief-on/);
     expect(requested.filter((url) => relief3d.test(url))).toEqual([]);
     await context.close();
@@ -162,14 +164,10 @@ test('the relief takes the drawing’s place at its size, so nothing on the page
 for (const theme of ['light', 'dark'] as const) {
   test(`the relief has no axe violations · ${theme}`, async ({ page }) => {
     await withGl(page);
-    await page.addInitScript((t) => localStorage.setItem('pm.theme', t), theme);
+    await rememberChoice(page, { theme: theme });
     await open(page);
     await expect(place(page, 'Irazú')).toHaveAttribute('aria-pressed', 'true', ready);
     await holdStill(page);
-    const results = await new AxeBuilder({ page })
-      .include(map)
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page, map);
   });
 }

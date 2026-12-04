@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
+import { expectNoAxeViolations } from '../support/axe';
+import { animationsDone } from '../support/time';
 
 // The Inspector's views (src/components/inspector/use-views.ts, fold.ts): the page folded like a
 // Miura-ori, its gestures, and its crease pattern drawn and downloadable.
@@ -23,7 +24,7 @@ test('the folded views load only when picked, and the tour waits for them', asyn
   await open(page);
   await page.waitForLoadState('networkidle');
   expect(requested.filter((url) => /\/_astro\/fold\.[\w-]+\.js$/.test(url))).toEqual([]);
-  const tour = page.getByRole('button', { name: 'Walk through' });
+  const tour = page.getByRole('button', { name: 'Tour the layers' });
   await expect(tour).toBeDisabled();
 
   await choose(page, 'Fold');
@@ -149,10 +150,7 @@ for (const view of ['Fold', 'Pattern'] as const) {
     await open(page);
     await choose(page, view);
     await settled(page);
-    await page.waitForTimeout(1_600); // the pattern draws itself in
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    await animationsDone(page); // the pattern draws itself in
+    await expectNoAxeViolations(page);
   });
 }

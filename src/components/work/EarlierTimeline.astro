@@ -1,0 +1,166 @@
+---
+/**
+ * Earlier work's timeline (EarlierWork.astro, doc 36), on a wide screen: a ruler of years with each
+ * role as a ribbon from its start month to its end (src/lib/earlier-timeline.ts), overlapping ones
+ * on lanes of their own, and the next company's ribbon running on into its case. SVG, positions as
+ * attributes (no inline styles), hidden from screen readers: the strips below say it all. A
+ * ribbon links to its strip; EarlierWork's script lights the pair together.
+ */
+import { copyFor } from '../../i18n/dictionary';
+import { langOf } from '../../i18n/routing';
+import { monthIndex, roleAnchor, roleSpan, timeline } from '../../lib/earlier-timeline';
+
+interface Role {
+  version: string;
+  org: string;
+  client?: string | undefined;
+  start: string;
+  end: string;
+}
+interface Props {
+  /** Finished roles, newest first. */
+  roles: Role[];
+  /** The first company with a case of its own, whose ribbon runs on into its case. */
+  next?: { org: string; start: string; href: string } | undefined;
+}
+const { roles, next } = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const t = copyFor(lang).cases.index.earlier;
+const span = (r: Role) => roleSpan(r, t, lang);
+const anchor = roleAnchor;
+
+// 1000 units wide: a ruler, then a lane per row of ribbons, then the next case.
+const W = 1000;
+const LANE = 44;
+const TOP = 40;
+const line = timeline(roles);
+const height = TOP + (line.lanes + (next ? 1 : 0)) * LANE;
+const x = (f: number) => (f * W).toFixed(1);
+---
+
+<figure class="chart" aria-hidden="true">
+  <svg viewBox={`0 0 ${W} ${height}`} focusable="false">
+    <line class="axis" x1="0" x2={W} y1="24" y2="24" />
+    {line.years.map((y, i) => (
+      <g class="year">
+        <line x1={x(y.at)} x2={x(y.at)} y1="24" y2="30" />
+        <text class:list={{ first: i === 0 }} x={x(y.at)} y="14">
+          {y.year}
+        </text>
+      </g>
+    ))}
+    {line.ribbons.map((r) => {
+      const y = TOP + r.lane * LANE;
+      const left = Number(x(r.from));
+      const width = Math.max(10, Number(x(r.to)) - left);
+      const hit = Math.max(width, 32); // a lane tall, never under 24 px on a phone on its side
+      return (
+        <a href={`#${anchor(r.role.version)}`} tabindex="-1" data-ribbon={r.role.version}>
+          <rect class="hit" x={left} y={y - 7} width={hit} height={LANE} opacity="0" />
+          <rect class="ribbon" x={left} y={y} width={width} height="30" rx="6" />
+          <rect class="edge" x={left} y={y} width="3" height="30" />
+          <text
+            class:list={['name', { outside: r.outside }]}
+            x={r.outside ? left + width + 10 : left + 12}
+            y={y + 20}
+          >
+            {r.role.client ?? r.role.org}
+          </text>
+          <text class="dim" x={left} y={y - 4}>
+            {span(r.role)}
+          </text>
+        </a>
+      );
+    })}
+    {next && (
+      <a href={next.href} tabindex="-1">
+        <rect
+          class="next"
+          x={x(line.at(monthIndex(next.start)))}
+          y={TOP + line.lanes * LANE}
+          width={W - Number(x(line.at(monthIndex(next.start))))}
+          height="30"
+          rx="6"
+        />
+        <text
+          class="next-name"
+          x={Number(x(line.at(monthIndex(next.start)))) + 12}
+          y={TOP + line.lanes * LANE + 20}
+        >
+          {next.org} →
+        </text>
+      </a>
+    )}
+  </svg>
+</figure>
+
+<style>
+  .chart {
+    margin: 0 0 var(--space-8);
+  }
+  .chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .axis,
+  .year line {
+    stroke: var(--color-rule);
+    stroke-width: 1;
+  }
+  .year text {
+    font: 500 12px var(--font-mono);
+    fill: var(--color-mute);
+    text-anchor: middle;
+  }
+  .year text.first {
+    text-anchor: start;
+  }
+  .ribbon {
+    fill: var(--color-surface);
+    stroke: var(--color-rule);
+    transition: stroke 0.3s var(--ease);
+  }
+  .edge {
+    fill: var(--color-accent-ui);
+  }
+  .name {
+    font: 600 13px var(--font-sans);
+    fill: var(--color-ink);
+  }
+  [data-ribbon]:global(.on) .ribbon,
+  [data-ribbon]:hover .ribbon {
+    stroke: var(--color-accent-ui);
+    stroke-width: 1.5;
+  }
+  .next {
+    fill: none;
+    stroke: color-mix(in oklab, var(--color-accent-ui) 60%, var(--color-rule));
+    stroke-dasharray: 5 4;
+  }
+  .next-name {
+    font: 500 13px var(--font-sans);
+    fill: var(--color-accent);
+  }
+  .chart .dim {
+    font: 500 10px var(--font-mono);
+    fill: var(--color-accent);
+  }
+  :global(.inspecting) .ribbon {
+    stroke: var(--color-accent);
+    stroke-dasharray: 3 3;
+  }
+
+  .dim {
+    display: none;
+  }
+  :global(.inspecting) .dim {
+    display: block;
+  }
+  @media (width < 720px) {
+    .chart {
+      display: none;
+    }
+  }
+</style>

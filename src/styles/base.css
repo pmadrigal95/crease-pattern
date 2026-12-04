@@ -8,6 +8,36 @@
  */
 @layer reset, base, shared, utilities;
 
+/* Fallback faces sized like the web fonts, so the text doesn't move when a slow connection swaps
+   them in (measured: up to 0.09 CLS on a phone with the fonts 1.5 s late). Each is a local system
+   font scaled to the web font's average width (size-adjust, Baseline Widely available); the
+   ascent and descent overrides match the line box where the browser supports them and are
+   ignored elsewhere. Measured in the browser against each web font's own metrics (2026-12-03). */
+@font-face {
+  font-family: 'Schibsted Grotesk Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 103.56%;
+  ascent-override: 94.63%;
+  descent-override: 25.11%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Courier New'), local('Courier');
+  size-adjust: 99.98%;
+  ascent-override: 102.02%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia');
+  size-adjust: 101.91%;
+  ascent-override: 72.61%;
+  descent-override: 26.49%;
+  line-gap-override: 0%;
+}
+
 @layer reset {
   *,
   *::before,
@@ -54,7 +84,7 @@
   :focus-visible {
     outline: 2px solid var(--color-accent-ui);
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: var(--radius-mark);
   }
 
   ::selection {
@@ -132,7 +162,7 @@
     overflow-x: auto;
     margin: var(--space-6) 0;
     padding: var(--space-4) var(--space-6);
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     background: var(--color-surface);
     box-shadow: inset 0 0 0 1px var(--color-rule);
     color: var(--color-ink);
@@ -189,7 +219,7 @@
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
-  @media (max-width: 720px) {
+  @media (width < 720px) {
     .sheet-head {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -198,6 +228,20 @@
     font: 500 var(--size-sm) var(--font-mono);
     color: var(--color-mute);
     margin: 0 0 var(--space-4);
+  }
+  /* The plate every essay demo sits on (src/components/sonobe, src/components/threads): one sheet
+     of surface paper with a hairline edge. A demo's own rule adds its layout and always wins
+     (component styles are unlayered). Last in this layer: inside .prose it must win over
+     `.prose > *`, whose margin has the same specificity. */
+  .demo-plate {
+    display: grid;
+    gap: var(--space-4);
+    margin: var(--space-8) 0;
+    padding: var(--space-6);
+    border-radius: var(--radius-plate);
+    background: var(--color-surface);
+    box-shadow: inset 0 0 0 1px var(--color-rule);
+    font-family: var(--font-sans);
   }
 }
 

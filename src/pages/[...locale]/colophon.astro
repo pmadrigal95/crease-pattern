@@ -10,7 +10,7 @@ import PageLayout from '../../layouts/PageLayout.astro';
 import TitleBlock from '../../components/site/TitleBlock.astro';
 import ColophonPlan from '../../components/colophon/ColophonPlan.astro';
 import { copyFor } from '../../i18n/dictionary';
-import { langOf, localeStaticPaths } from '../../i18n/routing';
+import { langOf, localeStaticPaths, ogCardPath } from '../../i18n/routing';
 import { buildFacts } from '../../lib/build-facts';
 import { getProfile } from '../../lib/profile';
 import { formatDate } from '../../lib/format';
@@ -29,7 +29,11 @@ const facts = buildFacts();
 export const getStaticPaths = localeStaticPaths;
 ---
 
-<PageLayout title={page.data.title} description={page.data.description} image="/og/colophon.png">
+<PageLayout
+  title={page.data.title}
+  description={page.data.description}
+  image={ogCardPath('colophon', langOf(Astro.currentLocale))}
+>
   <div class="wrap">
     <header class="sheet-head" data-inspect="colophon#header">
       <div>
@@ -39,7 +43,7 @@ export const getStaticPaths = localeStaticPaths;
       <TitleBlock
         label={t.label}
         rows={[
-          { label: t.project, value: 'crease-pattern' },
+          { label: t.project, value: 'Crease Pattern' },
           { label: t.author, value: profile.name },
           { label: t.version, value: facts.version },
           { label: t.built, value: formatDate(new Date(), lang) },
@@ -59,18 +63,11 @@ export const getStaticPaths = localeStaticPaths;
 </PageLayout>
 
 <script>
-  // The plan follows the reading: the region of the sheet crossing the middle of the view is
-  // filled. Progressive: without it the plan still links to every sheet.
+  // The plan follows the reading: the region of the sheet being read (its top past 40% of the
+  // view, src/lib/reading-spy.ts) is filled. Progressive: without it the plan still links to every
+  // sheet.
+  import { followReading } from '../../lib/reading-spy';
   const regions = [...document.querySelectorAll<SVGAElement>('[data-plan]')];
   const sheets = [...document.querySelectorAll<HTMLElement>('[data-sheet]')];
-  const spy = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        const i = sheets.indexOf(e.target as HTMLElement);
-        regions.forEach((r, k) => r.classList.toggle('on', k === i));
-      }),
-    { rootMargin: '-40% 0px -55% 0px' },
-  );
-  sheets.forEach((s) => spy.observe(s));
+  followReading(sheets, 0.4, (i) => regions.forEach((r, k) => r.classList.toggle('on', k === i)));
 </script>

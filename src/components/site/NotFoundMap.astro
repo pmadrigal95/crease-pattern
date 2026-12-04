@@ -16,7 +16,8 @@ import { join } from 'node:path';
 import { MODEL_IDS } from '../../lib/origami/models';
 import { spriteHref } from '../../lib/origami/sprite';
 import { VIEWBOX } from '../../lib/origami/marks';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { formatNumber } from '../../lib/format';
 import { IRAZU } from '../../lib/identity-scenes';
 import { irazuMap } from '../../lib/irazu-map';
@@ -196,7 +197,7 @@ const trail = `M${here.x} ${here.y}C${here.x - 30} ${here.y - 14} ${size - 70} $
     margin-top: var(--space-2);
     padding: 0 14px;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--color-rule);
     font: 500 var(--size-xs) var(--font-mono);

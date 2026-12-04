@@ -2,7 +2,8 @@
 import OrigamiMark from './OrigamiMark.astro';
 // The bar's styles, one structure in each identity's material (see the file's header).
 import '../../styles/masthead.css';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { publicPath } from '../../lib/url';
 import {
   LOCALES,
@@ -33,6 +34,7 @@ const commandStrings = JSON.stringify({
   ...copy.commands,
   languages: otherLanguages.map((l) => ({ lang: l.lang, label: copyFor(l.lang).lang.switch })),
   number: copy.precrease.number,
+  inspectShortcut: copy.inspector.shortcut,
   email,
   identities: copy.identities,
 });

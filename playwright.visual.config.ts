@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { tipSeen } from './tests/tip-seen';
+import { tipSeen } from './tests/support/tip-seen';
 
 /**
  * Visual regression, local only: a safety net for refactors that must not change what visitors

@@ -6,7 +6,8 @@
  * topics. Static SVG, drawn at build time. The list below it (map.astro) says the same in words.
  * While inspecting, each topic shows its posts and its subtopics, and the creases draw themselves.
  */
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { langOf } from '../../i18n/routing';
 import { formatCount } from '../../lib/format';
 import { topicHref } from '../../lib/precrease';
@@ -137,7 +138,7 @@ const empty = topics.filter((topic) => !topic.count).length;
     width: 100%;
     height: auto;
     border: 1.5px solid var(--color-ink);
-    border-radius: 6px;
+    border-radius: var(--radius-tile);
     background-color: var(--color-bg);
     background-image:
       linear-gradient(color-mix(in oklab, var(--color-rule) 45%, transparent) 1px, transparent 1px),
@@ -272,7 +273,7 @@ const empty = topics.filter((topic) => !topic.count).length;
   .inspect-note {
     display: none;
     padding: var(--space-3) var(--space-4);
-    border-radius: 8px;
+    border-radius: var(--radius-panel);
     background: var(--color-ink);
     color: var(--color-bg);
     font: 500 12px / 1.5 var(--font-mono);
@@ -281,12 +282,12 @@ const empty = topics.filter((topic) => !topic.count).length;
     display: block;
   }
   /* On a phone the list below says it all: the sheet would be too small to read. */
-  @media (max-width: 720px) {
+  @media (width < 720px) {
     .topic-sheet {
       display: none;
     }
   }
-  @media (max-width: 900px) {
+  @media (width <= 900px) {
     .topic-sheet {
       grid-template-columns: minmax(0, 1fr);
     }

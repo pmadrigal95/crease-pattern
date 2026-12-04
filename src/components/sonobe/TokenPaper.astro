@@ -9,7 +9,8 @@
  * With it, CSS under html[data-js] shows one from the first paint and the script repaints it.
  */
 import tokens from '../../generated/tokens.json';
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import { allVisualDirections } from '../../config/visual-direction';
 import { assembly, project } from '../../lib/sonobe/geometry';
 const copy = copyFor(Astro.currentLocale);
@@ -31,7 +32,7 @@ const facets = project(assembly(30), 0.5, 0.42).map((f) => ({
 ---
 
 <figure
-  class="token-paper"
+  class="token-paper demo-plate"
   data-token-paper
   data-palettes={JSON.stringify(palettes)}
   data-inspect="TokenPaper"
@@ -79,16 +80,6 @@ const facets = project(assembly(30), 0.5, 0.42).map((f) => ({
 </figure>
 
 <style>
-  .token-paper {
-    display: grid;
-    gap: var(--space-4);
-    margin: var(--space-8) 0;
-    padding: var(--space-6);
-    border-radius: 20px;
-    background: var(--color-surface);
-    box-shadow: inset 0 0 0 1px var(--color-rule);
-    font-family: var(--font-sans);
-  }
   .cards {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -138,7 +129,7 @@ const facets = project(assembly(30), 0.5, 0.42).map((f) => ({
   .names code {
     display: inline-block;
     padding: 2px var(--space-2);
-    border-radius: 6px;
+    border-radius: var(--radius-tile);
     background: var(--color-bg);
     box-shadow: inset 0 0 0 1px var(--color-rule);
     font: var(--type-caption);
@@ -187,7 +178,7 @@ const facets = project(assembly(30), 0.5, 0.42).map((f) => ({
     display: none;
   }
 
-  @media (max-width: 640px) {
+  @media (width <= 640px) {
     .cards {
       grid-template-columns: minmax(0, 1fr);
     }

@@ -20,7 +20,8 @@
  *   giscus.app in its CSP and fetch it. Off while site.config.ts has no comments config. On an
  *   isolated post they are a link to GitHub instead, since isolation blocks the giscus frame.
  */
-import { copyFor, fill } from '../../i18n/dictionary';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
 import ShareSheet from './ShareSheet.astro';
 import PostComments from './PostComments.astro';
 import FoldToFigure from './FoldToFigure.astro';
@@ -201,12 +202,12 @@ const t = copy.precrease.readers;
   }
 
   /* Wide: the closing card, with the counts as figures. */
-  @container readers (min-width: 560px) {
+  @container readers (width >= 560px) {
     .inner {
       gap: var(--space-6);
       padding: var(--space-6);
       border: 0;
-      border-radius: 20px;
+      border-radius: var(--radius-plate);
       background: var(--color-surface);
       background-image: var(--material);
       background-size: var(--material-size);
@@ -269,7 +270,7 @@ const t = copy.precrease.readers;
     .comments {
       padding: var(--space-4) var(--space-6);
       border: 0;
-      border-radius: 14px;
+      border-radius: var(--radius-sheet);
       box-shadow: inset 0 0 0 1px var(--color-rule);
     }
   }

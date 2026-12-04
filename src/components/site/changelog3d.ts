@@ -12,7 +12,6 @@
  * camp to now. It draws only while the camera moves; the colours follow the identity and the theme.
  */
 import {
-  Color,
   CylinderGeometry,
   DataTexture,
   DirectionalLight,
@@ -29,11 +28,12 @@ import {
   RGBAFormat,
   Scene,
   ShadowMaterial,
-  SRGBColorSpace,
   Vector3,
-  WebGLRenderer,
 } from 'three';
 import { RELIEF, heightOf, model, sampled, sheetMask, type Model } from '../../lib/relief';
+import { watchIdentity } from '../../lib/theme';
+import { frameLoop } from '../../lib/frame-loop';
+import { createRenderer, cssColor, followSize, MAX_PIXEL_RATIO } from '../three/stage';
 import cartagoUrl from '../../assets/scenes/cartago-dem.bin?url';
 import poasUrl from '../../assets/scenes/poas-dem.bin?url';
 import turrialbaUrl from '../../assets/scenes/turrialba-dem.bin?url';
@@ -54,8 +54,7 @@ const load = (url: string) =>
     .then((b) => new Uint16Array(b));
 
 /** The page's colour tokens, as three.js colours. */
-const token = (name: string) =>
-  new Color(getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888');
+const token = cssColor;
 const palette = () => ({
   paper: token('--color-surface'),
   accent: token('--color-accent-ui'),
@@ -65,10 +64,7 @@ type Palette = ReturnType<typeof palette>;
 
 /** The canvas in the stage, its renderer with soft shadows, the camera, the lights and the table. */
 const createStage = (stage: HTMLElement) => {
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-  // Sharp on a laptop, but never the full cost of a 4K monitor.
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.outputColorSpace = SRGBColorSpace;
+  const renderer = createRenderer(MAX_PIXEL_RATIO.scene);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const canvas = renderer.domElement;
@@ -190,15 +186,6 @@ const follower = (camera: PerspectiveCamera) => {
   };
 };
 
-/** Calls `onChange` when the identity, the theme or the system's colour scheme changes. */
-const watchIdentity = (onChange: () => void) => {
-  new MutationObserver(onChange).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-direction', 'data-theme', 'class'],
-  });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onChange);
-};
-
 /** Places the models in a row and paints them. */
 const lay = (scene: Scene, models: Model[]) =>
   models.map((m, i) => {
@@ -207,6 +194,30 @@ const lay = (scene: Scene, models: Model[]) =>
     scene.add(built.group);
     return { ...built, x: i * (RELIEF.tile + RELIEF.gap) + RELIEF.tile / 2 };
   });
+
+/** The exploded view, eased: every model's sheets stand apart toward `to` (1 apart, 0 together). */
+const spreader = (built: Built[], from: number) => {
+  let spread = 0;
+  let want = from;
+  return {
+    to: (value: number) => (want = value),
+    /** One step; whether the sheets still move. */
+    step: () => {
+      if (Math.abs(want - spread) <= 0.002) return false;
+      spread += (want - spread) * 0.12;
+      for (const b of built) b.explode(spread);
+      return true;
+    },
+  };
+};
+
+/** The page's colours on the fog, the sky's ground light and every model. */
+const paintRelief = (scene: Scene, sky: HemisphereLight, built: Built[]) => {
+  const c = palette();
+  (scene.fog as Fog).color.copy(c.paper);
+  sky.groundColor.copy(c.ink).lerp(c.paper, 0.6);
+  for (const b of built) b.paint(c);
+};
 
 /** Builds the scene in `figure` (ExpeditionMap.astro) and hands it the map's place. `arrive`: open on
  *  base camp and glide to now; without it (the relief held the place from the first paint, its
@@ -227,33 +238,17 @@ export const mountRelief = async (figure: HTMLElement, { arrive = true } = {}): 
   figure.classList.add('relief-on');
 
   let active = 0;
-  let frame = 0;
   let touched = false;
-  // The exploded view: where it is, and where it is going.
-  let spread = 0;
-  const inspecting = () => document.documentElement.classList.contains('inspecting');
-  let wantSpread = inspecting() ? 1 : 0;
-  const paint = () => {
-    const c = palette();
-    (scene.fog as Fog).color.copy(c.paper);
-    sky.groundColor.copy(c.ink).lerp(c.paper, 0.6);
-    for (const b of built) b.paint(c);
-  };
-  const draw = () => {
-    frame = 0;
-    let moving = eye.step();
-    if (Math.abs(wantSpread - spread) > 0.002) {
-      spread += (wantSpread - spread) * 0.12;
-      for (const b of built) b.explode(spread);
-      moving = true;
-    }
+  const inspecting = () => (document.documentElement.classList.contains('inspecting') ? 1 : 0);
+  const apart = spreader(built, inspecting());
+  const paint = () => paintRelief(scene, sky, built);
+  const { wake } = frameLoop(() => {
+    const travelling = eye.step();
+    const moving = apart.step() || travelling;
     renderer.render(scene, camera);
     canvas.style.opacity = '1';
-    if (moving) frame = requestAnimationFrame(draw);
-  };
-  const wake = () => {
-    if (!frame) frame = requestAnimationFrame(draw);
-  };
+    return moving;
+  });
   /** Centres place `i`; `say` announces it (not during the arrival's glide). */
   const show = (i: number, say = true) => {
     active = (i + built.length) % built.length;
@@ -264,20 +259,14 @@ export const mountRelief = async (figure: HTMLElement, { arrive = true } = {}): 
     if (say) live.textContent = heads[active]?.dataset.said ?? '';
     wake();
   };
-  const resize = () => {
-    const { width, height } = stage.getBoundingClientRect();
-    if (!width || !height) return;
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    wake();
-  };
-  new ResizeObserver(resize).observe(stage);
-  watchIdentity(() => {
-    paint();
-    wantSpread = inspecting() ? 1 : 0;
-    wake();
-  });
+  watchIdentity(
+    () => {
+      paint();
+      apart.to(inspecting());
+      wake();
+    },
+    { alsoClass: true },
+  );
   const choose = (i: number) => {
     touched = true;
     show(i);
@@ -289,7 +278,9 @@ export const mountRelief = async (figure: HTMLElement, { arrive = true } = {}): 
   paint();
   show(arrive ? 0 : built.length - 1, false);
   eye.jump();
-  resize();
+  // The relief stays for the page's life: nothing on /changelog takes it down, so its watchers end
+  // with the page.
+  followSize(stage, { renderer, camera }, wake);
   // The arrival: from base camp, the camera glides to now.
   if (arrive)
     setTimeout(() => {
