@@ -21,11 +21,11 @@
       "theme": "Architecture and leadership"
     }
   },
-  "unreleased": [
-    "The Inspector: tilt this page into its layers and read its metrics.",
-    "Parallel code in the browser: an interactive essay on threads.",
-    "One unit, thirty shapes: reusable components explained through modular origami."
-  ],
+  "unreleased": {
+    "inspector": "The Inspector: tilt this page into its layers and read its metrics.",
+    "threads": "Parallel code in the browser: an interactive essay on threads.",
+    "sonobe": "One unit, thirty shapes: reusable components explained through modular origami."
+  },
   "entries": {
     "0.0.1": {
       "title": "Diploma in Information Technology",

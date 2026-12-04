@@ -29,6 +29,11 @@ const factsSchema = z.strictObject({
       location: z.strictObject({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }),
     }),
   ),
+  /**
+   * What's coming, each line by an id its words share. A line about a post names its slug: once the
+   * post is out, the line leaves Unreleased on its own (`stillUnreleased`).
+   */
+  unreleased: z.array(z.strictObject({ id: text, post: text.optional() })),
   entries: z.array(
     z.strictObject({
       version,
@@ -44,7 +49,7 @@ const factsSchema = z.strictObject({
 
 const wordsSchema = z.strictObject({
   releases: z.record(z.string(), z.strictObject({ codename: text, place: text, theme: text })),
-  unreleased: lines,
+  unreleased: z.record(z.string(), text),
   entries: z.record(
     z.string(),
     z.strictObject({ title: text, org: text, added: lines.optional(), changed: lines.optional() }),
@@ -54,9 +59,9 @@ const wordsSchema = z.strictObject({
 type Facts = z.infer<typeof factsSchema>;
 type Words = z.infer<typeof wordsSchema>;
 
-export type Career = Omit<Facts, 'releases' | 'entries'> & {
+export type Career = Omit<Facts, 'releases' | 'unreleased' | 'entries'> & {
   releases: (Facts['releases'][number] & Words['releases'][string])[];
-  unreleased: string[];
+  unreleased: (Facts['unreleased'][number] & { text: string })[];
   entries: (Facts['entries'][number] & Words['entries'][string])[];
 };
 export type CareerEntry = Career['entries'][number];
@@ -79,6 +84,11 @@ export const joinCareer = (facts: Facts, words: Words, where: string): Career =>
     'release',
   );
   extra(
+    words.unreleased,
+    facts.unreleased.map((u) => u.id),
+    'unreleased line',
+  );
+  extra(
     words.entries,
     facts.entries.map((e) => e.version),
     'entry',
@@ -86,7 +96,7 @@ export const joinCareer = (facts: Facts, words: Words, where: string): Career =>
   return {
     ...facts,
     releases: facts.releases.map((r) => ({ ...r, ...own(words.releases, String(r.major), 'release') })),
-    unreleased: words.unreleased,
+    unreleased: facts.unreleased.map((u) => ({ ...u, text: own(words.unreleased, u.id, 'unreleased line') })),
     entries: facts.entries.map((e) => ({ ...e, ...own(words.entries, e.version, 'entry') })),
   };
 };
@@ -120,6 +130,14 @@ export const releasesNewestFirst = (data: Career): Release[] => {
         .sort((a, b) => compareVersions(b.version, a.version)),
     }));
 };
+
+/**
+ * The Unreleased lines still to come: a line about a post goes once that post is out. `published`
+ * holds the slugs of the originals that are live in this build; the daily deploy rebuilds the site
+ * when a post is due (scripts/due-today.ts), so the line goes on its own.
+ */
+export const stillUnreleased = (data: Career, published: ReadonlySet<string>) =>
+  data.unreleased.filter((u) => u.post === undefined || !published.has(u.post));
 
 /** Whole years between `since` (YYYY-MM) and `now`. */
 export const yearsSince = (since: string, now: Date = new Date()): number => {
