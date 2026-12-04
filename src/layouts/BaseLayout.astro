@@ -11,7 +11,7 @@ import site from '../../site.config';
 import { getProfile } from '../lib/profile';
 import { publicPath } from '../lib/url';
 import { copyFor } from '../i18n/dictionary';
-import { DEFAULT_LANG, LOCALES, langOf, type Lang, type Translations } from '../i18n/routing';
+import { DEFAULT_LANG, LOCALES, langOf, ogCardPath, type Lang, type Translations } from '../i18n/routing';
 import WebAnalytics from '../components/site/WebAnalytics.astro';
 // Written in TypeScript, inlined as the JavaScript type stripping leaves (scripts/inline-script.ts):
 // the same output scripts/csp-hashes.ts hashes for the CSP.
@@ -40,8 +40,8 @@ interface Props {
   type?: 'website' | 'article' | undefined;
 }
 
-const { title, description, translations, image = '/og/home.png', type = 'website' } = Astro.props;
 const lang = langOf(Astro.currentLocale);
+const { title, description, translations, image = ogCardPath('home', lang), type = 'website' } = Astro.props;
 const canonical = new URL(publicPath(Astro.url.pathname), site.url);
 // hreflang only for pages that exist in more than one language; x-default is the English one.
 const alternates = Object.entries(translations) as [Lang, string][];

@@ -11,7 +11,7 @@ import FoldedPortrait from '../../components/site/FoldedPortrait.astro';
 import { getImage } from 'astro:assets';
 import silhouette from '../../assets/portrait/silhouette.webp?url&no-inline';
 import portrait from '../../assets/portrait/portrait.jpg';
-import { langOf, localeStaticPaths } from '../../i18n/routing';
+import { langOf, localeStaticPaths, ogCardPath } from '../../i18n/routing';
 const lang = langOf(Astro.currentLocale);
 const copy = copyFor(Astro.currentLocale);
 
@@ -36,7 +36,11 @@ const facts = [
 export const getStaticPaths = localeStaticPaths;
 ---
 
-<PageLayout title={page.data.title} description={page.data.description} image="/og/about.png">
+<PageLayout
+  title={page.data.title}
+  description={page.data.description}
+  image={ogCardPath('about', langOf(Astro.currentLocale))}
+>
   <!-- In dark themes the portrait can't paint until its silhouette mask arrives; CSS finds it late. -->
   <link
     slot="head"

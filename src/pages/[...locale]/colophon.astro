@@ -10,7 +10,7 @@ import PageLayout from '../../layouts/PageLayout.astro';
 import TitleBlock from '../../components/site/TitleBlock.astro';
 import ColophonPlan from '../../components/colophon/ColophonPlan.astro';
 import { copyFor } from '../../i18n/dictionary';
-import { langOf, localeStaticPaths } from '../../i18n/routing';
+import { langOf, localeStaticPaths, ogCardPath } from '../../i18n/routing';
 import { buildFacts } from '../../lib/build-facts';
 import { getProfile } from '../../lib/profile';
 import { formatDate } from '../../lib/format';
@@ -29,7 +29,11 @@ const facts = buildFacts();
 export const getStaticPaths = localeStaticPaths;
 ---
 
-<PageLayout title={page.data.title} description={page.data.description} image="/og/colophon.png">
+<PageLayout
+  title={page.data.title}
+  description={page.data.description}
+  image={ogCardPath('colophon', langOf(Astro.currentLocale))}
+>
   <div class="wrap">
     <header class="sheet-head" data-inspect="colophon#header">
       <div>
