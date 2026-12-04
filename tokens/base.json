@@ -3,15 +3,15 @@
   "font": {
     "sans": {
       "$type": "fontFamily",
-      "$value": "'Schibsted Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
+      "$value": "'Schibsted Grotesk Variable', 'Schibsted Grotesk Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
     },
     "mono": {
       "$type": "fontFamily",
-      "$value": "'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Menlo, monospace"
+      "$value": "'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, 'Cascadia Mono', Menlo, monospace"
     },
     "serif": {
       "$type": "fontFamily",
-      "$value": "'Newsreader Variable', 'Iowan Old Style', Georgia, serif",
+      "$value": "'Newsreader Variable', 'Newsreader Fallback', 'Iowan Old Style', Georgia, serif",
       "$description": "Precrease's display face (decision 48). Loaded only on /precrease pages."
     }
   },

@@ -8,6 +8,36 @@
  */
 @layer reset, base, shared, utilities;
 
+/* Fallback faces sized like the web fonts, so the text doesn't move when a slow connection swaps
+   them in (measured: up to 0.09 CLS on a phone with the fonts 1.5 s late). Each is a local system
+   font scaled to the web font's average width (size-adjust, Baseline Widely available); the
+   ascent and descent overrides match the line box where the browser supports them and are
+   ignored elsewhere. Measured in the browser against each web font's own metrics (2026-12-03). */
+@font-face {
+  font-family: 'Schibsted Grotesk Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 103.56%;
+  ascent-override: 94.63%;
+  descent-override: 25.11%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Courier New'), local('Courier');
+  size-adjust: 99.98%;
+  ascent-override: 102.02%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia');
+  size-adjust: 101.91%;
+  ascent-override: 72.61%;
+  descent-override: 26.49%;
+  line-gap-override: 0%;
+}
+
 @layer reset {
   *,
   *::before,
