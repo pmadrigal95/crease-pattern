@@ -40,6 +40,8 @@ export interface CommandStrings {
   one: string;
   many: string;
   number: string;
+  /** The Inspector's keyboard shortcut, as this language names the keys. */
+  inspectShortcut: string;
   email: string;
   /** Read this page in each other language, worded in that language. */
   languages: { lang: string; label: string }[];
@@ -125,7 +127,7 @@ const actionCommands = (t: CommandStrings, status: HTMLElement): Command[] => {
     {
       group: 'actions',
       label: t.actions.inspect,
-      aside: 'Shift I',
+      aside: t.inspectShortcut,
       keys: true,
       run: () => document.querySelector<HTMLButtonElement>('[data-inspector-toggle]')?.click(),
     },

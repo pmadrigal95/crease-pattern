@@ -229,3 +229,24 @@ test('Precrease search in Spanish finds the Spanish editions', async ({ page }) 
     timeout: 10_000,
   });
 });
+
+test('the Spanish feed names its topics in Spanish', async ({ request }) => {
+  const es = await (await request.get('/es/precrease/topics/concurrency/rss.xml')).text();
+  expect(es).toContain('<category>Concurrencia</category>');
+  expect(es).not.toContain('<category>concurrency</category>');
+});
+
+test('the Spanish colophon names each surface by its identity', async ({ page }) => {
+  await page.goto('/es/colophon');
+  const row = page
+    .locator('main')
+    .getByText(/Basalto y glaciar [\d,]+ KB · Washi y asagi [\d,]+ KB · Curvas de nivel [\d,]+ KB/);
+  await expect(row).toHaveCount(1);
+  await expect(page.locator('main')).not.toContainText('contours ');
+});
+
+test('the Spanish command menu names the Inspector shortcut in Spanish', async ({ page }) => {
+  await page.goto('/es/about');
+  await page.keyboard.press('Control+K');
+  await expect(page.locator('dialog.cmdk .cmdk-keys').first()).toHaveText('Mayús I');
+});

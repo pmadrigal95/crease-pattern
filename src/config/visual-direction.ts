@@ -14,3 +14,10 @@ export type VisualDirection = (typeof VisualDirection)[keyof typeof VisualDirect
 
 // Their names, per language, are in the interface copy (src/i18n/locales/<lang>/ui.json, `identities`).
 export const allVisualDirections = Object.values(VisualDirection);
+
+/** Each identity's surface texture: public/textures/<file>.svg. */
+export const SURFACE_FILES: Record<VisualDirection, string> = {
+  [VisualDirection.ContourLines]: 'contours',
+  [VisualDirection.BasaltGlacier]: 'basalt',
+  [VisualDirection.WashiAsagi]: 'washi',
+};
