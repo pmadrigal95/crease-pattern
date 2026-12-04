@@ -836,7 +836,7 @@
       },
       "inspect": {
         "title": "Cada página, en capas",
-        "body": "Inspeccionar abre cualquier página en sus capas, con el componente detrás de cada parte y sus métricas reales."
+        "body": "Inspeccionar abre cualquier página en sus capas, con el componente detrás de cada parte y sus métricas."
       },
       "measured": {
         "title": "Medido, no escrito",

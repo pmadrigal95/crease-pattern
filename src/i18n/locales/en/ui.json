@@ -836,7 +836,7 @@
       },
       "inspect": {
         "title": "Every page, in layers",
-        "body": "Inspect opens any page into its layers, with the component behind each part and its real metrics."
+        "body": "Inspect opens any page into its layers, with the component behind each part and its metrics."
       },
       "measured": {
         "title": "Measured, not written",
