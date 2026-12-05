@@ -83,6 +83,12 @@ export const jsBudgetKb = {
    */
   walkthrough: 6,
   /**
+   * The home page's first-visit scene, "Choose your paper" (src/components/site/paper-scene.ts,
+   * doc 48), loaded only for a first visit: the sheets, the mentor's box and the choice. Its 3D
+   * folding (paper3d.ts) counts with the other 3D scenes.
+   */
+  paperScene: 6,
+  /**
    * The coach marks' styles (src/components/site/coachmark.css), fetched with the first walkthrough
    * stop or first-visit tip: kept out of the pages' HTML, where an import would put them.
    */

@@ -1,0 +1,132 @@
+---
+/**
+ * "Choose your paper": the home page's first-visit scene (doc 48, option B with limits). Three
+ * sheets lie open on a table, each the real crease pattern of its identity's figure; looking at one
+ * folds it into the figure, and choosing one floods the page with that identity.
+ *
+ * Only on the home page, only on a first visit (no pm.paper, pm.direction or pm.tips yet), and never
+ * when the link points somewhere in the page. The markup waits in a <template>, so the page paints
+ * and is measured without it, and the scene's code loads only when it will show
+ * (paper-scene.ts; the figures fold in 3D on a device that can run it, paper3d.ts, and as the
+ * sprite's two drawings everywhere else). Skip, Esc or a choice answers it for good (pm.paper).
+ */
+import tokens from '../../generated/tokens.json';
+import { mixOklab } from '../../../scripts/oklab';
+import { copyFor } from '../../i18n/dictionary';
+import { spriteHref } from '../../lib/origami/sprite';
+import { VIEWBOX } from '../../lib/origami/marks';
+import type { ModelId } from '../../lib/origami/models';
+import { allVisualDirections, type VisualDirection } from '../../config/visual-direction';
+
+const t = copyFor(Astro.currentLocale).paperScene;
+/** Each identity's figure; Contour lines has a morpho by day and a frog by night (marks.ts). */
+const figuresOf = {
+  'contour-lines': [
+    { model: 'morpho', when: 'day' },
+    { model: 'frog', when: 'night' },
+  ],
+  'basalt-glacier': [{ model: 'fox', when: 'any' }],
+  'washi-asagi': [{ model: 'crane', when: 'any' }],
+} as const satisfies Record<VisualDirection, readonly { model: ModelId; when: 'day' | 'night' | 'any' }[]>;
+
+/** Each identity's colours, light and dark, for the sheet that shows it (set from the script). */
+const palette = (id: VisualDirection, theme: 'light' | 'dark') => {
+  const c = tokens.directions[id][theme];
+  return {
+    bg: c.bg,
+    surface: c.surface,
+    ink: c.ink,
+    rule: c.rule,
+    accent: c.accent,
+    accentUi: c['accent-ui'],
+    paper: theme === 'light' ? c.surface : mixOklab(c.ink, c.surface, 0.9),
+    dark: theme === 'light' ? c.ink : c.bg,
+  };
+};
+const strings = {
+  ...t,
+  papers: allVisualDirections.map((id) => ({
+    id,
+    ...t.papers[id],
+    colors: { light: palette(id, 'light'), dark: palette(id, 'dark') },
+  })),
+};
+---
+
+<template data-paper-scene data-strings={JSON.stringify(strings)}>
+  <dialog class="paper" aria-labelledby="paper-title" aria-describedby="paper-intro" data-phase="look">
+    <div class="top">
+      <span class="brand">{t.brand}</span>
+      <button type="button" class="skip" data-skip>
+        {t.skip} <kbd class="esc">Esc</kbd>
+      </button>
+    </div>
+    <header class="head">
+      <h2 id="paper-title">{t.title}</h2>
+      <p id="paper-intro">{t.intro}</p>
+    </header>
+    <div class="row" role="radiogroup" aria-labelledby="paper-title" data-row>
+      {allVisualDirections.map((id, i) => (
+        <button
+          type="button"
+          class="slot"
+          role="radio"
+          aria-checked="false"
+          tabindex={i === 0 ? 0 : -1}
+          data-id={id}
+        >
+          <span class="stage">
+            <span class="mat" />
+            <svg class="sheet" viewBox={VIEWBOX} aria-hidden="true" focusable="false">
+              {figuresOf[id].map((f) => (
+                <use class={`flat ${f.when}`} href={spriteHref(f.model, true)} />
+              ))}
+              {figuresOf[id].map((f) => (
+                <use class={`folded ${f.when}`} href={spriteHref(f.model)} />
+              ))}
+            </svg>
+          </span>
+          <span class="name">{t.papers[id].name}</span>
+          <span class="fig" data-fig />
+        </button>
+      ))}
+    </div>
+    <div class="dots" aria-hidden="true" data-dots>
+      {allVisualDirections.map(() => (
+        <i />
+      ))}
+    </div>
+    <div class="talk">
+      <span class="who">{t.who}</span>
+      <p class="line" aria-hidden="true" data-line></p>
+      <p class="sr-only" aria-live="polite" data-live></p>
+      <p class="hint" data-hint-row>
+        <span data-hint></span>
+        <span class="keys" aria-hidden="true">
+          <kbd>←</kbd>
+          <kbd>→</kbd>
+          {t.keys.look}, <kbd>Enter</kbd>
+          {t.keys.choose}
+        </span>
+      </p>
+      <div class="ask" data-ask hidden>
+        <button type="button" class="yes" data-yes></button>
+        <button type="button" class="no" data-no>
+          {t.no}
+        </button>
+      </div>
+    </div>
+  </dialog>
+</template>
+
+<script>
+  // The decision alone, self-contained: the scene's code loads only for a first visit.
+  try {
+    const answered = ['pm.paper', 'pm.direction', 'pm.tips'].some((k) => localStorage.getItem(k) !== null);
+    const walking = sessionStorage.getItem('pm.walkthrough') !== null;
+    if (!answered && !walking && !location.hash && !location.search.includes('inspect'))
+      void import('./paper-scene').then((m) => m.openPaperScene());
+  } catch {
+    // Storage blocked: the scene can't be remembered, so it doesn't show.
+  }
+</script>

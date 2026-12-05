@@ -27,8 +27,11 @@ const remember = () => {
     // Storage blocked: it may show again on another page, which is the lesser harm.
   }
 };
+// The first-visit paper scene (PaperScene.astro) counts too: it calls this again once answered.
 const busy = () =>
-  document.documentElement.classList.contains('inspecting') || document.querySelector('.cm-card');
+  document.documentElement.classList.contains('inspecting') ||
+  document.querySelector('.cm-card') ||
+  document.querySelector('dialog.paper[open]');
 
 export const showFirstHelp = async (): Promise<void> => {
   const button = document.querySelector<HTMLElement>('[data-inspector-toggle]');
