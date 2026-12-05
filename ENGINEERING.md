@@ -111,6 +111,10 @@ skills before it ships; AGENTS.md says the same to coding agents.
   it is and anything surprising about it.
 - Accessibility is part of the component: semantic elements first, ARIA only to fill gaps, no
   interactive element inside another (axe's `nested-interactive`).
+- Links to other sites are written as plain `<a href>`: every rendered page passes through
+  `src/middleware.ts`, which opens them in a new tab with `rel="noopener noreferrer"` and a hidden
+  "opens in a new tab" note in the page's language (`src/lib/external-links.ts`). Don't add
+  `target` by hand; the site's own links keep the same tab.
 
 ### Size limits
 

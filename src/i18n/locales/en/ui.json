@@ -204,7 +204,8 @@
     "stack": "Stack",
     "elsewhere": "Elsewhere",
     "main": "Main",
-    "home": "{name}, home"
+    "home": "{name}, home",
+    "newTab": "opens in a new tab"
   },
   "about": {
     "title": "Systems engineer. Frontend architect.",
