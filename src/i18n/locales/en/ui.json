@@ -440,6 +440,11 @@
   "precrease": {
     "name": "Precrease",
     "tagline": "The work before the shape.",
+    "resume": {
+      "label": "Pick up where you left off:",
+      "dismiss": "Dismiss",
+      "forget": "Forget where I left off"
+    },
     "description": "Pablo Madrigal's notes on how software is designed and built, from architecture to AI, written for engineers and for anyone curious about how it works.",
     "nav": {
       "latest": "Latest",

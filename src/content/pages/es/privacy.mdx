@@ -9,7 +9,7 @@ import RouteMap from '../../../components/privacy/RouteMap.astro';
 import RouteTag from '../../../components/privacy/RouteTag.astro';
 import LiveCheck from '../../../components/privacy/LiveCheck.astro';
 
-_Última actualización: 18 de noviembre de 2026. Cada cambio a esta página está en [su historial en GitHub](https://github.com/pmadrigal95/crease-pattern/commits/main/src/content/pages/es/privacy.mdx)._
+_Última actualización: 4 de diciembre de 2026. Cada cambio a esta página está en [su historial en GitHub](https://github.com/pmadrigal95/crease-pattern/commits/main/src/content/pages/es/privacy.mdx)._
 
 Este es el sitio personal de Pablo Madrigal, una persona que vive en Costa Rica. No vende nada, no tiene
 cuentas ni formularios. Si tienes una pregunta sobre esta página, escribe al correo que está en el pie de
@@ -98,7 +98,7 @@ propio marco de comentarios, no en este sitio. Tu comentario es público, en Git
 Algunas entradas interactivas que ejecutan código en varios hilos no pueden incrustar ese marco; ahí,
 "Comentarios" es un enlace simple al hilo en GitHub.
 
-<RouteTag kind="device" /> **Preferencias.** El sitio lee siete valores del almacenamiento local de tu
+<RouteTag kind="device" /> **Preferencias.** El sitio lee ocho valores del almacenamiento local de tu
 navegador. Cada uno se escribe solo cuando haces lo que recuerda, nunca sale de tu dispositivo y se borra
 cuando borras los datos del sitio.
 
@@ -108,6 +108,7 @@ cuando borras los datos del sitio.
 - `pm.langHint`: mantiene cerrada la sugerencia de leer una página en el idioma de tu navegador después de que la cierras. Para hacer esa sugerencia, la página compara su idioma con la configuración de idioma de tu navegador, en tu dispositivo; nada de eso se envía a ningún lado.
 - `pm.helped`: las entradas donde pulsaste "Me sirvió", para que el botón no te cuente dos veces.
 - `pm.tips`: hace que la sugerencia de hacer el recorrido aparezca una sola vez.
+- `pm.reading`: la sección de una entrada que dejaste a la mitad, para que la entrada te ofrezca volver ahí. Se guarda 30 días y para tus últimas 20 entradas, y se borra cuando llegas al final de la entrada o pulsas Descartar.
 
 Hay dos más en el almacenamiento de sesión, y desaparecen solos. `pm.walkthrough` recuerda en qué parada vas mientras haces el recorrido, y se borra cuando termina o cierras la pestaña. `pm.vt.card` guarda por un momento dónde estaba la tarjeta en la que hiciste clic (un caso, una entrada), para que la página nueva crezca desde ahí; esa página lo lee y lo borra enseguida.
 
@@ -129,7 +130,7 @@ de tu país.
 Abre las herramientas de desarrollo de tu navegador en cualquier página:
 
 - **Application → Cookies:** vacío.
-- **Application → Local storage:** vacío, o solo `pm.direction`, `pm.theme`, `pm.pointer`, `pm.lang`, `pm.langHint`, `pm.helped` y `pm.tips` si los usaste.
+- **Application → Local storage:** vacío, o solo `pm.direction`, `pm.theme`, `pm.pointer`, `pm.lang`, `pm.langHint`, `pm.helped`, `pm.tips` y `pm.reading` si los usaste.
 - **Network:** solicitudes a este sitio, incluida `/api/stats` en las entradas, más
   `static.cloudflareinsights.com` y `cloudflareinsights.com` salvo que tu navegador envíe una señal de
   privacidad.
