@@ -62,7 +62,7 @@ const strings = {
       </button>
     </div>
     <header class="head">
-      <h2 id="paper-title">{t.title}</h2>
+      <h1 id="paper-title">{t.title}</h1>
       <p id="paper-intro">{t.intro}</p>
     </header>
     <div class="row" role="radiogroup" aria-labelledby="paper-title" data-row>
@@ -127,7 +127,11 @@ const strings = {
   const idle = (run: () => void) =>
     'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 300);
   const show = (template: HTMLElement) =>
-    import('./paper-scene').then((m) => m.openPaperScene()).finally(() => delete template.dataset.pending);
+    import('./paper-scene')
+      .then((m) => m.openPaperScene())
+      // If the scene can't load, the page simply stays as it is.
+      .catch(() => undefined)
+      .finally(() => delete template.dataset.pending);
   try {
     const answered = ['pm.paper', 'pm.direction', 'pm.tips'].some((k) => localStorage.getItem(k) !== null);
     const walking = sessionStorage.getItem('pm.walkthrough') !== null;

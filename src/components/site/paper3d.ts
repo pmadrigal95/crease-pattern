@@ -10,7 +10,7 @@ import { makeFigure, type Figure } from '../inspector/origami-figure3d';
 import { modelFor, VIEWS } from '../../lib/origami/marks';
 import { isDark } from '../../lib/theme';
 import type { VisualDirection } from '../../config/visual-direction';
-import type { PaperColors } from './paper-scene';
+import { cssVars, forTheme, type PaperPalette } from './paper-colors';
 
 interface Sheet {
   id: VisualDirection;
@@ -34,15 +34,9 @@ export interface Folds {
 /** How far the camera rises over an open sheet, and its distance. */
 const CAMERA = { low: 0.42, rise: 1.1, distance: 6.4, fov: 28 };
 
-const figureFor = (id: VisualDirection, colors: { light: PaperColors; dark: PaperColors }) => {
-  const c = colors[isDark() ? 'dark' : 'light'];
-  const byName: Record<string, string> = {
-    '--color-bg': c.bg,
-    '--color-surface': c.surface,
-    '--color-ink': c.ink,
-    '--color-accent': c.accent,
-    '--color-accent-ui': c.accentUi,
-  };
+const figureFor = (id: VisualDirection, colors: PaperPalette) => {
+  const c = forTheme(colors);
+  const byName = cssVars(c);
   const figure = makeFigure(modelFor(id, isDark()));
   figure.paint((name) => new Color(byName[name] ?? c.ink));
   figure.setFlat(1);
@@ -51,7 +45,7 @@ const figureFor = (id: VisualDirection, colors: { light: PaperColors; dark: Pape
 
 export const mountFolds = (
   slots: HTMLElement[],
-  papers: { id: VisualDirection; colors: { light: PaperColors; dark: PaperColors } }[],
+  papers: { id: VisualDirection; colors: PaperPalette }[],
   calm: () => boolean,
 ): Folds => {
   const sheets: Sheet[] = slots.map((slot, i) => {

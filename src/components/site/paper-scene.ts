@@ -4,34 +4,25 @@
  * identity through the Inspector's own transition (identity.ts). Skip, Esc or a choice is
  * remembered (pm.paper), and the scene never shows again.
  *
- * Loaded only when the scene will show, with its stylesheets (paper-scene.css, paper-sheets.css). The figures fold in
- * 3D on a device that can run it (paper3d.ts, with the hero's device check); everywhere else the
- * sprite's open and folded drawings cross-fade, a complete scene on its own.
+ * Loaded only when the scene will show, with its stylesheets (paper-scene.css, paper-sheets.css).
+ * The figures fold in 3D on a device that can run it (paper3d.ts, with the hero's device check);
+ * everywhere else the sprite's open and folded drawings cross-fade, a complete scene on its own.
  */
 import type { VisualDirection } from '../../config/visual-direction';
 import { fill } from '../../i18n/template';
 import { canRun3D, detectDevice } from '../../lib/scene3d-support';
 import { isDark } from '../../lib/theme';
+import { cssVars, forTheme, type PaperPalette } from './paper-colors';
 import type { Folds } from './paper3d';
 import sceneStyles from './paper-scene.css?url';
 import sheetStyles from './paper-sheets.css?url';
 
-export interface PaperColors {
-  bg: string;
-  surface: string;
-  ink: string;
-  rule: string;
-  accent: string;
-  accentUi: string;
-  paper: string;
-  dark: string;
-}
 interface Paper {
   id: VisualDirection;
   name: string;
   figure: { day: string; night: string };
   line: { day: string; night: string };
-  colors: { light: PaperColors; dark: PaperColors };
+  colors: PaperPalette;
 }
 interface Strings {
   welcome: string;
@@ -44,6 +35,14 @@ interface Strings {
   papers: Paper[];
 }
 type Phase = 'look' | 'ask' | 'reveal';
+
+/** The reveal's beats, in ms: the figure turns, the paper bursts, the scene fades. */
+const BEAT = { turn: 900, burst: 1100, fade: 450 };
+/** How the chosen sheet comes forward: its height on screen, and how much it grows. */
+const STAGE = { height: 0.44, grow: { narrow: 1.35, wide: 1.7 } };
+/** The mentor types two characters a frame. */
+const TYPING = { chars: 2, everyMs: 16 };
+const CONFETTI = 18;
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = () => matchMedia('(width < 600px)').matches;
@@ -61,8 +60,10 @@ const remember = (key: string, value: string) => {
 const adoptStyles = async () => {
   const sheets = await Promise.all(
     [sceneStyles, sheetStyles].map(async (url) => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`The paper scene's styles didn't load (${url}: ${response.status})`);
       const sheet = new CSSStyleSheet();
-      sheet.replaceSync(await (await fetch(url)).text());
+      sheet.replaceSync(await response.text());
       return sheet;
     }),
   );
@@ -78,26 +79,18 @@ const speaker = (line: HTMLElement, live: HTMLElement) => {
     if (calm()) return void (line.textContent = text);
     let n = 0;
     timer = window.setInterval(() => {
-      n += 2;
+      n += TYPING.chars;
       line.textContent = text.slice(0, n);
       if (n >= text.length) clearInterval(timer);
-    }, 16);
+    }, TYPING.everyMs);
   };
 };
 
 /** Each sheet in its identity's colours, whatever the page's: the sprite and the mat read these. */
 const paint = (slots: HTMLElement[], papers: Paper[]) =>
   slots.forEach((slot, i) => {
-    const c = papers[i]!.colors[isDark() ? 'dark' : 'light'];
-    const set = (name: string, value: string) => slot.style.setProperty(name, value);
-    set('--color-bg', c.bg);
-    set('--color-surface', c.surface);
-    set('--color-ink', c.ink);
-    set('--color-rule', c.rule);
-    set('--color-accent', c.accent);
-    set('--color-accent-ui', c.accentUi);
-    set('--origami-paper', c.paper);
-    set('--origami-dark', c.dark);
+    for (const [name, value] of Object.entries(cssVars(forTheme(papers[i]!.colors))))
+      slot.style.setProperty(name, value);
     slot.querySelector('[data-fig]')!.textContent = papers[i]!.figure[time()];
   });
 
@@ -106,9 +99,9 @@ const confetti = (slot: HTMLElement) => {
   if (calm()) return;
   const burst = document.createElement('span');
   burst.className = 'burst';
-  for (let k = 0; k < 18; k++) {
+  for (let k = 0; k < CONFETTI; k++) {
     const piece = document.createElement('i');
-    piece.style.setProperty('--a', `${(k * 360) / 18 + (k % 3) * 7}deg`);
+    piece.style.setProperty('--a', `${(k * 360) / CONFETTI + (k % 3) * 7}deg`);
     piece.style.setProperty('--r', `${-110 - (k % 4) * 28}px`);
     piece.style.setProperty('--s', `${0.6 + (k % 3) * 0.3}`);
     burst.append(piece);
@@ -141,7 +134,7 @@ type Choice = { id: VisualDirection; from: { x: number; y: number } };
 const leave = async (dialog: HTMLDialogElement, folds: Folds | null, choice?: Choice) => {
   remember('pm.paper', choice ? 'chosen' : 'skipped');
   dialog.classList.add('leaving');
-  await wait(450);
+  await wait(BEAT.fade);
   dialog.close();
   dialog.remove();
   folds?.dispose();
@@ -237,14 +230,14 @@ const ritual = (ui: Parts, t: Strings) => {
     slot.classList.add('chosen');
     const box = slot.getBoundingClientRect();
     const dx = innerWidth / 2 - (box.left + box.width / 2);
-    const dy = innerHeight * 0.44 - (box.top + box.height / 2);
+    const dy = innerHeight * STAGE.height - (box.top + box.height / 2);
     slot.style.setProperty('translate', `${dx}px ${dy}px`);
-    slot.style.setProperty('scale', narrow() ? '1.35' : '1.7');
+    slot.style.setProperty('scale', String(narrow() ? STAGE.grow.narrow : STAGE.grow.wide));
     ui.say(fill(t.chosen, { name }));
     folds?.spin(looking);
-    await wait(900);
+    await wait(BEAT.turn);
     confetti(slot);
-    await wait(1100);
+    await wait(BEAT.burst);
     const stage = slot.querySelector('.stage')!.getBoundingClientRect();
     await close({ id, from: { x: stage.left + stage.width / 2, y: stage.top + stage.height / 2 } });
   };
@@ -292,6 +285,12 @@ const bind = (ui: Parts, r: ReturnType<typeof ritual>) => {
     e.preventDefault();
     if (r.phase() === 'ask') r.back();
     else if (r.phase() === 'look') void r.close();
+  });
+  // A browser may close the dialog itself, ignoring the cancel above (a repeated Esc with no
+  // click in between): that is a skip too, so it is remembered and the scene is cleared away. A
+  // reveal already under way finishes on its own and leaves with the choice.
+  ui.dialog.addEventListener('close', () => {
+    if (!ui.dialog.classList.contains('leaving') && r.phase() !== 'reveal') void r.close();
   });
   const centred = new IntersectionObserver(
     (entries) => {

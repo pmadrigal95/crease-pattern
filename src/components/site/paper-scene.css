@@ -19,7 +19,6 @@
   margin: 0;
   padding: 0;
   border: 0;
-  display: grid;
   grid-template-rows: auto auto 1fr auto auto;
   overflow: auto;
   overscroll-behavior: contain;
@@ -27,10 +26,13 @@
   background: radial-gradient(ellipse 60% 48% at 50% 52%, var(--stage-card), var(--stage) 75%);
   transition: opacity var(--motion-stage) ease;
 }
-.paper:not([open]) {
-  display: none;
+.paper[open] {
+  display: grid;
 }
 .paper::backdrop {
+  /* A scroll container, so scrolling over it never reaches the page behind (Modern Web Guidance). */
+  overflow: hidden;
+  overscroll-behavior: contain;
   background: var(--stage);
 }
 .paper.leaving {
@@ -79,7 +81,7 @@
   padding: clamp(var(--space-1), 3vh, var(--space-8)) var(--space-4) 0;
   text-align: center;
 }
-.paper .head h2 {
+.paper .head h1 {
   margin: 0;
   font: 500 clamp(2.1rem, 5.4vw, 3.75rem) / 1.04 var(--font-serif);
   letter-spacing: -0.02em;
