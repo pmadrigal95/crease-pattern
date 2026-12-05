@@ -204,7 +204,8 @@
     "stack": "Tecnologías",
     "elsewhere": "En otros sitios",
     "main": "Principal",
-    "home": "{name}, inicio"
+    "home": "{name}, inicio",
+    "newTab": "se abre en una pestaña nueva"
   },
   "about": {
     "title": "Ingeniero de sistemas. Arquitecto frontend.",
