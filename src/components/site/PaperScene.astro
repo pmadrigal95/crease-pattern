@@ -120,12 +120,24 @@ const strings = {
 </template>
 
 <script>
-  // The decision alone, self-contained: the scene's code loads only for a first visit.
+  // The decision alone, self-contained: the scene's code loads only for a first visit, and only
+  // once the page has loaded and settled (as the first-visit help does, masthead.ts), so the page
+  // paints and is measured on its own: the welcome is not part of loading it.
+  // Meanwhile the template says the scene is coming, so the first-visit help waits for it.
+  const idle = (run: () => void) =>
+    'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 300);
+  const show = (template: HTMLElement) =>
+    import('./paper-scene').then((m) => m.openPaperScene()).finally(() => delete template.dataset.pending);
   try {
     const answered = ['pm.paper', 'pm.direction', 'pm.tips'].some((k) => localStorage.getItem(k) !== null);
     const walking = sessionStorage.getItem('pm.walkthrough') !== null;
-    if (!answered && !walking && !location.hash && !location.search.includes('inspect'))
-      void import('./paper-scene').then((m) => m.openPaperScene());
+    const template = document.querySelector<HTMLElement>('template[data-paper-scene]');
+    if (template && !answered && !walking && !location.hash && !location.search.includes('inspect')) {
+      template.dataset.pending = '';
+      const open = () => setTimeout(() => idle(() => void show(template)), 4000);
+      if (document.readyState === 'complete') open();
+      else addEventListener('load', open, { once: true });
+    }
   } catch {
     // Storage blocked: the scene can't be remembered, so it doesn't show.
   }

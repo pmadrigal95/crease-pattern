@@ -8,12 +8,23 @@ test.use({ storageState: { cookies: [], origins: [] } });
 const scene = (page: Page) => page.getByRole('dialog', { name: 'Choose your paper' });
 const said = (page: Page) => scene(page).locator('[data-line]');
 const stored = (page: Page, key: string) => page.evaluate((k) => localStorage.getItem(k), key);
+/** It opens a few seconds after the page has loaded and settled, never during the load. */
+const opened = (page: Page) => expect(scene(page)).toBeVisible({ timeout: 15_000 });
+/** Not coming either: the loader marks the template while the scene is on its way. */
+const notComing = async (page: Page) => {
+  await page.waitForLoadState('load');
+  await expect(page.locator('template[data-paper-scene][data-pending]')).toHaveCount(0);
+  await expect(scene(page)).toHaveCount(0);
+};
 
-test('a first visit to the home page opens it, with the three papers and Pablo welcoming', async ({
+test('a first visit to the home page opens it once the page has settled, with Pablo welcoming', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(scene(page)).toBeVisible();
+  await page.waitForLoadState('load');
+  await expect(page.locator('template[data-paper-scene][data-pending]')).toHaveCount(1);
+  await expect(scene(page)).toHaveCount(0);
+  await opened(page);
   await expect(scene(page).getByRole('radio')).toHaveCount(3);
   await expect(scene(page).getByText('Pablo Madrigal', { exact: true })).toBeVisible();
   await expect(said(page)).toContainText("Hi, I'm Pablo");
@@ -23,7 +34,7 @@ test('a first visit to the home page opens it, with the three papers and Pablo w
 test('it passes axe while open', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(scene(page)).toBeVisible();
+  await opened(page);
   await expectNoAxeViolations(page);
 });
 
@@ -31,32 +42,29 @@ test('it never opens on other pages, for a returning visitor, or when the link p
   page,
 }) => {
   await page.goto('/about');
-  await page.waitForLoadState('load');
-  await expect(scene(page)).toHaveCount(0);
+  await notComing(page);
   await page.goto('/#work');
-  await page.waitForLoadState('load');
-  await expect(scene(page)).toHaveCount(0);
+  await notComing(page);
   await page.evaluate(() => localStorage.setItem('pm.direction', 'washi-asagi'));
   await page.goto('/');
-  await page.waitForLoadState('load');
-  await expect(scene(page)).toHaveCount(0);
+  await notComing(page);
 });
 
 test('Esc skips it for good, keeping the identity', async ({ page }) => {
   await page.goto('/');
-  await expect(scene(page)).toBeVisible();
+  await opened(page);
   await page.keyboard.press('Escape');
   await expect(scene(page)).toHaveCount(0);
   expect(await stored(page, 'pm.paper')).toBe('skipped');
   expect(await stored(page, 'pm.direction')).toBeNull();
   await page.reload();
-  await page.waitForLoadState('load');
-  await expect(scene(page)).toHaveCount(0);
+  await notComing(page);
 });
 
 test('looking describes a paper, choosing asks once, and Yes switches the site to it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await opened(page);
   const washi = scene(page).getByRole('radio', { name: /Washi & asagi/ });
   await washi.hover();
   await expect(washi).toHaveAttribute('aria-checked', 'true');
@@ -76,7 +84,7 @@ test('looking describes a paper, choosing asks once, and Yes switches the site t
 test('the keyboard alone gets through it: arrows look, Enter asks, Enter says yes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(scene(page)).toBeVisible();
+  await opened(page);
   await scene(page).getByRole('radio').first().focus();
   await page.keyboard.press('ArrowRight');
   const washi = scene(page).getByRole('radio', { name: /Washi & asagi/ });
@@ -94,7 +102,7 @@ test('on a phone the sheet in the middle is the one offered, one tap to choose',
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/es');
   const dialog = page.getByRole('dialog', { name: 'Escoge tu papel' });
-  await expect(dialog).toBeVisible();
+  await expect(dialog).toBeVisible({ timeout: 15_000 });
   await expect(dialog.getByRole('radio', { name: /Basalto y glaciar/ })).toHaveAttribute(
     'aria-checked',
     'true',
@@ -106,7 +114,7 @@ test('on a phone the sheet in the middle is the one offered, one tap to choose',
 
 test('once answered, the first-visit help may show', async ({ page }) => {
   await page.goto('/');
-  await expect(scene(page)).toBeVisible();
+  await opened(page);
   await scene(page).getByRole('button', { name: /Skip/ }).click();
   await page.mouse.wheel(0, 120);
   await expect(page.locator('.cm-card')).toBeVisible({ timeout: 15_000 });

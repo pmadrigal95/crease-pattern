@@ -168,9 +168,11 @@ const ritual = (ui: Parts, t: Strings) => {
   const setPhase = (p: Phase) => (ui.dialog.dataset.phase = phase = p);
   const paper = () => t.papers[looking]!;
 
-  // The figures fold in 3D once there is something to fold, on a device that can run it.
+  // The figures fold in 3D once the visitor has touched the scene, on a device that can run it:
+  // never while the page is still loading.
+  let awake = false;
   const wake3d = () => {
-    if (folding || !canRun3D(detectDevice())) return;
+    if (!awake || folding || !canRun3D(detectDevice())) return;
     folding = import('./paper3d').then((m) => {
       folds = m.mountFolds(ui.slots, t.papers, calm);
       folds.look(looking);
@@ -247,7 +249,11 @@ const ritual = (ui: Parts, t: Strings) => {
     await close({ id, from: { x: stage.left + stage.width / 2, y: stage.top + stage.height / 2 } });
   };
 
-  return { look, rest, askFor, back, close, reveal, phase: () => phase, looking: () => looking };
+  const wake = () => {
+    awake = true;
+    wake3d();
+  };
+  return { look, rest, askFor, back, close, reveal, wake, phase: () => phase, looking: () => looking };
 };
 
 /** Hover and focus look, a click or Enter asks, arrows move, Esc answers, a swipe centres. */
@@ -256,6 +262,9 @@ const bind = (ui: Parts, r: ReturnType<typeof ritual>) => {
     const slot = (e.target as Element).closest('.slot');
     return slot ? ui.slots.indexOf(slot as HTMLButtonElement) : -1;
   };
+  for (const type of ['pointerover', 'pointerdown', 'keydown', 'touchstart'])
+    ui.dialog.addEventListener(type, r.wake, { once: true, passive: true });
+  ui.row.addEventListener('scroll', r.wake, { once: true, passive: true });
   ui.row.addEventListener('pointerover', (e) => {
     if (index(e) >= 0 && !touch()) r.look(index(e));
   });

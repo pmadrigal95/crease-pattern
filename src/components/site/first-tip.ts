@@ -31,7 +31,7 @@ const remember = () => {
 const busy = () =>
   document.documentElement.classList.contains('inspecting') ||
   document.querySelector('.cm-card') ||
-  document.querySelector('dialog.paper[open]');
+  document.querySelector('dialog.paper[open], template[data-paper-scene][data-pending]');
 
 export const showFirstHelp = async (): Promise<void> => {
   const button = document.querySelector<HTMLElement>('[data-inspector-toggle]');
