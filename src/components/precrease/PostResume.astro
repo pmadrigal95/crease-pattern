@@ -1,0 +1,134 @@
+---
+/**
+ * "Pick up where you left off": a reader who leaves a post halfway finds, next time, a link to the
+ * section they were in. Nothing jumps on its own; the link goes there, and Dismiss forgets it.
+ *
+ * Remembered in this browser only (localStorage `pm.reading`, listed on /privacy): the section a
+ * reader was in when they left, per post, for 30 days, the latest 20 posts. Reaching the end of the
+ * post forgets it. Hidden until there's somewhere to go back to, so it costs nothing on a first read.
+ */
+import { copyFor } from '../../i18n/dictionary';
+
+const t = copyFor(Astro.currentLocale).precrease.resume;
+---
+
+<p class="post-resume" data-resume data-inspect="PostResume" data-pagefind-ignore hidden>
+  <a class="go" href="#main" data-resume-go>
+    <span class="label">{t.label}</span> <span class="section" data-resume-section></span>
+  </a>
+  <button type="button" class="dismiss" data-resume-dismiss aria-label={t.forget}>
+    {t.dismiss}
+  </button>
+</p>
+
+<style>
+  .post-resume:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin-block: 0 var(--space-6);
+    font-size: var(--size-sm);
+    color: var(--color-mute);
+  }
+
+  .go {
+    color: var(--color-mute);
+    text-decoration: none;
+  }
+
+  .section {
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .dismiss {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-mute);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .dismiss:hover {
+    color: var(--color-ink);
+  }
+
+  .go:focus-visible,
+  .dismiss:focus-visible {
+    outline: 2px solid var(--color-accent-ui);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  // Self-contained (ENGINEERING.md, "Browser scripts"). Every storage failure is quiet: the
+  // reminder just doesn't appear.
+  type Spot = { id: string; at: number };
+  const KEY = 'pm.reading';
+  const DAYS = 30;
+  const KEEP = 20;
+  const root = document.querySelector<HTMLElement>('[data-resume]');
+  const headings = [...document.querySelectorAll<HTMLElement>('.prose h2[id]')];
+
+  if (root && headings.length > 1) {
+    const path = location.pathname;
+    const fresh = (spot: Spot) => Date.now() - spot.at < DAYS * 86_400_000;
+    const load = (): Record<string, Spot> => {
+      try {
+        return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, Spot>;
+      } catch {
+        return {};
+      }
+    };
+    const save = (spot: Spot | null) => {
+      const all = load();
+      if (spot) all[path] = spot;
+      else delete all[path];
+      const kept = Object.entries(all)
+        .filter(([, s]) => fresh(s))
+        .sort(([, a], [, b]) => b.at - a.at)
+        .slice(0, KEEP);
+      try {
+        if (kept.length) localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(kept)));
+        else localStorage.removeItem(KEY);
+      } catch {
+        // Storage blocked or full: nothing is remembered.
+      }
+    };
+
+    // Coming back: offer the section, unless the link already points somewhere in the post.
+    const saved = load()[path];
+    const target = saved && fresh(saved) && !location.hash ? document.getElementById(saved.id) : null;
+    if (target) {
+      const go = root.querySelector<HTMLAnchorElement>('[data-resume-go]')!;
+      go.href = `#${target.id}`;
+      root.querySelector('[data-resume-section]')!.textContent = target.textContent?.trim() ?? '';
+      go.addEventListener('click', () => (root.hidden = true));
+      root.querySelector('[data-resume-dismiss]')!.addEventListener('click', () => {
+        root.hidden = true;
+        save(null);
+      });
+      root.hidden = false;
+    }
+
+    // Leaving: remember the last section scrolled past, or forget it once the post is read.
+    let finished = false;
+    const end = document.querySelector('[data-readers]');
+    if (end)
+      new IntersectionObserver(([entry]) => {
+        if (entry?.isIntersecting) {
+          finished = true;
+          save(null);
+        }
+      }).observe(end);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'hidden' || finished) return;
+      const passed = headings.filter((h) => h.getBoundingClientRect().top < innerHeight / 3).at(-1);
+      if (passed) save({ id: passed.id, at: Date.now() });
+    });
+  }
+</script>

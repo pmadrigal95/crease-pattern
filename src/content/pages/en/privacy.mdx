@@ -9,7 +9,7 @@ import RouteMap from '../../../components/privacy/RouteMap.astro';
 import RouteTag from '../../../components/privacy/RouteTag.astro';
 import LiveCheck from '../../../components/privacy/LiveCheck.astro';
 
-_Last updated November 18, 2026. Every change to this page is in [its history on GitHub](https://github.com/pmadrigal95/crease-pattern/commits/main/src/content/pages/en/privacy.mdx)._
+_Last updated December 4, 2026. Every change to this page is in [its history on GitHub](https://github.com/pmadrigal95/crease-pattern/commits/main/src/content/pages/en/privacy.mdx)._
 
 This is the personal site of Pablo Madrigal, an individual based in Costa Rica. It sells nothing, has no
 accounts and no forms. If you have a question about this page, write to the email address in the footer.
@@ -94,7 +94,7 @@ frame, not on this site. Your comment is public, on GitHub, under your GitHub na
 that run code on several threads can't embed that frame; there, "Comments" is a plain link to the thread on
 GitHub.
 
-<RouteTag kind="device" /> **Preferences.** The site reads seven values from your browser's local storage.
+<RouteTag kind="device" /> **Preferences.** The site reads eight values from your browser's local storage.
 Each one is written only when you do the thing it remembers, never leaves your device, and is removed when you
 clear your site data.
 
@@ -104,6 +104,7 @@ clear your site data.
 - `pm.langHint`: keeps the suggestion to read a page in your browser's language closed once you close it. To make that suggestion, the page compares its language with your browser's language settings on your device; nothing about them is sent anywhere.
 - `pm.helped`: the posts where you pressed "This helped", so the button doesn't count you twice.
 - `pm.tips`: shows the suggestion to take the walkthrough only once.
+- `pm.reading`: the section of a post you left halfway, so the post can offer to take you back. Kept for 30 days and for your latest 20 posts, and forgotten when you reach the end of the post or press Dismiss.
 
 Two more live in session storage and disappear on their own. `pm.walkthrough` remembers your stop while you take the walkthrough, and is gone when it ends or the tab closes. `pm.vt.card` holds the place of a card you clicked (a case study, a post) for a moment, so the next page can grow out of it; that page reads it and deletes it at once.
 
@@ -124,7 +125,7 @@ also complain to your data protection authority: in Costa Rica, the
 Open your browser's developer tools on any page:
 
 - **Application → Cookies:** empty.
-- **Application → Local storage:** empty, or only `pm.direction`, `pm.theme`, `pm.pointer`, `pm.lang`, `pm.langHint`, `pm.helped` and `pm.tips` if you used them.
+- **Application → Local storage:** empty, or only `pm.direction`, `pm.theme`, `pm.pointer`, `pm.lang`, `pm.langHint`, `pm.helped`, `pm.tips` and `pm.reading` if you used them.
 - **Network:** requests to this site, including `/api/stats` on posts, plus `static.cloudflareinsights.com`
   and `cloudflareinsights.com` unless your browser sends a privacy signal.
 
