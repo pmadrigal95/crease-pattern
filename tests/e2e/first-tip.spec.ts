@@ -52,6 +52,8 @@ test('after the first interaction it points at Inspect, without taking focus, an
 });
 
 test('on the home page the walkthrough starts on its own, quietly, and can be skipped', async ({ page }) => {
+  // The paper scene already answered (paper-scene.spec.ts covers it handing over to this help).
+  await page.addInitScript(() => localStorage.setItem('pm.paper', 'skipped'));
   await page.goto('/');
   await page.mouse.wheel(0, 120);
   await expect(page.locator(tip)).toContainText('1 of 7', ready);

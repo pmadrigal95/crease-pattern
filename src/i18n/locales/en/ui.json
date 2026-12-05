@@ -872,5 +872,64 @@
       "start": "Take the walkthrough",
       "later": "Not now"
     }
+  },
+  "paperScene": {
+    "label": "Choose your paper",
+    "title": "Choose your paper",
+    "intro": "Welcome to Crease Pattern: one portfolio on three papers. The content stays the same; the color, the texture and the figure that signs it change.",
+    "brand": "Crease Pattern",
+    "who": "Pablo Madrigal",
+    "welcome": "Hi, I'm Pablo. Before you come in, choose the paper you'd like to read my work on.",
+    "describe": "{name}. {line}",
+    "hint": {
+      "hover": "Each sheet is the crease pattern of a figure. Hover over one to fold it.",
+      "touch": "Each sheet is the crease pattern of a figure. Tap one to fold it.",
+      "swipe": "Swipe to see all three. The one in the middle folds itself."
+    },
+    "keys": {
+      "look": "to look",
+      "choose": "to choose"
+    },
+    "ask": "Keep {name}?",
+    "yes": "Yes, I'll take {figure}",
+    "take": "I'll take {figure}",
+    "no": "See the others",
+    "chosen": "You chose {name}! You can change papers any time from the Inspector.",
+    "skip": "Skip",
+    "papers": {
+      "contour-lines": {
+        "name": "Contour lines",
+        "figure": {
+          "day": "the blue morpho",
+          "night": "the red-eyed tree frog"
+        },
+        "line": {
+          "day": "Map paper, with the Irazú volcano traced every 100 metres from real elevation data. By day the blue morpho signs it.",
+          "night": "Map paper, with the Irazú volcano traced every 100 metres from real elevation data. By night the red-eyed tree frog signs it."
+        }
+      },
+      "basalt-glacier": {
+        "name": "Basalt & glacier",
+        "figure": {
+          "day": "the arctic fox",
+          "night": "the arctic fox"
+        },
+        "line": {
+          "day": "Basalt columns and glacier blue: cold, precise, high contrast. The arctic fox signs it.",
+          "night": "Basalt columns and glacier blue: cold, precise, high contrast. The arctic fox signs it."
+        }
+      },
+      "washi-asagi": {
+        "name": "Washi & asagi",
+        "figure": {
+          "day": "the crane",
+          "night": "the crane"
+        },
+        "line": {
+          "day": "Japanese paper with its fibres and the asagi blue of traditional dyes: warm, made by hand. The crane signs it.",
+          "night": "Japanese paper with its fibres and the asagi blue of traditional dyes: warm, made by hand. The crane signs it."
+        }
+      }
+    }
   }
 }
