@@ -9,6 +9,7 @@ import HomePrecrease from '../../components/site/HomePrecrease.astro';
 import WorkReadout from '../../components/site/WorkReadout.astro';
 import WorkModel from '../../components/site/WorkModel.astro';
 import HomeCases from '../../components/work/HomeCases.astro';
+import PaperScene from '../../components/site/PaperScene.astro';
 import { getProfile } from '../../lib/profile';
 import { copyFor } from '../../i18n/dictionary';
 import { fill } from '../../i18n/template';
@@ -33,6 +34,7 @@ export const getStaticPaths = localeStaticPaths;
   image={ogCardPath('home', langOf(Astro.currentLocale))}
   standalone
 >
+  <PaperScene />
   <section class="hero" aria-labelledby="hero-title" data-inspect="index#hero">
     <div class="wrap hero-grid">
       <div class="hero-text">

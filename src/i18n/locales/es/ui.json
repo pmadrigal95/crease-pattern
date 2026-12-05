@@ -204,7 +204,8 @@
     "stack": "Tecnologías",
     "elsewhere": "En otros sitios",
     "main": "Principal",
-    "home": "{name}, inicio"
+    "home": "{name}, inicio",
+    "newTab": "se abre en una pestaña nueva"
   },
   "about": {
     "title": "Ingeniero de sistemas. Arquitecto frontend.",
@@ -439,6 +440,11 @@
   "precrease": {
     "name": "Precrease",
     "tagline": "El trabajo antes de la forma.",
+    "resume": {
+      "label": "Sigue donde te quedaste:",
+      "dismiss": "Descartar",
+      "forget": "Olvidar dónde me quedé"
+    },
     "description": "Las notas de Pablo Madrigal sobre cómo se diseña y se construye software, desde la arquitectura hasta la IA, para ingenieros y para cualquiera con curiosidad por cómo funciona.",
     "nav": {
       "latest": "Recientes",
@@ -865,6 +871,65 @@
       "touch": "Haz un recorrido de un minuto, o toca Inspeccionar cuando quieras para abrir el Inspector.",
       "start": "Hacer el recorrido",
       "later": "Ahora no"
+    }
+  },
+  "paperScene": {
+    "label": "Escoge tu papel",
+    "title": "Escoge tu papel",
+    "intro": "Bienvenido a Crease Pattern: un mismo portafolio en tres papeles. El contenido no cambia; cambian el color, la textura y la figura que lo firma.",
+    "brand": "Crease Pattern",
+    "who": "Pablo Madrigal",
+    "welcome": "Hola, soy Pablo. Antes de entrar, escoge el papel en el que quieres leer mi trabajo.",
+    "describe": "{name}. {line}",
+    "hint": {
+      "hover": "Cada hoja es el patrón de pliegues de una figura. Pasa sobre una para doblarla.",
+      "touch": "Cada hoja es el patrón de pliegues de una figura. Toca una para doblarla.",
+      "swipe": "Desliza para ver las tres. La del centro se dobla sola."
+    },
+    "keys": {
+      "look": "para mirar",
+      "choose": "para escoger"
+    },
+    "ask": "¿Te quedas con {name}?",
+    "yes": "Sí, me quedo con {figure}",
+    "take": "Me quedo con {figure}",
+    "no": "Ver las otras",
+    "chosen": "¡Escogiste {name}! Puedes cambiar de papel cuando quieras desde el Inspector.",
+    "skip": "Saltar",
+    "papers": {
+      "contour-lines": {
+        "name": "Curvas de nivel",
+        "figure": {
+          "day": "la morfo azul",
+          "night": "la rana de ojos rojos"
+        },
+        "line": {
+          "day": "Papel de mapa, con el volcán Irazú trazado cada 100 metros a partir de datos reales. De día lo firma la morfo azul.",
+          "night": "Papel de mapa, con el volcán Irazú trazado cada 100 metros a partir de datos reales. De noche lo firma la rana de ojos rojos."
+        }
+      },
+      "basalt-glacier": {
+        "name": "Basalto y glaciar",
+        "figure": {
+          "day": "el zorro ártico",
+          "night": "el zorro ártico"
+        },
+        "line": {
+          "day": "Columnas de basalto y azul de hielo: frío, preciso, de alto contraste. Lo firma el zorro ártico.",
+          "night": "Columnas de basalto y azul de hielo: frío, preciso, de alto contraste. Lo firma el zorro ártico."
+        }
+      },
+      "washi-asagi": {
+        "name": "Washi y asagi",
+        "figure": {
+          "day": "la grulla",
+          "night": "la grulla"
+        },
+        "line": {
+          "day": "Papel japonés con fibras y el azul asagi de los tintes tradicionales: cálido, hecho a mano. Lo firma la grulla.",
+          "night": "Papel japonés con fibras y el azul asagi de los tintes tradicionales: cálido, hecho a mano. Lo firma la grulla."
+        }
+      }
     }
   }
 }

@@ -1,0 +1,256 @@
+/*
+ * "Choose your paper" (PaperScene.astro, paper-scene.ts): fetched with the scene, only on a first
+ * visit, and adopted as a constructed stylesheet like the coach marks' (coachmark.ts), so no
+ * page carries these rules in its HTML. Every rule sits under .paper, the scene's <dialog>.
+ */
+.paper {
+  /* The table is the page's own paper; the sheets bring their identities' colours. */
+  --stage: var(--color-bg);
+  --stage-card: var(--color-surface);
+  --stage-ink: var(--color-ink);
+  --stage-mute: var(--color-mute);
+  --stage-rule: var(--color-rule);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  grid-template-rows: auto auto 1fr auto auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--stage-ink);
+  background: radial-gradient(ellipse 60% 48% at 50% 52%, var(--stage-card), var(--stage) 75%);
+  transition: opacity var(--motion-stage) ease;
+}
+.paper[open] {
+  display: grid;
+}
+.paper::backdrop {
+  /* A scroll container, so scrolling over it never reaches the page behind (Modern Web Guidance). */
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--stage);
+}
+.paper.leaving {
+  opacity: 0;
+}
+.paper .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-3) clamp(var(--space-4), 4vw, var(--space-8));
+}
+.paper .brand {
+  font: 700 var(--size-sm) var(--font-sans);
+}
+.paper .skip {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--stage-mute);
+  font: 600 var(--size-sm) var(--font-sans);
+  cursor: pointer;
+}
+.paper .skip:hover {
+  color: var(--stage-ink);
+}
+.paper kbd {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--stage-rule);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-tag);
+  color: var(--stage-mute);
+  font: 600 var(--size-xs) var(--font-sans);
+}
+.paper .skip:focus-visible,
+.paper .slot:focus-visible,
+.paper .ask button:focus-visible {
+  outline: 2px solid var(--stage-ink);
+  outline-offset: 3px;
+}
+.paper .head {
+  padding: clamp(var(--space-1), 3vh, var(--space-8)) var(--space-4) 0;
+  text-align: center;
+}
+.paper .head h1 {
+  margin: 0;
+  font: 500 clamp(2.1rem, 5.4vw, 3.75rem) / 1.04 var(--font-serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.paper .head p {
+  max-width: 52ch;
+  margin: var(--space-3) auto 0;
+  color: var(--stage-mute);
+  font-size: clamp(1rem, 1.8vw, 1.125rem);
+  text-wrap: pretty;
+}
+.paper .row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(var(--space-1), 2.4vw, var(--space-8));
+  width: min(980px, 100%);
+  margin: auto;
+  padding: var(--space-2) var(--space-3);
+}
+.paper .dots {
+  display: none;
+}
+.paper .talk {
+  position: relative;
+  width: min(720px, calc(100vw - 24px));
+  min-height: 124px;
+  margin: var(--space-2) auto var(--space-6);
+  padding: var(--space-4) var(--space-6) var(--space-4);
+  border: 2px solid var(--stage-ink);
+  border-radius: var(--radius-sheet);
+  background: var(--stage-card);
+  box-shadow:
+    inset 0 0 0 4px var(--stage-card),
+    inset 0 0 0 5px var(--stage-rule),
+    0 24px 48px -30px #0006;
+}
+.paper .who {
+  position: absolute;
+  top: -13px;
+  left: var(--space-4);
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-tile);
+  background: var(--stage-ink);
+  color: var(--stage-card);
+  font: 700 var(--size-xs) var(--font-sans);
+}
+.paper .line {
+  min-height: 2.9em;
+  margin: 0;
+  font: 500 clamp(1.1rem, 2.1vw, 1.3rem) / 1.45 var(--font-serif);
+  text-wrap: pretty;
+}
+.paper .hint {
+  margin: var(--space-2) 0 0;
+  color: var(--stage-mute);
+  font-size: var(--size-sm);
+}
+.paper .hint[hidden],
+.paper .ask[hidden],
+.paper .no[hidden] {
+  display: none;
+}
+.paper .keys {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  margin-inline-start: var(--space-1);
+}
+@media (hover: none) {
+  .paper .keys,
+  .paper .esc {
+    display: none;
+  }
+}
+.paper .ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.paper .ask button {
+  min-height: 46px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font: 600 var(--size-md) var(--font-sans);
+  cursor: pointer;
+}
+.paper .yes {
+  border: 0;
+  background: var(--stage-ink);
+  color: var(--stage-card);
+}
+.paper .yes::before {
+  content: '▶ ';
+  font-size: 0.75em;
+}
+.paper .no {
+  border: 1px solid var(--stage-rule);
+  background: none;
+  color: var(--stage-ink);
+}
+@media (width < 600px) {
+  .paper .row {
+    display: flex;
+    gap: 0;
+    width: 100%;
+    padding: 0 18vw;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .paper .slot {
+    flex: 0 0 64vw;
+    scroll-snap-align: center;
+  }
+  .paper .stage {
+    max-height: 30vh;
+  }
+  .paper .head p {
+    font-size: var(--size-sm);
+  }
+  .paper .dots {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+    margin: 2px 0 var(--space-1);
+  }
+  .paper .dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--stage-rule);
+    transition:
+      width 0.3s ease,
+      background 0.3s ease;
+  }
+  .paper .dots i[aria-current='true'] {
+    width: 20px;
+    border-radius: var(--radius-tag);
+    background: var(--stage-ink);
+  }
+  .paper .talk {
+    min-height: 0;
+    margin-bottom: var(--space-3);
+    padding: var(--space-4) var(--space-3) var(--space-3);
+  }
+  .paper .line {
+    min-height: 0;
+    font-size: 1.05rem;
+  }
+  .paper .ask .yes {
+    width: 100%;
+  }
+}
+@media (height < 640px) {
+  .paper .head p {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper,
+  .paper .slot,
+  .paper .mat,
+  .paper .sheet use {
+    transition-duration: 0.01s;
+  }
+  .paper .burst {
+    display: none;
+  }
+}

@@ -19,7 +19,7 @@ jobs:
     # Pinned, not ubuntu-latest: the image moved to 26.04, where Playwright's system packages
     # failed to install. Moving to a new image is a reviewed change, not a surprise.
     runs-on: ubuntu-24.04
-    # A run takes about 12 minutes. Without a limit, a hung step holds the runner for GitHub's
+    # A full run takes about 16 minutes; the content lane about 5. Without a limit, a hung step holds the runner for GitHub's
     # default of 6 hours (PR #119 did).
     timeout-minutes: 30
     steps:
@@ -35,6 +35,14 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
+
+      # A pull request that only changes Precrease posts takes the content lane (scripts/ci-lane.ts):
+      # the steps marked "full lane" below are skipped, and run on the push to development and main.
+      - name: Lane (content or full)
+        id: lane
+        run: node scripts/ci-lane.ts >> "$GITHUB_OUTPUT"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
 
       - run: pnpm install --frozen-lockfile
       # Generated sources (tokens CSS, Inspector manifest) the type check and tests read.
@@ -62,12 +70,20 @@ jobs:
       - name: JavaScript budgets (page and on-demand, Brotli)
         run: pnpm check:budgets
 
-      - name: Accessibility (axe in every identity and theme)
+      - name: Accessibility (axe in every identity and theme) · full lane
+        if: steps.lane.outputs.lane == 'full'
         run: |
           pnpm exec playwright install --with-deps chromium webkit
           pnpm test:e2e
 
-      - name: Lighthouse budgets
+      - name: Posts (Precrease end to end, feeds and cards, axe on every post) · content lane
+        if: steps.lane.outputs.lane == 'content'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test --project=chromium tests/e2e/precrease- tests/e2e/posts-a11y tests/e2e/i18n tests/e2e/og tests/e2e/external-links
+
+      - name: Lighthouse budgets · full lane
+        if: steps.lane.outputs.lane == 'full'
         run: pnpm lighthouse
 
       # Last, because it rebuilds dist/ as a preview (drafts included): interactive essays run
@@ -75,7 +91,8 @@ jobs:
       # Lighthouse audits the route. Accessibility and best practices must score 100; speed is
       # reported as warnings until this runner has measured it (lighthouserc.essay.json). Reports
       # stay on the runner: a public upload would show the draft before it is out.
-      - name: Interactive essays (preview build, end to end, budget, Lighthouse)
+      - name: Interactive essays (preview build, end to end, budget, Lighthouse) · full lane
+        if: steps.lane.outputs.lane == 'full'
         run: |
           pnpm test:e2e:essay
           pnpm check:budgets

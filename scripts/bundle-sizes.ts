@@ -34,7 +34,7 @@ export const toKb = (bytes: number): number => Math.round((bytes / 1024) * 10) /
  * only on capable devices. A new lazily loaded feature is one row here and one budget.
  */
 /** The 3D scenes' entries: every other group stops at them. */
-const SCENE_ENTRIES = /^(scene3d|work3d|changelog3d|hero3d|scene3d-support)\./;
+const SCENE_ENTRIES = /^(scene3d|work3d|changelog3d|hero3d|scene3d-support|paper3d)\./;
 
 const OWN_BUDGETS = [
   { group: 'workModel', entries: /^work-model\./, after: [] },
@@ -51,6 +51,8 @@ const OWN_BUDGETS = [
   /** The hero's pointer effects and what they share. */
   { group: 'heroPointer', entries: /^(hero-pointer|pointer-(layer|surface|ink))\./, after: [] },
   { group: 'walkthrough', entries: /^(walkthrough|walkthrough-strings|coachmark|first-tip)\./, after: [] },
+  /** The home page's first-visit scene (PaperScene.astro), loaded only when it will show. */
+  { group: 'paperScene', entries: /^paper-scene\./, after: ['walkthrough'] },
 ] as const satisfies readonly { group: string; entries: RegExp; after: readonly string[] }[];
 
 type OwnGroup = (typeof OWN_BUDGETS)[number]['group'];

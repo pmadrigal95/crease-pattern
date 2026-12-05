@@ -15,3 +15,9 @@ overrides:
   # that this project never fetches) has a denial-of-service advisory fixed in 6.2.4; get-uri still
   # asks for ^5, so Dependabot can't lift it. Pin it here.
   'basic-ftp@<6.2.4': ^6.2.4
+  # ws 8.x before 8.23.0 (wrangler → miniflare, and Lighthouse CI → puppeteer-core; development only)
+  # has a memory-exhaustion advisory fixed in 8.23.0; their ranges lag behind, so pin it here.
+  'ws@>=8 <8.23.0': ^8.23.0
+  # fflate 0.7.x before 0.7.5 (satori, which draws the preview cards at build time) can loop forever
+  # on a malformed ZIP64 archive; it never reads one here, but the fix is a patch release. Pin it.
+  'fflate@>=0.7.0 <0.7.5': ^0.7.5
