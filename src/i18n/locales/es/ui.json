@@ -440,6 +440,11 @@
   "precrease": {
     "name": "Precrease",
     "tagline": "El trabajo antes de la forma.",
+    "resume": {
+      "label": "Sigue donde te quedaste:",
+      "dismiss": "Descartar",
+      "forget": "Olvidar dónde me quedé"
+    },
     "description": "Las notas de Pablo Madrigal sobre cómo se diseña y se construye software, desde la arquitectura hasta la IA, para ingenieros y para cualquiera con curiosidad por cómo funciona.",
     "nav": {
       "latest": "Recientes",

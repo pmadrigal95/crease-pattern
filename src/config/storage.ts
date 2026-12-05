@@ -26,6 +26,8 @@ export const LocalKey = {
   Helped: 'pm.helped',
   /** The first-visit tip, once shown. */
   Tips: 'pm.tips',
+  /** The section of each post a reader left halfway, to offer it next time (PostResume.astro). */
+  Reading: 'pm.reading',
 } as const;
 
 /** sessionStorage: gone when the tab closes. */
