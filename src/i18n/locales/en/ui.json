@@ -896,6 +896,12 @@
     "no": "See the others",
     "chosen": "You chose {name}! You can change papers any time from the Inspector.",
     "skip": "Skip",
+    "invite": {
+      "label": "Choose your paper",
+      "title": "Choose your paper",
+      "body": "This portfolio comes on three papers. See which one you like best.",
+      "dismiss": "No thanks"
+    },
     "papers": {
       "contour-lines": {
         "name": "Contour lines",

@@ -896,6 +896,12 @@
     "no": "Ver las otras",
     "chosen": "¡Escogiste {name}! Puedes cambiar de papel cuando quieras desde el Inspector.",
     "skip": "Saltar",
+    "invite": {
+      "label": "Escoge tu papel",
+      "title": "Escoge tu papel",
+      "body": "Este portafolio viene en tres papeles. Mira cuál te gusta más.",
+      "dismiss": "No, gracias"
+    },
     "papers": {
       "contour-lines": {
         "name": "Curvas de nivel",

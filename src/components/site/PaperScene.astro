@@ -4,11 +4,13 @@
  * sheets lie open on a table, each the real crease pattern of its identity's figure; looking at one
  * folds it into the figure, and choosing one floods the page with that identity.
  *
- * Only on the home page, only on a first visit (no pm.paper, pm.direction or pm.tips yet), and never
- * when the link points somewhere in the page. The markup waits in a <template>, so the page paints
- * and is measured without it, and the scene's code loads only when it will show
- * (paper-scene.ts; the figures fold in 3D on a device that can run it, paper3d.ts, and as the
- * sprite's two drawings everywhere else). Skip, Esc or a choice answers it for good (pm.paper).
+ * The visitor opens it: a first visit to the home page gets a quiet invitation in a corner, never a
+ * dialog over what they came to read. Only on the home page, only on a first visit (no pm.paper,
+ * pm.direction or pm.tips yet), and never when the link points somewhere in the page. The scene's
+ * markup waits in a <template> and its code loads on the first press (paper-scene.ts; the figures
+ * fold in 3D on a device that can run it, paper3d.ts, and as the sprite's two drawings everywhere
+ * else), so the page paints and is measured without it. "No thanks", Skip, Esc or a choice answers
+ * it for good (pm.paper).
  */
 import tokens from '../../generated/tokens.json';
 import { mixOklab } from '../../../scripts/oklab';
@@ -43,6 +45,13 @@ const palette = (id: VisualDirection, theme: 'light' | 'dark') => {
     dark: theme === 'light' ? c.ink : c.bg,
   };
 };
+/** The three papers fanned out on the invitation, in each identity's own colours. */
+const fan = allVisualDirections.map((id, i) => ({
+  id,
+  turn: (i - 1) * 16,
+  light: palette(id, 'light'),
+  dark: palette(id, 'dark'),
+}));
 const strings = {
   ...t,
   papers: allVisualDirections.map((id) => ({
@@ -53,8 +62,63 @@ const strings = {
 };
 ---
 
+<aside class="paper-invite" aria-label={t.invite.label} data-paper-invite hidden>
+  <button type="button" class="open" aria-haspopup="dialog" data-invite-open>
+    <svg class="fan" viewBox="-20 -22 40 40" aria-hidden="true" focusable="false">
+      {(['light', 'dark'] as const).map((mode) => (
+        <g class={mode}>
+          {fan.map((f) => (
+            <g transform={`rotate(${f.turn} 0 14)`}>
+              <rect
+                x="-9"
+                y="-16"
+                width="18"
+                height="24"
+                rx="1.5"
+                fill={f[mode].paper}
+                stroke={f[mode].rule}
+                stroke-width="0.6"
+              />
+              <path d="M9 -16 L1 -16 L9 -8 Z" fill={f[mode].accentUi} />
+              <path
+                d="M-9 8 L9 -16 M-9 -16 L9 8"
+                stroke={f[mode].rule}
+                stroke-width="0.4"
+                stroke-dasharray="1.2 1"
+              />
+            </g>
+          ))}
+        </g>
+      ))}
+    </svg>
+    <span class="words">
+      <span class="title">{t.invite.title}</span>
+      <span class="body">{t.invite.body}</span>
+    </span>
+    <span class="go" aria-hidden="true">
+      →
+    </span>
+  </button>
+  <button
+    type="button"
+    class="later"
+    aria-label={t.invite.dismiss}
+    title={t.invite.dismiss}
+    data-invite-later
+  >
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M4 4l8 8M12 4l-8 8" />
+    </svg>
+  </button>
+</aside>
+
 <template data-paper-scene data-strings={JSON.stringify(strings)}>
-  <dialog class="paper" aria-labelledby="paper-title" aria-describedby="paper-intro" data-phase="look">
+  <dialog class="paper-scene" aria-labelledby="paper-title" aria-describedby="paper-intro" data-phase="look">
+    <div class="table" aria-hidden="true">
+      {allVisualDirections.map((id) => (
+        <i data-for={id} />
+      ))}
+    </div>
     <div class="top">
       <span class="brand">{t.brand}</span>
       <button type="button" class="skip" data-skip>
@@ -98,51 +162,254 @@ const strings = {
     </div>
     <div class="talk">
       <span class="who">{t.who}</span>
-      <p class="line" aria-hidden="true" data-line></p>
+      <div class="say" aria-hidden="true" data-say>
+        <p class="line" data-line></p>
+      </div>
       <p class="sr-only" aria-live="polite" data-live></p>
-      <p class="hint" data-hint-row>
-        <span data-hint></span>
-        <span class="keys" aria-hidden="true">
-          <kbd>←</kbd>
-          <kbd>→</kbd>
-          {t.keys.look}, <kbd>Enter</kbd>
-          {t.keys.choose}
-        </span>
-      </p>
-      <div class="ask" data-ask hidden>
-        <button type="button" class="yes" data-yes></button>
-        <button type="button" class="no" data-no>
-          {t.no}
-        </button>
+      <div class="act">
+        <p class="hint" data-hint-row>
+          <span data-hint></span>
+          <span class="keys" aria-hidden="true">
+            <kbd>←</kbd>
+            <kbd>→</kbd>
+            {t.keys.look}, <kbd>Enter</kbd>
+            {t.keys.choose}
+          </span>
+        </p>
+        <div class="ask" data-ask hidden>
+          <button type="button" class="yes" data-yes></button>
+          <button type="button" class="no" data-no>
+            {t.no}
+          </button>
+        </div>
       </div>
     </div>
   </dialog>
 </template>
 
 <script>
-  // The decision alone, self-contained: the scene's code loads only for a first visit, and only
-  // once the page has loaded and settled (as the first-visit help does, masthead.ts), so the page
-  // paints and is measured on its own: the welcome is not part of loading it.
-  // Meanwhile the template says the scene is coming, so the first-visit help waits for it.
-  const idle = (run: () => void) =>
-    'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 300);
-  const show = (template: HTMLElement) =>
-    import('./paper-scene')
-      .then((m) => m.openPaperScene())
-      // If the scene can't load, the page simply stays as it is.
-      .catch(() => undefined)
-      .finally(() => delete template.dataset.pending);
+  // The decision alone, self-contained. A first visit to the home page gets the invitation once the
+  // page has loaded: a card in a corner, which takes no focus and covers nothing the visitor reads,
+  // and tucks away while they read further down. The scene opens only when they press it, so it
+  // never pulls anyone out of what they were doing, and its code loads only then (hovering or
+  // focusing the invitation starts the download early). While the invitation is out, or the scene
+  // on its way, the first-visit help waits (first-tip.ts).
+  const remember = () => {
+    try {
+      localStorage.setItem('pm.paper', 'skipped');
+    } catch {
+      // Storage blocked: the answer holds for this page only.
+    }
+  };
+  const load = () => import('./paper-scene');
+  const offer = (invite: HTMLElement, template: HTMLElement) => {
+    const open = invite.querySelector<HTMLButtonElement>('[data-invite-open]')!;
+    const later = invite.querySelector<HTMLButtonElement>('[data-invite-later]')!;
+    invite.hidden = false;
+    const warm = () => void load().catch(() => undefined);
+    open.addEventListener('pointerenter', warm, { once: true });
+    open.addEventListener('focus', warm, { once: true });
+    open.addEventListener('click', () => {
+      if (template.dataset.pending !== undefined) return;
+      template.dataset.pending = '';
+      void load()
+        .then((m) => m.openPaperScene())
+        // If the scene can't load, the page and the invitation simply stay as they are.
+        .catch(() => undefined)
+        .finally(() => delete template.dataset.pending);
+    });
+    later.addEventListener('click', () => {
+      remember();
+      invite.classList.add('gone');
+      setTimeout(() => invite.remove(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300);
+      setTimeout(() => void import('./first-tip').then((m) => m.showFirstHelp()), 1200);
+    });
+    // Out of the way while the visitor reads past the top of the page; back when they return.
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+    new IntersectionObserver(([entry]) => {
+      const away = !entry!.isIntersecting;
+      invite.classList.toggle('tucked', away);
+      invite.inert = away;
+    }).observe(hero);
+  };
   try {
     const answered = ['pm.paper', 'pm.direction', 'pm.tips'].some((k) => localStorage.getItem(k) !== null);
     const walking = sessionStorage.getItem('pm.walkthrough') !== null;
     const template = document.querySelector<HTMLElement>('template[data-paper-scene]');
-    if (template && !answered && !walking && !location.hash && !location.search.includes('inspect')) {
-      template.dataset.pending = '';
-      const open = () => setTimeout(() => idle(() => void show(template)), 4000);
-      if (document.readyState === 'complete') open();
-      else addEventListener('load', open, { once: true });
-    }
+    const invite = document.querySelector<HTMLElement>('[data-paper-invite]');
+    if (
+      template &&
+      invite &&
+      !answered &&
+      !walking &&
+      !location.hash &&
+      !location.search.includes('inspect')
+    ) {
+      if (document.readyState === 'complete') offer(invite, template);
+      else addEventListener('load', () => offer(invite, template), { once: true });
+    } else invite?.remove();
   } catch {
-    // Storage blocked: the scene can't be remembered, so it doesn't show.
+    // Storage blocked: the scene can't be remembered, so it isn't offered.
+    document.querySelector('[data-paper-invite]')?.remove();
   }
 </script>
+
+<style>
+  /* The invitation: a small sheet resting in the corner, in the page's own paper. */
+  .paper-invite {
+    position: fixed;
+    right: max(var(--space-6), env(safe-area-inset-right));
+    bottom: max(var(--space-6), env(safe-area-inset-bottom));
+    z-index: 25;
+    display: flex;
+    align-items: stretch;
+    width: min(380px, calc(100vw - 2 * var(--space-6)));
+    border-radius: var(--radius-sheet);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow:
+      inset 0 0 0 1px var(--color-rule),
+      0 18px 40px -22px rgb(0 0 0 / 0.5);
+    animation: invite-in 0.7s var(--motion-ease-out) 0.2s both;
+    transition:
+      translate 0.45s var(--motion-ease-out),
+      opacity 0.3s ease;
+  }
+  .paper-invite[hidden] {
+    display: none;
+  }
+  .paper-invite.tucked,
+  .paper-invite.gone {
+    translate: 0 calc(100% + var(--space-8));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .open {
+    display: flex;
+    flex: 1;
+    gap: var(--space-3);
+    align-items: center;
+    min-height: 64px;
+    padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-sheet) 0 0 var(--radius-sheet);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .fan {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    overflow: visible;
+    transition: rotate 0.45s var(--motion-ease-out);
+  }
+  .fan .dark {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .fan .dark {
+    display: inline;
+  }
+  :global(:root[data-theme='dark']) .fan .light {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .fan .dark {
+      display: inline;
+    }
+    :global(:root:not([data-theme='light'])) .fan .light {
+      display: none;
+    }
+  }
+  .words {
+    display: grid;
+    gap: 2px;
+  }
+  .title {
+    font: 500 var(--size-md) / 1.2 var(--font-serif);
+  }
+  .body {
+    color: var(--color-mute);
+    font-size: var(--size-xs);
+    line-height: 1.35;
+  }
+  .go {
+    margin-inline-start: auto;
+    color: var(--color-accent-ui);
+    font-weight: 700;
+    transition: translate 0.3s var(--motion-ease-out);
+  }
+  .later {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    border: 0;
+    border-inline-start: 1px solid var(--color-rule);
+    border-radius: 0 var(--radius-sheet) var(--radius-sheet) 0;
+    background: none;
+    color: var(--color-mute);
+    cursor: pointer;
+  }
+  .later svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .open:focus-visible,
+  .later:focus-visible {
+    outline: 2px solid var(--color-accent-ui);
+    outline-offset: -4px;
+  }
+  @media (hover: hover) {
+    .open:hover .fan {
+      rotate: -6deg;
+    }
+    .open:hover .go {
+      translate: 3px 0;
+    }
+    .later:hover {
+      color: var(--color-ink);
+    }
+  }
+  /* Phones: clear of the round search button in the other corner (masthead.css). */
+  @media (width < 720px) {
+    .paper-invite {
+      right: auto;
+      left: max(var(--space-3), env(safe-area-inset-left));
+      bottom: max(var(--space-4), env(safe-area-inset-bottom));
+      width: calc(100vw - var(--space-3) - var(--space-4) - 52px - var(--space-3));
+    }
+    .open {
+      gap: var(--space-2);
+      min-height: 52px;
+      padding: var(--space-2);
+    }
+    .fan {
+      width: 36px;
+      height: 36px;
+    }
+    .body,
+    .go {
+      display: none;
+    }
+  }
+  @keyframes invite-in {
+    from {
+      translate: 0 var(--space-6);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .paper-invite {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>
