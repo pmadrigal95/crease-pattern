@@ -61,6 +61,16 @@ test('Esc skips it for good, keeping the identity', async ({ page }) => {
   await notComing(page);
 });
 
+test('if the browser closes it on its own, that counts as a skip and the scene is cleared away', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await opened(page);
+  await page.evaluate(() => document.querySelector<HTMLDialogElement>('dialog.paper')!.close());
+  await expect(page.locator('dialog.paper')).toHaveCount(0);
+  expect(await stored(page, 'pm.paper')).toBe('skipped');
+});
+
 test('looking describes a paper, choosing asks once, and Yes switches the site to it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
