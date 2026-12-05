@@ -31,3 +31,14 @@ Posts also needed a way to go out on a set day without someone merging at that m
   revisit; until then, there is nothing to maintain.
 - A scheduled post must be merged to `main` before its date. Merged early, it waits in the repository; the
   daily run publishes it.
+
+## Update (2026-12-04): a fast lane for posts
+
+A post's pull request waited for the whole CI run (about 16 minutes), most of it for checks that can't break
+when only words change. Now `scripts/ci-lane.ts` sends a pull request that only changes posts with no imports
+through a content lane of about 5 minutes: format, types, content checks, build, budgets, the Precrease end-to-end
+tests and axe on every post (`tests/e2e/posts-a11y.spec.ts`). An interactive essay imports components, so it takes
+the full lane. The full suite still runs on every push to `development` and `main`.
+
+A post's pull request may target `main` directly: with a future `date` it waits there, and the daily run
+publishes it. `main` is merged back into `development` with the next release.
