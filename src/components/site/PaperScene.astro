@@ -4,19 +4,21 @@
  * sheets lie open on a table, each the real crease pattern of its identity's figure; looking at one
  * folds it into the figure, and choosing one floods the page with that identity.
  *
- * Only on the home page, only on a first visit (no pm.paper, pm.direction or pm.tips yet), and never
- * when the link points somewhere in the page. The markup waits in a <template>, so the page paints
- * and is measured without it, and the scene's code loads only when it will show
- * (paper-scene.ts; the figures fold in 3D on a device that can run it, paper3d.ts, and as the
- * sprite's two drawings everywhere else). Skip, Esc or a choice answers it for good (pm.paper).
+ * The visitor opens it: a first visit to the home page gets a quiet invitation in a corner, never a
+ * dialog over what they came to read. Only on the home page, only on a first visit (no pm.paper,
+ * pm.direction or pm.tips yet), and never when the link points somewhere in the page. The scene's
+ * markup waits in a <template> and its code loads on the first press (paper-scene.ts; the figures
+ * fold in 3D on a device that can run it, paper3d.ts, and as the sprite's two drawings everywhere
+ * else), so the page paints and is measured without it. "No thanks", Skip, Esc or a choice answers
+ * it for good (pm.paper).
  */
-import tokens from '../../generated/tokens.json';
-import { mixOklab } from '../../../scripts/oklab';
 import { copyFor } from '../../i18n/dictionary';
 import { spriteHref } from '../../lib/origami/sprite';
 import { VIEWBOX } from '../../lib/origami/marks';
 import type { ModelId } from '../../lib/origami/models';
 import { allVisualDirections, type VisualDirection } from '../../config/visual-direction';
+import PaperInvite from './PaperInvite.astro';
+import { paletteOf } from './paper-palette';
 
 const t = copyFor(Astro.currentLocale).paperScene;
 /** Each identity's figure; Contour lines has a morpho by day and a frog by night (marks.ts). */
@@ -29,32 +31,25 @@ const figuresOf = {
   'washi-asagi': [{ model: 'crane', when: 'any' }],
 } as const satisfies Record<VisualDirection, readonly { model: ModelId; when: 'day' | 'night' | 'any' }[]>;
 
-/** Each identity's colours, light and dark, for the sheet that shows it (set from the script). */
-const palette = (id: VisualDirection, theme: 'light' | 'dark') => {
-  const c = tokens.directions[id][theme];
-  return {
-    bg: c.bg,
-    surface: c.surface,
-    ink: c.ink,
-    rule: c.rule,
-    accent: c.accent,
-    accentUi: c['accent-ui'],
-    paper: theme === 'light' ? c.surface : mixOklab(c.ink, c.surface, 0.9),
-    dark: theme === 'light' ? c.ink : c.bg,
-  };
-};
 const strings = {
   ...t,
   papers: allVisualDirections.map((id) => ({
     id,
     ...t.papers[id],
-    colors: { light: palette(id, 'light'), dark: palette(id, 'dark') },
+    colors: { light: paletteOf(id, 'light'), dark: paletteOf(id, 'dark') },
   })),
 };
 ---
 
+<PaperInvite />
+
 <template data-paper-scene data-strings={JSON.stringify(strings)}>
-  <dialog class="paper" aria-labelledby="paper-title" aria-describedby="paper-intro" data-phase="look">
+  <dialog class="paper-scene" aria-labelledby="paper-title" aria-describedby="paper-intro" data-phase="look">
+    <div class="table" aria-hidden="true">
+      {allVisualDirections.map((id) => (
+        <i data-for={id} />
+      ))}
+    </div>
     <div class="top">
       <span class="brand">{t.brand}</span>
       <button type="button" class="skip" data-skip>
@@ -98,51 +93,106 @@ const strings = {
     </div>
     <div class="talk">
       <span class="who">{t.who}</span>
-      <p class="line" aria-hidden="true" data-line></p>
+      <div class="say" aria-hidden="true" data-say>
+        <p class="line" data-line></p>
+      </div>
       <p class="sr-only" aria-live="polite" data-live></p>
-      <p class="hint" data-hint-row>
-        <span data-hint></span>
-        <span class="keys" aria-hidden="true">
-          <kbd>←</kbd>
-          <kbd>→</kbd>
-          {t.keys.look}, <kbd>Enter</kbd>
-          {t.keys.choose}
-        </span>
-      </p>
-      <div class="ask" data-ask hidden>
-        <button type="button" class="yes" data-yes></button>
-        <button type="button" class="no" data-no>
-          {t.no}
-        </button>
+      <div class="act">
+        <p class="hint" data-hint-row>
+          <span data-hint></span>
+          <span class="keys" aria-hidden="true">
+            <kbd>←</kbd>
+            <kbd>→</kbd>
+            {t.keys.look}, <kbd>Enter</kbd>
+            {t.keys.choose}
+          </span>
+        </p>
+        <div class="ask" data-ask hidden>
+          <button type="button" class="yes" data-yes></button>
+          <button type="button" class="no" data-no>
+            {t.no}
+          </button>
+        </div>
       </div>
     </div>
   </dialog>
 </template>
 
 <script>
-  // The decision alone, self-contained: the scene's code loads only for a first visit, and only
-  // once the page has loaded and settled (as the first-visit help does, masthead.ts), so the page
-  // paints and is measured on its own: the welcome is not part of loading it.
-  // Meanwhile the template says the scene is coming, so the first-visit help waits for it.
-  const idle = (run: () => void) =>
-    'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 300);
-  const show = (template: HTMLElement) =>
-    import('./paper-scene')
-      .then((m) => m.openPaperScene())
-      // If the scene can't load, the page simply stays as it is.
-      .catch(() => undefined)
-      .finally(() => delete template.dataset.pending);
+  // The decision alone, self-contained. A first visit to the home page gets the invitation once the
+  // page has loaded: a card in a corner, which takes no focus and covers nothing the visitor reads,
+  // and tucks away while they read further down. The scene opens only when they press it, so it
+  // never pulls anyone out of what they were doing, and its code loads only then (hovering or
+  // focusing the invitation starts the download early). While the invitation is out, or the scene
+  // on its way, the first-visit help waits (first-tip.ts).
+  const remember = () => {
+    try {
+      localStorage.setItem('pm.paper', 'skipped');
+    } catch {
+      // Storage blocked: the answer holds for this page only.
+    }
+  };
+  const load = () => import('./paper-scene');
+  const offer = (invite: HTMLElement, template: HTMLElement) => {
+    const open = invite.querySelector<HTMLButtonElement>('[data-invite-open]')!;
+    const later = invite.querySelector<HTMLButtonElement>('[data-invite-later]')!;
+    invite.hidden = false;
+    const warm = () => void load().catch(() => undefined);
+    open.addEventListener('pointerenter', warm, { once: true });
+    open.addEventListener('focus', warm, { once: true });
+    open.addEventListener('click', () => {
+      if (template.dataset.pending !== undefined) return;
+      template.dataset.pending = '';
+      void load()
+        .then((m) => m.openPaperScene())
+        // If the scene can't load, the page and the invitation simply stay as they are.
+        .catch(() => undefined)
+        .finally(() => delete template.dataset.pending);
+    });
+    later.addEventListener('click', () => {
+      remember();
+      // It slides away, then leaves the page: after its longest transition (the motion tokens in its
+      // CSS), at once with reduced motion. Not on transitionend, which the entrance animation, still
+      // holding the same properties, can keep from ever firing.
+      invite.classList.add('gone');
+      const slide = Math.max(
+        ...getComputedStyle(invite)
+          .transitionDuration.split(',')
+          .map((d) => parseFloat(d) * (d.trim().endsWith('ms') ? 1 : 1000)),
+      );
+      setTimeout(() => invite.remove(), slide);
+      setTimeout(() => void import('./first-tip').then((m) => m.showFirstHelp()), 1200);
+    });
+    // Out of the way while the visitor reads past the top of the page; back when they return.
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+    const reading = new IntersectionObserver(([entry]) => {
+      // Answered (No thanks, or the scene's leaving): nothing left to tuck away.
+      if (!invite.isConnected) return reading.disconnect();
+      const away = !entry!.isIntersecting;
+      invite.classList.toggle('tucked', away);
+      invite.inert = away;
+    });
+    reading.observe(hero);
+  };
   try {
     const answered = ['pm.paper', 'pm.direction', 'pm.tips'].some((k) => localStorage.getItem(k) !== null);
     const walking = sessionStorage.getItem('pm.walkthrough') !== null;
     const template = document.querySelector<HTMLElement>('template[data-paper-scene]');
-    if (template && !answered && !walking && !location.hash && !location.search.includes('inspect')) {
-      template.dataset.pending = '';
-      const open = () => setTimeout(() => idle(() => void show(template)), 4000);
-      if (document.readyState === 'complete') open();
-      else addEventListener('load', open, { once: true });
-    }
+    const invite = document.querySelector<HTMLElement>('[data-paper-invite]');
+    if (
+      template &&
+      invite &&
+      !answered &&
+      !walking &&
+      !location.hash &&
+      !location.search.includes('inspect')
+    ) {
+      if (document.readyState === 'complete') offer(invite, template);
+      else addEventListener('load', () => offer(invite, template), { once: true });
+    } else invite?.remove();
   } catch {
-    // Storage blocked: the scene can't be remembered, so it doesn't show.
+    // Storage blocked: the scene can't be remembered, so it isn't offered.
+    document.querySelector('[data-paper-invite]')?.remove();
   }
 </script>

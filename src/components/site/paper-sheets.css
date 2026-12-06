@@ -3,7 +3,7 @@
  * paper mat, the sprite's open and folded drawings, the 3D canvas, and the confetti of the reveal.
  * Fetched with the scene and adopted with it (paper-scene.ts).
  */
-.paper .slot {
+.paper-scene .slot {
   position: relative;
   isolation: isolate;
   display: grid;
@@ -21,7 +21,7 @@
     scale 0.8s var(--motion-ease-out),
     opacity 0.5s ease;
 }
-.paper .slot::before {
+.paper-scene .slot::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -34,10 +34,10 @@
   opacity: 0;
   transition: opacity 0.4s ease;
 }
-.paper .slot[aria-checked='true']::before {
+.paper-scene .slot[aria-checked='true']::before {
   opacity: 1;
 }
-.paper .stage {
+.paper-scene .stage {
   position: relative;
   display: block;
   width: 100%;
@@ -45,7 +45,7 @@
   aspect-ratio: 1;
   perspective: 600px;
 }
-.paper .stage::after {
+.paper-scene .stage::after {
   content: '';
   position: absolute;
   left: 18%;
@@ -57,7 +57,7 @@
   background: radial-gradient(closest-side, #0003, transparent);
 }
 /* The identity's paper: seen from above while the sheet is open, the figure's floor once folded. */
-.paper .mat {
+.paper-scene .mat {
   position: absolute;
   inset: 14%;
   border-radius: var(--radius-control);
@@ -70,7 +70,7 @@
     transform 0.9s var(--motion-ease-out),
     opacity 0.6s ease;
 }
-.paper .mat::after {
+.paper-scene .mat::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -78,96 +78,106 @@
   opacity: 0.55;
   mask: var(--paper-texture) center / 180% no-repeat;
 }
-.paper [data-id='contour-lines'] .mat {
+.paper-scene [data-id='contour-lines'] .mat {
   --paper-texture: url('/textures/contours.svg');
 }
-.paper [data-id='basalt-glacier'] .mat {
+.paper-scene [data-id='basalt-glacier'] .mat {
   --paper-texture: url('/textures/basalt.svg');
 }
-.paper [data-id='washi-asagi'] .mat {
+.paper-scene [data-id='washi-asagi'] .mat {
   --paper-texture: url('/textures/washi.svg');
 }
-.paper .slot[aria-checked='true'] .mat {
+.paper-scene .slot[aria-checked='true'] .mat {
   transform: translateY(18%) rotateX(68deg) scale(0.95);
 }
-.paper .slot.chosen .mat {
+.paper-scene .slot.chosen .mat {
   opacity: 0;
 }
 /* Without 3D: the sprite's two drawings, open and folded. */
-.paper .sheet {
+.paper-scene .sheet {
   position: absolute;
   inset: 18%;
   width: 64%;
   height: 64%;
   overflow: visible;
 }
-.paper .sheet use {
+.paper-scene .sheet use {
   transition:
     opacity 0.5s ease,
     transform 0.6s var(--motion-ease-out);
   transform-origin: 50% 70%;
 }
-.paper .sheet .folded {
+.paper-scene .sheet .folded {
   opacity: 0;
   transform: scale(0.6);
 }
-.paper .slot[aria-checked='true'] .sheet .flat {
+.paper-scene .slot[aria-checked='true'] .sheet .flat {
   opacity: 0;
   transform: scale(1.2);
 }
-.paper .slot[aria-checked='true'] .sheet .folded {
+.paper-scene .slot[aria-checked='true'] .sheet .folded {
   opacity: 1;
   transform: translateY(-12%) scale(1.15);
 }
 /* Day and night figures (Contour lines): the theme's selector pair, as in origami.css. */
-.paper .night {
+.paper-scene .night {
   display: none;
 }
-:root[data-theme='dark'] .paper .night {
+:root[data-theme='dark'] .paper-scene .night {
   display: inline;
 }
-:root[data-theme='dark'] .paper .day {
+:root[data-theme='dark'] .paper-scene .day {
   display: none;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .paper .night {
+  :root:not([data-theme='light']) .paper-scene .night {
     display: inline;
   }
-  :root:not([data-theme='light']) .paper .day {
+  :root:not([data-theme='light']) .paper-scene .day {
     display: none;
   }
 }
-.paper .stage canvas {
+.paper-scene .stage canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.paper .stage:has(canvas) .sheet {
+.paper-scene .stage:has(canvas) .sheet {
   display: none;
 }
-.paper .name {
+.paper-scene .name {
   font: 700 clamp(0.95rem, 1.8vw, 1.125rem) var(--font-sans);
 }
-.paper .fig {
+.paper-scene .fig {
   color: var(--stage-mute);
   font-size: var(--size-sm);
 }
-.paper[data-phase='reveal'] .slot:not(.chosen) {
+.paper-scene[data-phase='reveal'] .slot:not(.chosen) {
   opacity: 0;
   scale: 0.85;
 }
-.paper .slot.chosen {
+/*
+ * The chosen sheet leaves the row for the middle of the screen: fixed where it stood (the script
+ * sets its box and leaves a spacer in its place), so no scrolling row clips it on a phone, then
+ * moved and grown to fit the screen.
+ */
+.paper-scene .slot.chosen {
+  position: fixed;
   z-index: 3;
+  margin: 0;
 }
-.paper .slot.chosen::before,
-.paper .slot.chosen .name,
-.paper .slot.chosen .fig {
+.paper-scene .spacer {
+  flex: none;
+}
+.paper-scene .slot.chosen::before,
+.paper-scene .slot.chosen .name,
+.paper-scene .slot.chosen .fig {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
 
-.paper .burst {
+.paper-scene .burst {
   position: absolute;
   top: 45%;
   left: 50%;
@@ -175,7 +185,7 @@
   height: 0;
   pointer-events: none;
 }
-.paper .burst i {
+.paper-scene .burst i {
   position: absolute;
   width: 12px;
   height: 12px;
@@ -186,7 +196,7 @@
   rotate: var(--a);
   animation: piece 1.1s cubic-bezier(0.15, 0.6, 0.3, 1) forwards;
 }
-.paper .burst i:nth-child(3n) {
+.paper-scene .burst i:nth-child(3n) {
   border: 0;
   background: var(--color-accent-ui);
 }
@@ -201,4 +211,14 @@
   }
 }
 
-/* A phone: a carousel, and the sheet in the middle folds itself. */
+/* Coming in: the sheets are laid on the table one after another. */
+.paper-scene.arriving .slot {
+  opacity: 0;
+  translate: 0 var(--space-6);
+}
+.paper-scene.laying .slot:nth-child(2) {
+  transition-delay: 80ms;
+}
+.paper-scene.laying .slot:nth-child(3) {
+  transition-delay: 160ms;
+}

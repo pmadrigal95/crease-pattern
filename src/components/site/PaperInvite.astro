@@ -1,0 +1,229 @@
+---
+/**
+ * The invitation to "Choose your paper" (PaperScene.astro): a small sheet resting in a corner of the
+ * home page on a first visit, the three papers fanned out in their own colours. It takes no focus
+ * and covers nothing the visitor reads; PaperScene.astro decides whether it shows and opens the
+ * scene from it.
+ */
+import { copyFor } from '../../i18n/dictionary';
+import { allVisualDirections } from '../../config/visual-direction';
+import { paletteOf } from './paper-palette';
+
+const t = copyFor(Astro.currentLocale).paperScene;
+/** The three papers fanned out, each turned a little from the middle one. */
+const fan = allVisualDirections.map((id, i) => ({
+  id,
+  turn: (i - 1) * 16,
+  light: paletteOf(id, 'light'),
+  dark: paletteOf(id, 'dark'),
+}));
+---
+
+<aside class="paper-invite" aria-label={t.invite.label} data-paper-invite hidden>
+  <button type="button" class="open" aria-haspopup="dialog" data-invite-open>
+    <svg class="fan" viewBox="-20 -22 40 40" aria-hidden="true" focusable="false">
+      {(['light', 'dark'] as const).map((mode) => (
+        <g class={mode}>
+          {fan.map((f) => (
+            <g transform={`rotate(${f.turn} 0 14)`}>
+              <rect
+                x="-9"
+                y="-16"
+                width="18"
+                height="24"
+                rx="1.5"
+                fill={f[mode].paper}
+                stroke={f[mode].rule}
+                stroke-width="0.6"
+              />
+              <path d="M9 -16 L1 -16 L9 -8 Z" fill={f[mode].accentUi} />
+              <path
+                d="M-9 8 L9 -16 M-9 -16 L9 8"
+                stroke={f[mode].rule}
+                stroke-width="0.4"
+                stroke-dasharray="1.2 1"
+              />
+            </g>
+          ))}
+        </g>
+      ))}
+    </svg>
+    <span class="words">
+      <span class="title">{t.invite.title}</span>
+      <span class="body">{t.invite.body}</span>
+    </span>
+    <span class="go" aria-hidden="true">
+      →
+    </span>
+  </button>
+  <button
+    type="button"
+    class="later"
+    aria-label={t.invite.dismiss}
+    title={t.invite.dismiss}
+    data-invite-later
+  >
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M4 4l8 8M12 4l-8 8" />
+    </svg>
+  </button>
+</aside>
+
+<style>
+  /* The invitation: a small sheet resting in the corner, in the page's own paper. */
+  .paper-invite {
+    position: fixed;
+    right: max(var(--space-6), env(safe-area-inset-right));
+    bottom: max(var(--space-6), env(safe-area-inset-bottom));
+    z-index: 25;
+    display: flex;
+    align-items: stretch;
+    width: min(380px, calc(100vw - 2 * var(--space-6)));
+    border-radius: var(--radius-sheet);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow:
+      inset 0 0 0 1px var(--color-rule),
+      0 18px 40px -22px rgb(0 0 0 / 0.5);
+    animation: invite-in var(--motion-stage) var(--motion-ease-out) var(--motion-base) both;
+    transition:
+      translate var(--motion-intro) var(--motion-ease-out),
+      opacity var(--motion-exit) ease;
+  }
+  .paper-invite[hidden] {
+    display: none;
+  }
+  .paper-invite.tucked,
+  .paper-invite.gone {
+    translate: 0 calc(100% + var(--space-8));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .open {
+    display: flex;
+    flex: 1;
+    gap: var(--space-3);
+    align-items: center;
+    min-height: 64px;
+    padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-sheet) 0 0 var(--radius-sheet);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .fan {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    overflow: visible;
+    transition: rotate var(--motion-intro) var(--motion-ease-out);
+  }
+  .fan .dark {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .fan .dark {
+    display: inline;
+  }
+  :global(:root[data-theme='dark']) .fan .light {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .fan .dark {
+      display: inline;
+    }
+    :global(:root:not([data-theme='light'])) .fan .light {
+      display: none;
+    }
+  }
+  .words {
+    display: grid;
+    gap: 2px;
+  }
+  .title {
+    font: 500 var(--size-md) / 1.2 var(--font-serif);
+  }
+  .body {
+    color: var(--color-mute);
+    font-size: var(--size-xs);
+    line-height: 1.35;
+  }
+  .go {
+    margin-inline-start: auto;
+    color: var(--color-accent-ui);
+    font-weight: 700;
+    transition: translate var(--motion-base) var(--motion-ease-out);
+  }
+  .later {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    border: 0;
+    border-inline-start: 1px solid var(--color-rule);
+    border-radius: 0 var(--radius-sheet) var(--radius-sheet) 0;
+    background: none;
+    color: var(--color-mute);
+    cursor: pointer;
+  }
+  .later svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .open:focus-visible,
+  .later:focus-visible {
+    outline: 2px solid var(--color-accent-ui);
+    outline-offset: -4px;
+  }
+  @media (hover: hover) {
+    .open:hover .fan {
+      rotate: -6deg;
+    }
+    .open:hover .go {
+      translate: 3px 0;
+    }
+    .later:hover {
+      color: var(--color-ink);
+    }
+  }
+  /* Phones: clear of the round search button in the other corner (masthead.css). */
+  @media (width < 720px) {
+    .paper-invite {
+      right: auto;
+      left: max(var(--space-3), env(safe-area-inset-left));
+      bottom: max(var(--space-4), env(safe-area-inset-bottom));
+      width: calc(100vw - var(--space-3) - var(--space-4) - 52px - var(--space-3));
+    }
+    .open {
+      gap: var(--space-2);
+      min-height: 52px;
+      padding: var(--space-2);
+    }
+    .fan {
+      width: 36px;
+      height: 36px;
+    }
+    .body,
+    .go {
+      display: none;
+    }
+  }
+  @keyframes invite-in {
+    from {
+      translate: 0 var(--space-6);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .paper-invite {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>

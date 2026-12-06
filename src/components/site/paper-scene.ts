@@ -4,7 +4,8 @@
  * identity through the Inspector's own transition (identity.ts). Skip, Esc or a choice is
  * remembered (pm.paper), and the scene never shows again.
  *
- * Loaded only when the scene will show, with its stylesheets (paper-scene.css, paper-sheets.css).
+ * Loaded only when the visitor opens the scene from its invitation, with its stylesheets
+ * (paper-scene.css, paper-sheets.css), which leave again with it.
  * The figures fold in 3D on a device that can run it (paper3d.ts, with the hero's device check);
  * everywhere else the sprite's open and folded drawings cross-fade, a complete scene on its own.
  */
@@ -14,6 +15,7 @@ import { canRun3D, detectDevice } from '../../lib/scene3d-support';
 import { isDark } from '../../lib/theme';
 import { cssVars, forTheme, type PaperPalette } from './paper-colors';
 import type { Folds } from './paper3d';
+import { bringForward, confetti } from './paper-reveal';
 import sceneStyles from './paper-scene.css?url';
 import sheetStyles from './paper-sheets.css?url';
 
@@ -36,13 +38,13 @@ interface Strings {
 }
 type Phase = 'look' | 'ask' | 'reveal';
 
-/** The reveal's beats, in ms: the figure turns, the paper bursts, the scene fades. */
-const BEAT = { turn: 900, burst: 1100, fade: 450 };
-/** How the chosen sheet comes forward: its height on screen, and how much it grows. */
-const STAGE = { height: 0.44, grow: { narrow: 1.35, wide: 1.7 } };
+/**
+ * The scene's beats, in ms: the sheets are laid on the table as it opens; in the reveal the figure
+ * turns, the paper bursts, and the scene fades.
+ */
+const BEAT = { lay: 1200, turn: 900, burst: 1100, fade: 450 };
 /** The mentor types two characters a frame. */
 const TYPING = { chars: 2, everyMs: 16 };
-const CONFETTI = 18;
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = () => matchMedia('(width < 600px)').matches;
@@ -57,6 +59,7 @@ const remember = (key: string, value: string) => {
   }
 };
 
+/** Adopts the scene's stylesheets; the function returned takes them away again. */
 const adoptStyles = async () => {
   const sheets = await Promise.all(
     [sceneStyles, sheetStyles].map(async (url) => {
@@ -68,6 +71,9 @@ const adoptStyles = async () => {
     }),
   );
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, ...sheets];
+  return () => {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => !sheets.includes(s));
+  };
 };
 
 /** The mentor's box: it tells, it is never pressed. Typed out, all at once with reduced motion. */
@@ -86,27 +92,34 @@ const speaker = (line: HTMLElement, live: HTMLElement) => {
   };
 };
 
-/** Each sheet in its identity's colours, whatever the page's: the sprite and the mat read these. */
-const paint = (slots: HTMLElement[], papers: Paper[]) =>
+/**
+ * Each sheet in its identity's colours, whatever the page's: the sprite and the mat read these, and
+ * the table's layer for that paper takes its accent.
+ */
+const paint = (slots: HTMLElement[], layers: HTMLElement[], papers: Paper[]) =>
   slots.forEach((slot, i) => {
-    for (const [name, value] of Object.entries(cssVars(forTheme(papers[i]!.colors))))
-      slot.style.setProperty(name, value);
+    const colors = forTheme(papers[i]!.colors);
+    for (const [name, value] of Object.entries(cssVars(colors))) slot.style.setProperty(name, value);
+    layers[i]!.style.setProperty('--paper-accent', colors.accentUi);
     slot.querySelector('[data-fig]')!.textContent = papers[i]!.figure[time()];
   });
 
-/** Paper triangles thrown from the chosen figure. */
-const confetti = (slot: HTMLElement) => {
-  if (calm()) return;
-  const burst = document.createElement('span');
-  burst.className = 'burst';
-  for (let k = 0; k < CONFETTI; k++) {
-    const piece = document.createElement('i');
-    piece.style.setProperty('--a', `${(k * 360) / CONFETTI + (k % 3) * 7}deg`);
-    piece.style.setProperty('--r', `${-110 - (k % 4) * 28}px`);
-    piece.style.setProperty('--s', `${0.6 + (k % 3) * 0.3}`);
-    burst.append(piece);
+/** Every line Pablo may say in this visit, laid invisibly under the one he is saying (.ghost). */
+const reserve = (say: HTMLElement, t: Strings) => {
+  const lines = [
+    t.welcome,
+    ...t.papers.flatMap((p) => [
+      fill(t.describe, { name: p.name, line: p.line[time()] }),
+      fill(t.ask, { name: p.name }),
+      fill(t.chosen, { name: p.name }),
+    ]),
+  ];
+  for (const text of lines) {
+    const ghost = document.createElement('p');
+    ghost.className = 'ghost';
+    ghost.textContent = text;
+    say.append(ghost);
   }
-  slot.append(burst);
 };
 
 /** The scene's parts, found once in the cloned template. */
@@ -114,6 +127,8 @@ const parts = (dialog: HTMLDialogElement) => {
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => dialog.querySelector<T>(s)!;
   return {
     dialog,
+    layers: [...dialog.querySelectorAll<HTMLElement>('.table i')],
+    sayBox: $('[data-say]'),
     row: $('[data-row]'),
     slots: [...dialog.querySelectorAll<HTMLButtonElement>('.slot')],
     dots: [...dialog.querySelectorAll<HTMLElement>('[data-dots] i')],
@@ -130,13 +145,21 @@ type Parts = ReturnType<typeof parts>;
 
 type Choice = { id: VisualDirection; from: { x: number; y: number } };
 
-/** Leaves the scene; with a choice, the page takes that identity from where the figure stood. */
+/** The scene's way out, set when it opens: its stylesheets go with it. */
+let unadopt = () => {};
+
+/**
+ * Leaves the scene and its invitation, and takes the scene's stylesheets away with them; with a
+ * choice, the page takes that identity from where the figure stood.
+ */
 const leave = async (dialog: HTMLDialogElement, folds: Folds | null, choice?: Choice) => {
   remember('pm.paper', choice ? 'chosen' : 'skipped');
   dialog.classList.add('leaving');
   await wait(BEAT.fade);
   dialog.close();
   dialog.remove();
+  document.querySelector('[data-paper-invite]')?.remove();
+  unadopt();
   folds?.dispose();
   if (choice) {
     const { setDirection, currentDirection } = await import('../inspector/identity');
@@ -186,6 +209,7 @@ const ritual = (ui: Parts, t: Strings) => {
       s.tabIndex = j === looking ? 0 : -1;
     });
     ui.dots.forEach((d, j) => d.setAttribute('aria-current', String(j === looking)));
+    ui.layers.forEach((l, j) => l.classList.toggle('on', j === looking));
     if (focus) ui.slots[looking]!.focus();
     folds?.look(looking);
     wake3d();
@@ -196,6 +220,7 @@ const ritual = (ui: Parts, t: Strings) => {
   const rest = () => {
     if (phase !== 'look' || narrow()) return;
     ui.slots.forEach((s) => s.setAttribute('aria-checked', 'false'));
+    ui.layers.forEach((l) => l.classList.remove('on'));
     folds?.look(-1);
     ui.say(t.welcome);
   };
@@ -227,16 +252,11 @@ const ritual = (ui: Parts, t: Strings) => {
     const { id, name } = paper();
     ui.ask.hidden = true;
     setPhase('reveal');
-    slot.classList.add('chosen');
-    const box = slot.getBoundingClientRect();
-    const dx = innerWidth / 2 - (box.left + box.width / 2);
-    const dy = innerHeight * STAGE.height - (box.top + box.height / 2);
-    slot.style.setProperty('translate', `${dx}px ${dy}px`);
-    slot.style.setProperty('scale', String(narrow() ? STAGE.grow.narrow : STAGE.grow.wide));
+    const grow = bringForward(slot);
     ui.say(fill(t.chosen, { name }));
     folds?.spin(looking);
     await wait(BEAT.turn);
-    confetti(slot);
+    if (!calm()) confetti(slot, grow);
     await wait(BEAT.burst);
     const stage = slot.querySelector('.stage')!.getBoundingClientRect();
     await close({ id, from: { x: stage.left + stage.width / 2, y: stage.top + stage.height / 2 } });
@@ -304,17 +324,22 @@ const bind = (ui: Parts, r: ReturnType<typeof ritual>) => {
 
 export const openPaperScene = async (): Promise<void> => {
   const template = document.querySelector<HTMLTemplateElement>('template[data-paper-scene]');
-  if (!template) return;
-  await adoptStyles();
+  if (!template || document.querySelector('dialog.paper-scene')) return;
+  unadopt = await adoptStyles();
   const t = JSON.parse(template.dataset.strings ?? '{}') as Strings;
   const dialog = (template.content.cloneNode(true) as DocumentFragment).querySelector('dialog')!;
   document.body.append(dialog);
   const ui = parts(dialog);
   const r = ritual(ui, t);
   bind(ui, r);
-  paint(ui.slots, t.papers);
+  paint(ui.slots, ui.layers, t.papers);
+  reserve(ui.sayBox, t);
   ui.hint.textContent = narrow() ? t.hint.swipe : touch() ? t.hint.touch : t.hint.hover;
+  if (!calm()) dialog.classList.add('arriving', 'laying');
   dialog.showModal();
   ui.say(t.welcome);
   if (narrow()) r.look(0);
+  // Comes in once it is on screen: the table fades up, then the sheets are laid one by one.
+  requestAnimationFrame(() => requestAnimationFrame(() => dialog.classList.remove('arriving')));
+  setTimeout(() => dialog.classList.remove('laying'), BEAT.lay);
 };
