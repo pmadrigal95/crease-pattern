@@ -38,8 +38,11 @@ interface Strings {
 }
 type Phase = 'look' | 'ask' | 'reveal';
 
-/** The reveal's beats, in ms: the figure turns, the paper bursts, the scene fades. */
-const BEAT = { turn: 900, burst: 1100, fade: 450 };
+/**
+ * The scene's beats, in ms: the sheets are laid on the table as it opens; in the reveal the figure
+ * turns, the paper bursts, and the scene fades.
+ */
+const BEAT = { lay: 1200, turn: 900, burst: 1100, fade: 450 };
 /** The mentor types two characters a frame. */
 const TYPING = { chars: 2, everyMs: 16 };
 
@@ -338,5 +341,5 @@ export const openPaperScene = async (): Promise<void> => {
   if (narrow()) r.look(0);
   // Comes in once it is on screen: the table fades up, then the sheets are laid one by one.
   requestAnimationFrame(() => requestAnimationFrame(() => dialog.classList.remove('arriving')));
-  setTimeout(() => dialog.classList.remove('laying'), 1200);
+  setTimeout(() => dialog.classList.remove('laying'), BEAT.lay);
 };
