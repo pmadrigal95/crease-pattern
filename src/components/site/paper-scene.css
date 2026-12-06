@@ -1,9 +1,11 @@
 /*
  * "Choose your paper" (PaperScene.astro, paper-scene.ts): fetched with the scene, only on a first
  * visit, and adopted as a constructed stylesheet like the coach marks' (coachmark.ts), so no
- * page carries these rules in its HTML. Every rule sits under .paper, the scene's <dialog>.
+ * page carries these rules in its HTML. Every rule sits under .paper-scene, the scene's <dialog>,
+ * and both sheets are taken away again when it leaves: a name as common as .paper is used by the
+ * page too (IdentityPapers.astro), and these rules must never reach it.
  */
-.paper {
+.paper-scene {
   /* The table is the page's own paper; the sheets bring their identities' colours. */
   --stage: var(--color-bg);
   --stage-card: var(--color-surface);
@@ -23,31 +25,104 @@
   overflow: auto;
   overscroll-behavior: contain;
   color: var(--stage-ink);
-  background: radial-gradient(ellipse 60% 48% at 50% 52%, var(--stage-card), var(--stage) 75%);
+  background: radial-gradient(ellipse 70% 55% at 50% 50%, var(--stage-card), var(--stage) 80%);
   transition: opacity var(--motion-stage) ease;
 }
-.paper[open] {
+.paper-scene.arriving {
+  opacity: 0;
+}
+.paper-scene[open] {
   display: grid;
 }
-.paper::backdrop {
+/*
+ * The table: a sheet folded on the square grid of every base, its creases (mountain solid, valley
+ * dashed) strongest at the edges and gone where the sheets lie. Looking at a sheet lays its
+ * identity's own paper (public/textures) and light under the table; the layers only fade, so the
+ * table is painted once and never again.
+ */
+.paper-scene .table {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.paper-scene .table::before,
+.paper-scene .table i,
+.paper-scene .table i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.paper-scene .table::before {
+  z-index: 1;
+  background: var(--stage-ink);
+  opacity: 0.07;
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='black'%3E%3Cpath d='M0 .5H160M.5 0V160M80 0V160M0 80H160'/%3E%3Cpath d='M0 0L160 160M160 0L0 160M80 0L160 80L80 160L0 80Z' stroke-dasharray='6 5'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 62% 58% at 50% 50%, transparent 35%, #000 100%);
+  mask-size:
+    160px 160px,
+    100% 100%;
+  mask-position: center;
+  mask-repeat: repeat, no-repeat;
+  mask-composite: intersect;
+}
+.paper-scene .table i {
+  background: radial-gradient(
+    ellipse 60% 50% at 50% 46%,
+    color-mix(in oklab, var(--paper-accent) 22%, transparent),
+    transparent 75%
+  );
+  opacity: 0;
+  scale: 1.04;
+  transition:
+    opacity 0.9s ease,
+    scale 1.6s var(--motion-ease-out);
+}
+.paper-scene .table i::after {
+  background: var(--paper-accent);
+  opacity: 0.16;
+  mask-image: var(--paper-texture), radial-gradient(ellipse 75% 70% at 50% 50%, #000 20%, transparent 85%);
+  mask-size:
+    600px 600px,
+    100% 100%;
+  mask-position: center;
+  mask-repeat: repeat, no-repeat;
+  mask-composite: intersect;
+}
+.paper-scene .table [data-for='contour-lines'] {
+  --paper-texture: url('/textures/contours.svg');
+}
+.paper-scene .table [data-for='basalt-glacier'] {
+  --paper-texture: url('/textures/basalt.svg');
+}
+.paper-scene .table [data-for='washi-asagi'] {
+  --paper-texture: url('/textures/washi.svg');
+}
+.paper-scene .table i.on {
+  opacity: 1;
+  scale: 1;
+}
+.paper-scene::backdrop {
   /* A scroll container, so scrolling over it never reaches the page behind (Modern Web Guidance). */
   overflow: hidden;
   overscroll-behavior: contain;
   background: var(--stage);
 }
-.paper.leaving {
+.paper-scene.leaving {
   opacity: 0;
 }
-.paper .top {
+.paper-scene .top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: var(--space-3) clamp(var(--space-4), 4vw, var(--space-8));
 }
-.paper .brand {
+.paper-scene .brand {
   font: 700 var(--size-sm) var(--font-sans);
 }
-.paper .skip {
+.paper-scene .skip {
   display: inline-flex;
   gap: var(--space-2);
   align-items: center;
@@ -60,10 +135,10 @@
   font: 600 var(--size-sm) var(--font-sans);
   cursor: pointer;
 }
-.paper .skip:hover {
+.paper-scene .skip:hover {
   color: var(--stage-ink);
 }
-.paper kbd {
+.paper-scene kbd {
   padding: 0 var(--space-1);
   border: 1px solid var(--stage-rule);
   border-bottom-width: 2px;
@@ -71,30 +146,30 @@
   color: var(--stage-mute);
   font: 600 var(--size-xs) var(--font-sans);
 }
-.paper .skip:focus-visible,
-.paper .slot:focus-visible,
-.paper .ask button:focus-visible {
+.paper-scene .skip:focus-visible,
+.paper-scene .slot:focus-visible,
+.paper-scene .ask button:focus-visible {
   outline: 2px solid var(--stage-ink);
   outline-offset: 3px;
 }
-.paper .head {
+.paper-scene .head {
   padding: clamp(var(--space-1), 3vh, var(--space-8)) var(--space-4) 0;
   text-align: center;
 }
-.paper .head h1 {
+.paper-scene .head h1 {
   margin: 0;
   font: 500 clamp(2.1rem, 5.4vw, 3.75rem) / 1.04 var(--font-serif);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
-.paper .head p {
+.paper-scene .head p {
   max-width: 52ch;
   margin: var(--space-3) auto 0;
   color: var(--stage-mute);
   font-size: clamp(1rem, 1.8vw, 1.125rem);
   text-wrap: pretty;
 }
-.paper .row {
+.paper-scene .row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(var(--space-1), 2.4vw, var(--space-8));
@@ -102,13 +177,12 @@
   margin: auto;
   padding: var(--space-2) var(--space-3);
 }
-.paper .dots {
+.paper-scene .dots {
   display: none;
 }
-.paper .talk {
+.paper-scene .talk {
   position: relative;
   width: min(720px, calc(100vw - 24px));
-  min-height: 124px;
   margin: var(--space-2) auto var(--space-6);
   padding: var(--space-4) var(--space-6) var(--space-4);
   border: 2px solid var(--stage-ink);
@@ -119,7 +193,7 @@
     inset 0 0 0 5px var(--stage-rule),
     0 24px 48px -30px #0006;
 }
-.paper .who {
+.paper-scene .who {
   position: absolute;
   top: -13px;
   left: var(--space-4);
@@ -129,63 +203,87 @@
   color: var(--stage-card);
   font: 700 var(--size-xs) var(--font-sans);
 }
-.paper .line {
-  min-height: 2.9em;
+/*
+ * The box never changes size: every line Pablo may say lies invisibly in the same cell
+ * (paper-scene.ts), so the tallest sets the height, and the hint and the buttons share one place.
+ */
+.paper-scene .say,
+.paper-scene .act {
+  display: grid;
+}
+.paper-scene .say > *,
+.paper-scene .act > * {
+  grid-area: 1 / 1;
+}
+.paper-scene .line,
+.paper-scene .ghost {
   margin: 0;
   font: 500 clamp(1.1rem, 2.1vw, 1.3rem) / 1.45 var(--font-serif);
   text-wrap: pretty;
 }
-.paper .hint {
-  margin: var(--space-2) 0 0;
+.paper-scene .ghost {
+  visibility: hidden;
+}
+.paper-scene .act {
+  align-items: start;
+  margin-top: var(--space-2);
+}
+.paper-scene .hint {
+  margin: 0;
   color: var(--stage-mute);
   font-size: var(--size-sm);
 }
-.paper .hint[hidden],
-.paper .ask[hidden],
-.paper .no[hidden] {
+.paper-scene .act > .hint[hidden] {
+  display: block;
+  visibility: hidden;
+}
+.paper-scene .act > .ask[hidden] {
+  display: flex;
+  visibility: hidden;
+}
+.paper-scene .no[hidden] {
   display: none;
 }
-.paper .keys {
+.paper-scene .keys {
   display: inline-flex;
   gap: var(--space-1);
   align-items: center;
   margin-inline-start: var(--space-1);
 }
 @media (hover: none) {
-  .paper .keys,
-  .paper .esc {
+  .paper-scene .keys,
+  .paper-scene .esc {
     display: none;
   }
 }
-.paper .ask {
+.paper-scene .ask {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-3);
 }
-.paper .ask button {
+.paper-scene .ask button {
   min-height: 46px;
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   font: 600 var(--size-md) var(--font-sans);
   cursor: pointer;
 }
-.paper .yes {
+.paper-scene .yes {
   border: 0;
   background: var(--stage-ink);
   color: var(--stage-card);
 }
-.paper .yes::before {
+.paper-scene .yes::before {
   content: '▶ ';
   font-size: 0.75em;
 }
-.paper .no {
+.paper-scene .no {
   border: 1px solid var(--stage-rule);
   background: none;
   color: var(--stage-ink);
 }
 @media (width < 600px) {
-  .paper .row {
+  .paper-scene .row {
     display: flex;
     gap: 0;
     width: 100%;
@@ -195,23 +293,23 @@
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
-  .paper .slot {
+  .paper-scene .slot {
     flex: 0 0 64vw;
     scroll-snap-align: center;
   }
-  .paper .stage {
+  .paper-scene .stage {
     max-height: 30vh;
   }
-  .paper .head p {
+  .paper-scene .head p {
     font-size: var(--size-sm);
   }
-  .paper .dots {
+  .paper-scene .dots {
     display: flex;
     justify-content: center;
     gap: var(--space-2);
     margin: 2px 0 var(--space-1);
   }
-  .paper .dots i {
+  .paper-scene .dots i {
     width: 7px;
     height: 7px;
     border-radius: 50%;
@@ -220,37 +318,37 @@
       width 0.3s ease,
       background 0.3s ease;
   }
-  .paper .dots i[aria-current='true'] {
+  .paper-scene .dots i[aria-current='true'] {
     width: 20px;
     border-radius: var(--radius-tag);
     background: var(--stage-ink);
   }
-  .paper .talk {
-    min-height: 0;
-    margin-bottom: var(--space-3);
+  .paper-scene .talk {
+    margin-bottom: max(var(--space-3), env(safe-area-inset-bottom));
     padding: var(--space-4) var(--space-3) var(--space-3);
   }
-  .paper .line {
-    min-height: 0;
-    font-size: 1.05rem;
+  .paper-scene .line,
+  .paper-scene .ghost {
+    font-size: 1rem;
   }
-  .paper .ask .yes {
+  .paper-scene .ask .yes {
     width: 100%;
   }
 }
-@media (height < 640px) {
-  .paper .head p {
+@media (height < 640px), (width < 600px) and (height < 760px) {
+  .paper-scene .head p {
     display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .paper,
-  .paper .slot,
-  .paper .mat,
-  .paper .sheet use {
+  .paper-scene,
+  .paper-scene .table i,
+  .paper-scene .slot,
+  .paper-scene .mat,
+  .paper-scene .sheet use {
     transition-duration: 0.01s;
   }
-  .paper .burst {
+  .paper-scene .burst {
     display: none;
   }
 }
