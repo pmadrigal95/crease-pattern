@@ -7,7 +7,8 @@
  * - A page with a pair in the browser's preferred language suggests it, after the first scroll,
  *   when the visitor hasn't chosen a language yet. Dismissing it is remembered as `pm.langHint`.
  *   A first visit asks for one thing at a time, and the suggestion comes last: after the paper
- *   invitation (PaperScene.astro) and the first-visit help (first-tip.ts) have been answered.
+ *   invitation (PaperScene.astro) has been answered or tucked away, and the first-visit help
+ *   (first-tip.ts) has been answered.
  *
  * Both are declared on /privacy. No cookies.
  */
@@ -41,40 +42,52 @@ export const rememberLang = (lang: string) => write(LANG_KEY, lang);
 
 const shown = (selector: string) => !!document.querySelector(selector)?.getClientRects().length;
 /**
- * Something else on a first visit is asking, or is still to come: the paper invitation or its
- * scene, the walkthrough or the tip (a .cm-card), the Inspector, or the first-visit help, due
- * while it hasn't shown yet and the Inspect button it points at is on screen (first-tip.ts).
+ * Something else on a first visit is asking, or is still to come: the paper scene, the walkthrough
+ * or the tip (a .cm-card), the Inspector, the paper invitation while it's out (tucked away, once the
+ * visitor reads past the top of the page, it asks nothing, and the help waits for it), or the
+ * first-visit help, due while it hasn't shown yet and the Inspect button it points at is on screen
+ * (first-tip.ts).
  */
 const othersAsking = () => {
+  if (
+    document.documentElement.classList.contains('inspecting') ||
+    document.querySelector('dialog.paper-scene, template[data-paper-scene][data-pending], .cm-card')
+  )
+    return true;
+  const invite = document.querySelector('[data-paper-invite]');
+  if (invite) return !invite.classList.contains('tucked');
   try {
     if (sessionStorage.getItem('pm.walkthrough') !== null) return true;
-    if (localStorage.getItem('pm.tips') === null && shown('[data-inspector-toggle]')) return true;
+    return localStorage.getItem('pm.tips') === null && shown('[data-inspector-toggle]');
   } catch {
     // Storage blocked: no help and no walkthrough to wait for.
+    return false;
   }
-  return (
-    document.documentElement.classList.contains('inspecting') ||
-    document.querySelector('[data-paper-invite], dialog.paper-scene, .cm-card') !== null
-  );
 };
 
-/** Runs `then` once nothing else is asking, a beat after the last of them leaves. */
-const whenQuiet = (then: () => void) => {
-  if (!othersAsking()) return then();
+/**
+ * Keeps the suggestion to one thing at a time: it shows once nothing else is asking, a beat after
+ * the last of them leaves, and steps aside whenever one asks again (the invitation coming back with
+ * the top of the page). Returns the way to stop, for when it's dismissed.
+ */
+const takeTurns = (hint: HTMLElement) => {
+  hint.hidden = othersAsking();
   let beat: ReturnType<typeof setTimeout> | undefined;
   const watch = new MutationObserver(() => {
     clearTimeout(beat);
-    if (othersAsking()) return;
-    beat = setTimeout(() => {
-      if (othersAsking()) return;
-      watch.disconnect();
-      then();
-    }, AFTER_OTHERS);
+    if (othersAsking()) hint.hidden = true;
+    else if (hint.hidden) beat = setTimeout(() => (hint.hidden = othersAsking()), AFTER_OTHERS);
   });
-  // The others come and go as elements (the invitation, the scene, the card), and the Inspector
-  // as a class on the root.
+  // The others come and go as elements (the invitation, the scene, the card), the Inspector as a
+  // class on the root, and the invitation tucks away as a class of its own.
   watch.observe(document.body, { childList: true, subtree: true });
   watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  const invite = document.querySelector('[data-paper-invite]');
+  if (invite) watch.observe(invite, { attributes: true, attributeFilter: ['class'] });
+  return () => {
+    clearTimeout(beat);
+    watch.disconnect();
+  };
 };
 
 export const initLanguage = (): void => {
@@ -88,15 +101,17 @@ export const initLanguage = (): void => {
   // Not over the first view, where the reader is taking in the title: it comes with the first
   // scroll, or after a while on a page too short to scroll. If something else is asking for the
   // visitor's attention then, it waits until that has been answered.
+  let stop = () => {};
   const due = () => {
     removeEventListener('scroll', due);
     clearTimeout(timer);
-    whenQuiet(() => (hint.hidden = false));
+    stop = takeTurns(hint);
   };
   const timer = setTimeout(due, SUGGEST_DELAY);
   addEventListener('scroll', due, { passive: true });
   hint.querySelector('[data-lang-dismiss]')?.addEventListener('click', () => {
     write(HINT_KEY, 'dismissed');
+    stop();
     hint.hidden = true;
   });
 };
