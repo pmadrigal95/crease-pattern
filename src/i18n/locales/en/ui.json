@@ -895,7 +895,7 @@
     "yes": "Yes, I'll take {figure}",
     "take": "I'll take {figure}",
     "no": "See the others",
-    "chosen": "You chose {name}! You can come back and choose again any time.",
+    "chosen": "You chose {name}! If you ever want another paper, you can switch it in Inspect.",
     "skip": "Skip",
     "offer": {
       "welcome": "Hi, I'm Pablo. Before you head out, pick your paper. Each one comes with its own figure, and the one you choose travels with you across the whole site.",

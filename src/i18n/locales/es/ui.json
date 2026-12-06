@@ -895,7 +895,7 @@
     "yes": "Sí, me quedo con {figure}",
     "take": "Me quedo con {figure}",
     "no": "Ver las otras",
-    "chosen": "¡Escogiste {name}! Puedes volver a escoger cuando quieras.",
+    "chosen": "¡Escogiste {name}! Si un día quieres otro papel, lo cambias en Inspeccionar.",
     "skip": "Saltar",
     "offer": {
       "welcome": "Hola, soy Pablo. Antes de salir a explorar, escoge tu papel. Cada uno trae su propia figura, y la que escojas te acompaña por todo el sitio.",
