@@ -28,6 +28,26 @@
   }
 }
 
+/* A figure that changes with the hour, wherever the page draws one identity's figure itself
+   ("Choose your paper"): .o-day by day, .o-night at night. */
+.o-night {
+  display: none;
+}
+:root[data-theme='dark'] .o-night {
+  display: revert;
+}
+:root[data-theme='dark'] .o-day {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .o-night {
+    display: revert;
+  }
+  :root:not([data-theme='light']) .o-day {
+    display: none;
+  }
+}
+
 /* When a change of identity (or of day and night, in Contour lines) brings a new figure, the marks
    refold: the old figure folds flat along its vertical crease and the new one unfolds from it, in
    the time the new colors take to rise. src/components/inspector/identity.ts adds .vt-figure for the
@@ -64,18 +84,22 @@
 }
 
 /* Paper is light in every theme: an arctic fox is white at night too. And the dark it shades to
-   is ink by day and the background by night. The figures' file and the 3D scene read these
+   is ink by day and the background by night. Mixed again inside a [data-palette], which wears
+   another identity's colours (tokens.css). The figures' file and the 3D scene read these
    (src/lib/origami/sprite.ts, src/components/inspector/scene3d.ts). */
-:root {
+:root,
+[data-palette] {
   --origami-paper: var(--color-surface);
   --origami-dark: var(--color-ink);
 }
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+:root[data-theme='dark'] [data-palette] {
   --origami-paper: var(--origami-paper-night);
   --origami-dark: var(--color-bg);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
+  :root:not([data-theme='light']),
+  :root:not([data-theme='light']) [data-palette] {
     --origami-paper: var(--origami-paper-night);
     --origami-dark: var(--color-bg);
   }

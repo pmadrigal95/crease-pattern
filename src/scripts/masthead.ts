@@ -113,6 +113,44 @@ addEventListener('keydown', (e) => {
   toggle(active instanceof HTMLElement && active !== document.body ? active : button);
 });
 if (new URLSearchParams(location.search).has('inspect')) void open(button);
+// "Choose your paper" (src/components/site/PaperScene.astro): the bar's button on every page and
+// the papers on the home page's hero ([data-paper-open], with the paper pressed in data-pick). Its
+// code loads on first use, and hovering or focusing an opener starts the download early. While it
+// loads, its template is marked pending, so the first-visit help and the language suggestion wait.
+const paperScene = () => import('../components/site/paper-scene');
+const paperTemplate = document.querySelector<HTMLElement>('template[data-paper-scene]');
+const openPaper = (opener: HTMLElement) => {
+  if (!paperTemplate || paperTemplate.dataset.pending !== undefined) return;
+  paperTemplate.dataset.pending = '';
+  void paperScene()
+    .then((m) => m.openPaperScene(opener.dataset.pick as Parameters<typeof m.openPaperScene>[0]))
+    .catch((error: unknown) => console.warn('The paper scene could not open', error))
+    .finally(() => delete paperTemplate.dataset.pending);
+};
+for (const opener of document.querySelectorAll<HTMLElement>('[data-paper-open]')) {
+  opener.addEventListener('click', () => openPaper(opener));
+  for (const intent of ['pointerenter', 'focus'])
+    opener.addEventListener(intent, () => void paperScene().catch(() => undefined), { once: true });
+}
+// The home page's offer (PaperOffer.astro), while it is open: "Keep …" answers it, and it is marked
+// .away while the visitor reads past the hero, so the language suggestion knows it may take its
+// turn (src/scripts/lang.ts). Once answered, the first-visit help, which waited for it, may show.
+const paperOffer = document.querySelector<HTMLElement>(':root[data-paper-offer] [data-paper-table]');
+const paperHero = paperOffer?.closest('.hero');
+if (paperOffer && paperHero) {
+  paperOffer.querySelector('[data-keep]')?.addEventListener('click', () => {
+    try {
+      localStorage.setItem('pm.paper', 'skipped');
+    } catch {
+      // Storage blocked: the answer holds for this page only.
+    }
+    document.documentElement.removeAttribute('data-paper-offer');
+    setTimeout(() => void import('../components/site/first-tip').then((m) => m.showFirstHelp()), 1200);
+  });
+  new IntersectionObserver(([entry]) => paperOffer.classList.toggle('away', !entry!.isIntersecting)).observe(
+    paperHero,
+  );
+}
 // The bar's material answers the scroll (src/styles/masthead.css): data-scrolled once the page has
 // moved, and --lift over the first 120 px, which Basalt & glacier's shadow grows with. One update per
 // frame at most.

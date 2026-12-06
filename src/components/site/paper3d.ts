@@ -5,12 +5,12 @@
  * the hero's figure (origami-figure3d.ts), one small view per sheet, drawn only while the scene is
  * open.
  */
-import { Color, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Mesh } from 'three';
+import { PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Mesh } from 'three';
 import { makeFigure, type Figure } from '../inspector/origami-figure3d';
 import { modelFor, VIEWS } from '../../lib/origami/marks';
 import { isDark } from '../../lib/theme';
 import type { VisualDirection } from '../../config/visual-direction';
-import { cssVars, forTheme, type PaperPalette } from './paper-colors';
+import { cssColor } from '../three/stage';
 
 interface Sheet {
   id: VisualDirection;
@@ -34,18 +34,17 @@ export interface Folds {
 /** How far the camera rises over an open sheet, and its distance. */
 const CAMERA = { low: 0.42, rise: 1.1, distance: 6.4, fov: 28 };
 
-const figureFor = (id: VisualDirection, colors: PaperPalette) => {
-  const c = forTheme(colors);
-  const byName = cssVars(c);
+/** The figure in its identity's colours, read from its sheet (data-palette, tokens.css). */
+const figureFor = (id: VisualDirection, slot: HTMLElement) => {
   const figure = makeFigure(modelFor(id, isDark()));
-  figure.paint((name) => new Color(byName[name] ?? c.ink));
+  figure.paint((name) => cssColor(name, slot));
   figure.setFlat(1);
   return figure;
 };
 
 export const mountFolds = (
   slots: HTMLElement[],
-  papers: { id: VisualDirection; colors: PaperPalette }[],
+  papers: { id: VisualDirection }[],
   calm: () => boolean,
 ): Folds => {
   const sheets: Sheet[] = slots.map((slot, i) => {
@@ -55,7 +54,7 @@ export const mountFolds = (
     const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const scene = new Scene();
-    const figure = figureFor(papers[i]!.id, papers[i]!.colors);
+    const figure = figureFor(papers[i]!.id, slot);
     scene.add(figure.group);
     const camera = new PerspectiveCamera(CAMERA.fov, 1, 0.1, 50);
     return { id: papers[i]!.id, renderer, scene, camera, figure, u: 1, target: 1, scale: 1, spin: 0 };

@@ -71,7 +71,7 @@
 .paper-scene .table i {
   background: radial-gradient(
     ellipse 60% 50% at 50% 46%,
-    color-mix(in oklab, var(--paper-accent) 22%, transparent),
+    color-mix(in oklab, var(--color-accent-ui) 22%, transparent),
     transparent 75%
   );
   opacity: 0;
@@ -81,7 +81,7 @@
     scale 1.6s var(--motion-ease-out);
 }
 .paper-scene .table i::after {
-  background: var(--paper-accent);
+  background: var(--color-accent-ui);
   opacity: 0.16;
   mask-image: var(--paper-texture), radial-gradient(ellipse 75% 70% at 50% 50%, #000 20%, transparent 85%);
   mask-size:

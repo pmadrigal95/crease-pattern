@@ -1,11 +1,11 @@
 /**
- * "Choose your paper", the home page's first-visit scene (PaperScene.astro): looking at a sheet
- * folds it into its figure, choosing one asks once, and the answer floods the page with that
- * identity through the Inspector's own transition (identity.ts). Skip, Esc or a choice is
- * remembered (pm.paper), and the scene never shows again.
+ * "Choose your paper" (PaperScene.astro): looking at a sheet folds it into its figure, choosing one
+ * asks once, and the answer floods the site with that identity through the Inspector's own
+ * transition (identity.ts). Skip, Esc or a choice answers the home page's offer (pm.paper), and
+ * the visitor may come back to choose again from the masthead.
  *
- * Loaded only when the visitor opens the scene from its invitation, with its stylesheets
- * (paper-scene.css, paper-sheets.css), which leave again with it.
+ * Loaded only when the visitor opens the scene, from a paper on the hero (PaperOffer.astro) or from
+ * the masthead, with its stylesheets (paper-scene.css, paper-sheets.css), which leave again with it.
  * The figures fold in 3D on a device that can run it (paper3d.ts, with the hero's device check);
  * everywhere else the sprite's open and folded drawings cross-fade, a complete scene on its own.
  */
@@ -13,7 +13,6 @@ import type { VisualDirection } from '../../config/visual-direction';
 import { fill } from '../../i18n/template';
 import { canRun3D, detectDevice } from '../../lib/scene3d-support';
 import { isDark } from '../../lib/theme';
-import { cssVars, forTheme, type PaperPalette } from './paper-colors';
 import type { Folds } from './paper3d';
 import { bringForward, confetti } from './paper-reveal';
 import sceneStyles from './paper-scene.css?url';
@@ -24,7 +23,6 @@ interface Paper {
   name: string;
   figure: { day: string; night: string };
   line: { day: string; night: string };
-  colors: PaperPalette;
 }
 interface Strings {
   welcome: string;
@@ -56,6 +54,15 @@ const remember = (key: string, value: string) => {
     localStorage.setItem(key, value);
   } catch {
     // Storage blocked: the answer holds for this page only.
+  }
+};
+/** A choice is always the answer; leaving without one answers only a question still open. */
+const answer = (chosen: boolean) => {
+  try {
+    if (chosen || localStorage.getItem('pm.paper') === null)
+      remember('pm.paper', chosen ? 'chosen' : 'skipped');
+  } catch {
+    // Storage blocked: nothing to remember.
   }
 };
 
@@ -92,17 +99,9 @@ const speaker = (line: HTMLElement, live: HTMLElement) => {
   };
 };
 
-/**
- * Each sheet in its identity's colours, whatever the page's: the sprite and the mat read these, and
- * the table's layer for that paper takes its accent.
- */
-const paint = (slots: HTMLElement[], layers: HTMLElement[], papers: Paper[]) =>
-  slots.forEach((slot, i) => {
-    const colors = forTheme(papers[i]!.colors);
-    for (const [name, value] of Object.entries(cssVars(colors))) slot.style.setProperty(name, value);
-    layers[i]!.style.setProperty('--paper-accent', colors.accentUi);
-    slot.querySelector('[data-fig]')!.textContent = papers[i]!.figure[time()];
-  });
+/** Under each sheet, the name of the figure it folds into at this hour. */
+const nameFigures = (slots: HTMLElement[], papers: Paper[]) =>
+  slots.forEach((slot, i) => (slot.querySelector('[data-fig]')!.textContent = papers[i]!.figure[time()]));
 
 /** Every line Pablo may say in this visit, laid invisibly under the one he is saying (.ghost). */
 const reserve = (say: HTMLElement, t: Strings) => {
@@ -149,16 +148,17 @@ type Choice = { id: VisualDirection; from: { x: number; y: number } };
 let unadopt = () => {};
 
 /**
- * Leaves the scene and its invitation, and takes the scene's stylesheets away with them; with a
- * choice, the page takes that identity from where the figure stood.
+ * Leaves the scene and takes its stylesheets away with it; with a choice, the page takes that
+ * identity from where the figure stood. The hero's offer is answered while the scene still covers
+ * it, so the scene fades onto the hero's figure.
  */
 const leave = async (dialog: HTMLDialogElement, folds: Folds | null, choice?: Choice) => {
-  remember('pm.paper', choice ? 'chosen' : 'skipped');
+  answer(Boolean(choice));
+  document.documentElement.removeAttribute('data-paper-offer');
   dialog.classList.add('leaving');
   await wait(BEAT.fade);
   dialog.close();
   dialog.remove();
-  document.querySelector('[data-paper-invite]')?.remove();
   unadopt();
   folds?.dispose();
   if (choice) {
@@ -278,11 +278,15 @@ const bind = (ui: Parts, r: ReturnType<typeof ritual>) => {
   for (const type of ['pointerover', 'pointerdown', 'keydown', 'touchstart'])
     ui.dialog.addEventListener(type, r.wake, { once: true, passive: true });
   ui.row.addEventListener('scroll', r.wake, { once: true, passive: true });
-  ui.row.addEventListener('pointerover', (e) => {
-    if (index(e) >= 0 && !touch()) r.look(index(e));
+  // The scene opens under a resting pointer, and the browser reports the sheet that appears under
+  // it as hovered: only a pointer that moves looks, so the paper pressed on the hero stays in front.
+  let moved = false;
+  ui.row.addEventListener('pointermove', (e) => {
+    moved ||= e.movementX !== 0 || e.movementY !== 0;
+    if (moved && index(e) >= 0 && index(e) !== r.looking() && !touch()) r.look(index(e));
   });
   ui.row.addEventListener('pointerleave', () => {
-    if (!ui.dialog.querySelector('.slot:focus-visible')) r.rest();
+    if (moved && !ui.dialog.querySelector('.slot:focus-visible')) r.rest();
   });
   ui.row.addEventListener('focusin', (e) => {
     if (index(e) >= 0 && r.phase() === 'look') r.look(index(e));
@@ -322,7 +326,15 @@ const bind = (ui: Parts, r: ReturnType<typeof ritual>) => {
   ui.slots.forEach((s) => centred.observe(s));
 };
 
-export const openPaperScene = async (): Promise<void> => {
+/** Starts on the paper the visitor pressed: looked at, and on a phone in the middle of the row. */
+const startOn = (ui: Parts, r: ReturnType<typeof ritual>, pick: number) => {
+  if (narrow() && pick > 0)
+    ui.slots[pick]!.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' });
+  if (pick >= 0 || narrow()) r.look(Math.max(pick, 0));
+};
+
+/** Opens the scene, with `pick` (a paper pressed on the hero) in front when given. */
+export const openPaperScene = async (pick?: VisualDirection): Promise<void> => {
   const template = document.querySelector<HTMLTemplateElement>('template[data-paper-scene]');
   if (!template || document.querySelector('dialog.paper-scene')) return;
   unadopt = await adoptStyles();
@@ -332,13 +344,17 @@ export const openPaperScene = async (): Promise<void> => {
   const ui = parts(dialog);
   const r = ritual(ui, t);
   bind(ui, r);
-  paint(ui.slots, ui.layers, t.papers);
+  nameFigures(ui.slots, t.papers);
   reserve(ui.sayBox, t);
   ui.hint.textContent = narrow() ? t.hint.swipe : touch() ? t.hint.touch : t.hint.hover;
   if (!calm()) dialog.classList.add('arriving', 'laying');
   dialog.showModal();
   ui.say(t.welcome);
-  if (narrow()) r.look(0);
+  startOn(
+    ui,
+    r,
+    t.papers.findIndex((p) => p.id === pick),
+  );
   // Comes in once it is on screen: the table fades up, then the sheets are laid one by one.
   requestAnimationFrame(() => requestAnimationFrame(() => dialog.classList.remove('arriving')));
   setTimeout(() => dialog.classList.remove('laying'), BEAT.lay);

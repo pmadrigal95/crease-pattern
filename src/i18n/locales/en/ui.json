@@ -802,6 +802,7 @@
     "actions": {
       "inspect": "Inspect this page",
       "walkthrough": "Take the walkthrough",
+      "paper": "Choose your paper",
       "light": "Use the light theme",
       "dark": "Use the dark theme",
       "system": "Follow the system theme",
@@ -879,7 +880,7 @@
     "intro": "Welcome to Crease Pattern: one portfolio on three papers. The content stays the same; the color, the texture and the figure that signs it change.",
     "brand": "Crease Pattern",
     "who": "Pablo Madrigal",
-    "welcome": "Hi, I'm Pablo. Before you come in, choose the paper you'd like to read my work on.",
+    "welcome": "Here they are up close. Take your time: the paper you choose travels with you through the whole portfolio.",
     "describe": "{name}. {line}",
     "hint": {
       "hover": "Each sheet is the crease pattern of a figure. Hover over one to fold it.",
@@ -894,14 +895,13 @@
     "yes": "Yes, I'll take {figure}",
     "take": "I'll take {figure}",
     "no": "See the others",
-    "chosen": "You chose {name}! You can change papers any time from the Inspector.",
+    "chosen": "You chose {name}! You can come back and choose again any time.",
     "skip": "Skip",
-    "invite": {
-      "label": "Choose your paper",
-      "title": "Choose your paper",
-      "body": "This portfolio comes on three papers. See which one you like best.",
-      "dismiss": "No thanks"
+    "offer": {
+      "welcome": "Hi, I'm Pablo. Before you head out, pick your paper. Each one comes with its own figure, and the one you choose travels with you across the whole site.",
+      "keep": "Keep {name}"
     },
+    "chip": "Choose your paper",
     "papers": {
       "contour-lines": {
         "name": "Contour lines",
