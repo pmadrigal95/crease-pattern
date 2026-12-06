@@ -151,15 +151,16 @@ const strings = {
     });
     later.addEventListener('click', () => {
       remember();
-      // It slides away, then leaves the page; at once where there is no slide to wait for.
-      invite.addEventListener('transitionend', () => invite.remove(), { once: true });
+      // It slides away, then leaves the page: after its longest transition (the motion tokens in its
+      // CSS), at once with reduced motion. Not on transitionend, which the entrance animation, still
+      // holding the same properties, can keep from ever firing.
       invite.classList.add('gone');
-      if (
-        getComputedStyle(invite)
+      const slide = Math.max(
+        ...getComputedStyle(invite)
           .transitionDuration.split(',')
-          .every((d) => parseFloat(d) === 0)
-      )
-        invite.remove();
+          .map((d) => parseFloat(d) * (d.trim().endsWith('ms') ? 1 : 1000)),
+      );
+      setTimeout(() => invite.remove(), slide);
       setTimeout(() => void import('./first-tip').then((m) => m.showFirstHelp()), 1200);
     });
     // Out of the way while the visitor reads past the top of the page; back when they return.
