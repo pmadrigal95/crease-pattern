@@ -73,11 +73,16 @@ const othersAsking = () => {
 const takeTurns = (hint: HTMLElement) => {
   hint.hidden = othersAsking();
   let beat: ReturnType<typeof setTimeout> | undefined;
-  const watch = new MutationObserver(() => {
+  // At most once a frame: the page may change on every frame (a typing line, an animation), and
+  // asking reads layout.
+  let frame = 0;
+  const check = () => {
+    frame = 0;
     clearTimeout(beat);
     if (othersAsking()) hint.hidden = true;
     else if (hint.hidden) beat = setTimeout(() => (hint.hidden = othersAsking()), AFTER_OTHERS);
-  });
+  };
+  const watch = new MutationObserver(() => (frame ||= requestAnimationFrame(check)));
   // The others come and go as elements (the invitation, the scene, the card), the Inspector as a
   // class on the root, and the invitation tucks away as a class of its own.
   watch.observe(document.body, { childList: true, subtree: true });
@@ -86,6 +91,7 @@ const takeTurns = (hint: HTMLElement) => {
   if (invite) watch.observe(invite, { attributes: true, attributeFilter: ['class'] });
   return () => {
     clearTimeout(beat);
+    cancelAnimationFrame(frame);
     watch.disconnect();
   };
 };
