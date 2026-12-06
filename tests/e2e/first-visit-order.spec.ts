@@ -39,6 +39,23 @@ for (const size of [
     await expect(hint(page)).toBeVisible(ready);
     await expect(help(page)).toHaveCount(0);
   });
+  test(`on the home page, ${size.name}: an invitation left alone tucks away for the language`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size.viewport);
+    await page.goto('/');
+    await page.waitForLoadState('load');
+    await expect(invite(page)).toBeVisible();
+    // Reading past the top of the page tucks the invitation away: then the suggestion has its turn.
+    await page.mouse.wheel(0, 2400);
+    await expect(invite(page)).toHaveClass(/tucked/);
+    await expect(hint(page)).toBeVisible(ready);
+    await expect(help(page)).toHaveCount(0);
+    // Back at the top the invitation returns, and the suggestion steps aside for it.
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(invite(page)).not.toHaveClass(/tucked/);
+    await expect(hint(page)).toBeHidden();
+  });
 }
 
 test('elsewhere, the tip beside Inspect comes before the language', async ({ page }) => {
