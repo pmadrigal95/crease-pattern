@@ -1,7 +1,10 @@
 ---
 import OrigamiMark from './OrigamiMark.astro';
+import PaperScene from './PaperScene.astro';
 // The bar's styles, one structure in each identity's material (see the file's header).
 import '../../styles/masthead.css';
+import '../../styles/paper-chip.css';
+import { allVisualDirections } from '../../config/visual-direction';
 import { copyFor } from '../../i18n/dictionary';
 import { fill } from '../../i18n/template';
 import { publicPath } from '../../lib/url';
@@ -69,6 +72,25 @@ const here = unlocalize(path);
       })}
     </nav>
     <div class="acts">
+      <!-- "Choose your paper" (PaperScene.astro), on every page: the three papers, fanned. A dot
+           shows while the home page's offer is still open (src/styles/paper-chip.css). -->
+      <button
+        type="button"
+        class="paper-chip"
+        aria-haspopup="dialog"
+        title={copy.paperScene.chip}
+        data-paper-open
+      >
+        <svg class="fan" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          {allVisualDirections.map((id, i) => (
+            <g data-palette={id} transform={`rotate(${(i - 1) * 14} 12 21)`}>
+              <rect x="7" y="4" width="10" height="14" rx="1.5" />
+              <path d="M17 4h-4.5l4.5 4.5z" />
+            </g>
+          ))}
+        </svg>
+        <span class="label">{copy.paperScene.chip}</span>
+      </button>
       <!-- The command menu (M4.7). Phones: the same button, floating in the bottom corner. -->
       <button
         type="button"
@@ -117,8 +139,10 @@ const here = unlocalize(path);
     </div>
   </div>
 </header>
+<PaperScene />
 
 <script>
-  // Language, prefetch, the Inspector and the command menu: src/scripts/masthead.ts.
+  // Language, prefetch, first-visit help, "Choose your paper", the Inspector and the command menu:
+  // src/scripts/masthead.ts.
   import '../../scripts/masthead';
 </script>

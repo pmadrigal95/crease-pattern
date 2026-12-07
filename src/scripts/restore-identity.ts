@@ -27,6 +27,10 @@
     const direction = localStorage.getItem("pm.direction");
     const theme = localStorage.getItem("pm.theme");
     if (direction && directions.includes(direction)) root.setAttribute("data-direction", direction);
+    /* "Choose your paper" is offered until the visitor answers it or picks an identity in the
+       Inspector (src/components/site/PaperOffer.astro): set before the first paint, so the home
+       page's hero shows the papers or the figure from its first frame. */
+    if (localStorage.getItem("pm.paper") === null && direction === null) root.setAttribute("data-paper-offer", "");
     if (theme === "light" || theme === "dark") root.setAttribute("data-theme", theme);
     /* M5: the home page opens in the language the visitor chose with a switch (src/scripts/lang.ts).
        The list is every language but the default. */

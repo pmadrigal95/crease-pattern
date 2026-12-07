@@ -205,15 +205,10 @@ const columns = [
     transition: opacity var(--motion-stage) var(--motion-ease-out);
   }
   [data-near] .panel::before {
-    --tile: url('/textures/contours.svg');
     opacity: 0.1;
-    mask-image: var(--tile), linear-gradient(to top, #000 10%, transparent 85%);
-  }
-  :global(:root[data-direction='basalt-glacier']) [data-near] .panel::before {
-    --tile: url('/textures/basalt.svg');
+    mask-image: var(--texture), linear-gradient(to top, #000 10%, transparent 85%);
   }
   :global(:root[data-direction='washi-asagi']) [data-near] .panel::before {
-    --tile: url('/textures/washi.svg');
     opacity: 0.14;
   }
 

@@ -1,59 +1,39 @@
 ---
 /**
- * "Choose your paper": the home page's first-visit scene (doc 48, option B with limits). Three
- * sheets lie open on a table, each the real crease pattern of its identity's figure; looking at one
- * folds it into the figure, and choosing one floods the page with that identity.
+ * "Choose your paper": three sheets lie open on a table, each the real crease pattern of its
+ * identity's figure; looking at one folds it into the figure, and choosing one floods the site with
+ * that identity. The visitor opens it, from a paper on the home page's hero (PaperOffer.astro) or
+ * from the masthead's "Choose your paper" on any page (Masthead.astro, masthead.ts).
  *
- * The visitor opens it: a first visit to the home page gets a quiet invitation in a corner, never a
- * dialog over what they came to read. Only on the home page, only on a first visit (no pm.paper,
- * pm.direction or pm.tips yet), and never when the link points somewhere in the page. The scene's
- * markup waits in a <template> and its code loads on the first press (paper-scene.ts; the figures
- * fold in 3D on a device that can run it, paper3d.ts, and as the sprite's two drawings everywhere
- * else), so the page paints and is measured without it. "No thanks", Skip, Esc or a choice answers
- * it for good (pm.paper).
+ * Only the markup is here, waiting in a <template>: the scene's code loads on the first press
+ * (paper-scene.ts; the figures fold in 3D on a device that can run it, paper3d.ts, and as the
+ * sprite's two drawings everywhere else), so a page paints and is measured without it. Each sheet
+ * and each light under the table wears its identity's colours through data-palette (tokens.css).
  */
 import { copyFor } from '../../i18n/dictionary';
 import { spriteHref } from '../../lib/origami/sprite';
 import { VIEWBOX } from '../../lib/origami/marks';
-import type { ModelId } from '../../lib/origami/models';
-import { allVisualDirections, type VisualDirection } from '../../config/visual-direction';
-import PaperInvite from './PaperInvite.astro';
-import { paletteOf } from './paper-palette';
+import { allVisualDirections } from '../../config/visual-direction';
+import { figuresOf } from './paper-figures';
 
 const t = copyFor(Astro.currentLocale).paperScene;
-/** Each identity's figure; Contour lines has a morpho by day and a frog by night (marks.ts). */
-const figuresOf = {
-  'contour-lines': [
-    { model: 'morpho', when: 'day' },
-    { model: 'frog', when: 'night' },
-  ],
-  'basalt-glacier': [{ model: 'fox', when: 'any' }],
-  'washi-asagi': [{ model: 'crane', when: 'any' }],
-} as const satisfies Record<VisualDirection, readonly { model: ModelId; when: 'day' | 'night' | 'any' }[]>;
-
-const strings = {
-  ...t,
-  papers: allVisualDirections.map((id) => ({
-    id,
-    ...t.papers[id],
-    colors: { light: paletteOf(id, 'light'), dark: paletteOf(id, 'dark') },
-  })),
-};
+const strings = { ...t, papers: allVisualDirections.map((id) => ({ id, ...t.papers[id] })) };
 ---
-
-<PaperInvite />
 
 <template data-paper-scene data-strings={JSON.stringify(strings)}>
   <dialog class="paper-scene" aria-labelledby="paper-title" aria-describedby="paper-intro" data-phase="look">
     <div class="table" aria-hidden="true">
       {allVisualDirections.map((id) => (
-        <i data-for={id} />
+        <i data-palette={id} />
       ))}
     </div>
     <div class="top">
       <span class="brand">{t.brand}</span>
       <button type="button" class="skip" data-skip>
-        {t.skip} <kbd class="esc">Esc</kbd>
+        {t.skip}{' '}
+        <kbd class="esc" aria-hidden="true">
+          Esc
+        </kbd>
       </button>
     </div>
     <header class="head">
@@ -69,15 +49,16 @@ const strings = {
           aria-checked="false"
           tabindex={i === 0 ? 0 : -1}
           data-id={id}
+          data-palette={id}
         >
           <span class="stage">
             <span class="mat" />
             <svg class="sheet" viewBox={VIEWBOX} aria-hidden="true" focusable="false">
               {figuresOf[id].map((f) => (
-                <use class={`flat ${f.when}`} href={spriteHref(f.model, true)} />
+                <use class={`flat ${f.hour}`} href={spriteHref(f.model, true)} />
               ))}
               {figuresOf[id].map((f) => (
-                <use class={`folded ${f.when}`} href={spriteHref(f.model)} />
+                <use class={`folded ${f.hour}`} href={spriteHref(f.model)} />
               ))}
             </svg>
           </span>
@@ -117,82 +98,3 @@ const strings = {
     </div>
   </dialog>
 </template>
-
-<script>
-  // The decision alone, self-contained. A first visit to the home page gets the invitation once the
-  // page has loaded: a card in a corner, which takes no focus and covers nothing the visitor reads,
-  // and tucks away while they read further down. The scene opens only when they press it, so it
-  // never pulls anyone out of what they were doing, and its code loads only then (hovering or
-  // focusing the invitation starts the download early). While the invitation is out, or the scene
-  // on its way, the first-visit help waits (first-tip.ts).
-  const remember = () => {
-    try {
-      localStorage.setItem('pm.paper', 'skipped');
-    } catch {
-      // Storage blocked: the answer holds for this page only.
-    }
-  };
-  const load = () => import('./paper-scene');
-  const offer = (invite: HTMLElement, template: HTMLElement) => {
-    const open = invite.querySelector<HTMLButtonElement>('[data-invite-open]')!;
-    const later = invite.querySelector<HTMLButtonElement>('[data-invite-later]')!;
-    invite.hidden = false;
-    const warm = () => void load().catch(() => undefined);
-    open.addEventListener('pointerenter', warm, { once: true });
-    open.addEventListener('focus', warm, { once: true });
-    open.addEventListener('click', () => {
-      if (template.dataset.pending !== undefined) return;
-      template.dataset.pending = '';
-      void load()
-        .then((m) => m.openPaperScene())
-        // If the scene can't load, the page and the invitation simply stay as they are.
-        .catch(() => undefined)
-        .finally(() => delete template.dataset.pending);
-    });
-    later.addEventListener('click', () => {
-      remember();
-      // It slides away, then leaves the page: after its longest transition (the motion tokens in its
-      // CSS), at once with reduced motion. Not on transitionend, which the entrance animation, still
-      // holding the same properties, can keep from ever firing.
-      invite.classList.add('gone');
-      const slide = Math.max(
-        ...getComputedStyle(invite)
-          .transitionDuration.split(',')
-          .map((d) => parseFloat(d) * (d.trim().endsWith('ms') ? 1 : 1000)),
-      );
-      setTimeout(() => invite.remove(), slide);
-      setTimeout(() => void import('./first-tip').then((m) => m.showFirstHelp()), 1200);
-    });
-    // Out of the way while the visitor reads past the top of the page; back when they return.
-    const hero = document.querySelector('.hero');
-    if (!hero) return;
-    const reading = new IntersectionObserver(([entry]) => {
-      // Answered (No thanks, or the scene's leaving): nothing left to tuck away.
-      if (!invite.isConnected) return reading.disconnect();
-      const away = !entry!.isIntersecting;
-      invite.classList.toggle('tucked', away);
-      invite.inert = away;
-    });
-    reading.observe(hero);
-  };
-  try {
-    const answered = ['pm.paper', 'pm.direction', 'pm.tips'].some((k) => localStorage.getItem(k) !== null);
-    const walking = sessionStorage.getItem('pm.walkthrough') !== null;
-    const template = document.querySelector<HTMLElement>('template[data-paper-scene]');
-    const invite = document.querySelector<HTMLElement>('[data-paper-invite]');
-    if (
-      template &&
-      invite &&
-      !answered &&
-      !walking &&
-      !location.hash &&
-      !location.search.includes('inspect')
-    ) {
-      if (document.readyState === 'complete') offer(invite, template);
-      else addEventListener('load', () => offer(invite, template), { once: true });
-    } else invite?.remove();
-  } catch {
-    // Storage blocked: the scene can't be remembered, so it isn't offered.
-    document.querySelector('[data-paper-invite]')?.remove();
-  }
-</script>

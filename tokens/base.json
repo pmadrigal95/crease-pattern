@@ -99,6 +99,41 @@
       "$value": "45ms",
       "$description": "Delay between elements entering together"
     },
+    "slow": {
+      "$type": "duration",
+      "$value": "500ms",
+      "$description": "A drawing or a sheet fading, or a paper lifting (Choose your paper)"
+    },
+    "turn": {
+      "$type": "duration",
+      "$value": "600ms",
+      "$description": "A drawing folding into its figure (Choose your paper)"
+    },
+    "sheet": {
+      "$type": "duration",
+      "$value": "800ms",
+      "$description": "A sheet of paper moving into place (Choose your paper)"
+    },
+    "fold": {
+      "$type": "duration",
+      "$value": "900ms",
+      "$description": "A sheet folding up, or a light fading under the table (Choose your paper)"
+    },
+    "burst": {
+      "$type": "duration",
+      "$value": "1100ms",
+      "$description": "Paper thrown from the chosen figure; paper-scene.ts waits as long (BEAT.burst)"
+    },
+    "glow": {
+      "$type": "duration",
+      "$value": "1600ms",
+      "$description": "A light settling under the table (Choose your paper)"
+    },
+    "lay": {
+      "$type": "duration",
+      "$value": "80ms",
+      "$description": "Delay between sheets laid on the table one after another"
+    },
     "portrait": {
       "$type": "duration",
       "$value": "1600ms",

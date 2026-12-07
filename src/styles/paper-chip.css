@@ -1,0 +1,103 @@
+/*
+ * The masthead's "Choose your paper" (Masthead.astro): the three papers fanned, each in its own
+ * identity's colours (data-palette, tokens.css), named beside them where the bar has room, and
+ * left to the command menu on a phone. While the home page's offer is still open (data-paper-offer,
+ * restore-identity.ts) a dot says so. Its own file: masthead.css holds the bar's structure, and
+ * this button is a guest in it.
+ */
+.mast .paper-chip {
+  flex-shrink: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-mute);
+  font: 600 var(--size-xs) var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast) var(--motion-ease-out),
+    background-color var(--motion-fast) var(--motion-ease-out);
+}
+.mast .paper-chip:hover {
+  color: var(--color-ink);
+  background: color-mix(in oklab, var(--color-ink) 8%, transparent);
+}
+.mast .paper-chip:focus-visible {
+  outline: 2px solid var(--color-accent-ui);
+  outline-offset: 2px;
+}
+.mast .paper-chip .fan {
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+}
+.mast .paper-chip rect {
+  fill: var(--origami-paper);
+  stroke: var(--color-rule);
+  stroke-width: 0.75;
+}
+.mast .paper-chip path {
+  fill: var(--color-accent-ui);
+}
+/* Looked at, the fan opens a little: the papers turn about the corner they're held by. */
+.mast .paper-chip g {
+  transition: rotate var(--motion-fast) var(--motion-ease-out);
+  transform-box: view-box;
+  transform-origin: 12px 21px;
+}
+@media (hover: hover) {
+  .mast .paper-chip:hover g:first-child {
+    rotate: -8deg;
+  }
+  .mast .paper-chip:hover g:last-child {
+    rotate: 8deg;
+  }
+}
+:root[data-paper-offer] .mast .paper-chip::after {
+  content: '';
+  position: absolute;
+  top: var(--space-1);
+  left: 26px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-accent-ui);
+}
+/* Where the bar starts dropping words (masthead.css), the fan stands for its name. */
+@media (width <= 1100px) {
+  .mast .paper-chip {
+    justify-content: center;
+    width: 36px;
+    padding: 0;
+  }
+  .mast .paper-chip::after {
+    left: 22px;
+  }
+  .mast .paper-chip .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* Phones: the bar holds only the menu, the language and Inspect (masthead.css); the scene is in the
+   command menu instead, behind the round search button (command-menu.ts). */
+@media (width < 720px) {
+  .mast .paper-chip {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mast .paper-chip,
+  .mast .paper-chip g {
+    transition: none;
+  }
+}

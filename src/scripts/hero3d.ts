@@ -52,9 +52,23 @@ export const heroScene = (): Promise<FigureScene | null> => {
   return scene;
 };
 
-/** Mounts the hero's scene at the visitor's first move, on pages that have the hero. */
-export const initHero3d = (): void => {
-  if (!stage()) return;
+/**
+ * While the home page offers "Choose your paper" in the figure's place (PaperOffer.astro), the
+ * figure is hidden, and its scene waits for the answer.
+ */
+const whenFigureShows = (start: () => void) => {
+  const root = document.documentElement;
+  if (!root.hasAttribute('data-paper-offer')) return start();
+  const answered = new MutationObserver(() => {
+    if (root.hasAttribute('data-paper-offer')) return;
+    answered.disconnect();
+    start();
+  });
+  answered.observe(root, { attributes: true, attributeFilter: ['data-paper-offer'] });
+};
+
+/** Mounts the hero's scene at the visitor's first move. */
+const listenForFirstMove = () => {
   const listening = new AbortController();
   const go = (event: Event) => {
     // The browser sends a pointermove with no movement when the page changes under a pointer that
@@ -66,4 +80,9 @@ export const initHero3d = (): void => {
     void heroScene();
   };
   for (const type of FIRST_MOVES) addEventListener(type, go, { passive: true, signal: listening.signal });
+};
+
+/** On pages that have the hero, its scene mounts at the visitor's first move once the figure shows. */
+export const initHero3d = (): void => {
+  if (stage()) whenFigureShows(listenForFirstMove);
 };

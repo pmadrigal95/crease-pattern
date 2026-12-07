@@ -31,9 +31,10 @@ export const jsBudgetKb = {
   /**
    * What those scripts can import later: today the Inspector. Raised from 32 to 34 KB (Pablo,
    * 2026-11-25) when the pointer effect control, the refolding logo's link and the walkthrough's
-   * entry joined the panel, leaving it at 31.9 of 32; Vue alone is about 23 KB of it.
+   * entry joined the panel, leaving it at 31.9 of 32; Vue alone is about 23 KB of it. Raised to
+   * 35 KB (2026-12-07) when Vue 3.5.47 left it at 34.1 of 34, with no change of ours.
    */
-  onDemand: 34,
+  onDemand: 35,
   /**
    * The Inspector's manifest (src/generated/inspector.json), fetched when the panel opens. It grows
    * with every inspectable part, so it lives outside the panel's code with a budget of its own:

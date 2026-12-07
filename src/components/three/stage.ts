@@ -7,9 +7,12 @@
  */
 import { Color, SRGBColorSpace, WebGLRenderer, type PerspectiveCamera } from 'three';
 
-/** A colour token of the page (`--color-ink`), as a three.js colour; grey if it has none. */
-export const cssColor = (name: string): Color =>
-  new Color(getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888');
+/**
+ * A colour token (`--color-ink`) as a three.js colour, the page's or, given `from`, as that element
+ * wears it (a [data-palette] sheet of "Choose your paper"); grey if it has none.
+ */
+export const cssColor = (name: string, from: Element = document.documentElement): Color =>
+  new Color(getComputedStyle(from).getPropertyValue(name).trim() || '#888');
 
 /** A hidden canvas laid over `stage`, fading in over `fadeMs` once a scene sets its opacity to 1. */
 export const overlayCanvas = (stage: HTMLElement, fadeMs: number): HTMLCanvasElement => {

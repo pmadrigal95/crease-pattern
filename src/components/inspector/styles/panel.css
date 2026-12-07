@@ -5,15 +5,12 @@
 }
 
 #pm-inspector {
-  --panel-tile: url('/textures/contours.svg');
   --panel-tile-strength: 0.22;
 }
 :root[data-direction='basalt-glacier'] #pm-inspector {
-  --panel-tile: url('/textures/basalt.svg');
   --panel-tile-strength: 0.2;
 }
 :root[data-direction='washi-asagi'] #pm-inspector {
-  --panel-tile: url('/textures/washi.svg');
   --panel-tile-strength: 0.28;
 }
 
@@ -64,7 +61,7 @@
   background: var(--color-accent-ui);
   opacity: var(--panel-tile-strength);
   pointer-events: none;
-  mask-image: var(--panel-tile), linear-gradient(to left, #000 10%, transparent 85%);
+  mask-image: var(--texture), linear-gradient(to left, #000 10%, transparent 85%);
   mask-size:
     360px 360px,
     100% 100%;

@@ -71,34 +71,25 @@
 .paper-scene .table i {
   background: radial-gradient(
     ellipse 60% 50% at 50% 46%,
-    color-mix(in oklab, var(--paper-accent) 22%, transparent),
+    color-mix(in oklab, var(--color-accent-ui) 22%, transparent),
     transparent 75%
   );
   opacity: 0;
   scale: 1.04;
   transition:
-    opacity 0.9s ease,
-    scale 1.6s var(--motion-ease-out);
+    opacity var(--motion-fold) ease,
+    scale var(--motion-glow) var(--motion-ease-out);
 }
 .paper-scene .table i::after {
-  background: var(--paper-accent);
+  background: var(--color-accent-ui);
   opacity: 0.16;
-  mask-image: var(--paper-texture), radial-gradient(ellipse 75% 70% at 50% 50%, #000 20%, transparent 85%);
+  mask-image: var(--texture), radial-gradient(ellipse 75% 70% at 50% 50%, #000 20%, transparent 85%);
   mask-size:
     600px 600px,
     100% 100%;
   mask-position: center;
   mask-repeat: repeat, no-repeat;
   mask-composite: intersect;
-}
-.paper-scene .table [data-for='contour-lines'] {
-  --paper-texture: url('/textures/contours.svg');
-}
-.paper-scene .table [data-for='basalt-glacier'] {
-  --paper-texture: url('/textures/basalt.svg');
-}
-.paper-scene .table [data-for='washi-asagi'] {
-  --paper-texture: url('/textures/washi.svg');
 }
 .paper-scene .table i.on {
   opacity: 1;
@@ -315,8 +306,8 @@
     border-radius: 50%;
     background: var(--stage-rule);
     transition:
-      width 0.3s ease,
-      background 0.3s ease;
+      width var(--motion-page) ease,
+      background var(--motion-page) ease;
   }
   .paper-scene .dots i[aria-current='true'] {
     width: 20px;
@@ -344,8 +335,12 @@
   .paper-scene,
   .paper-scene .table i,
   .paper-scene .slot,
+  .paper-scene .slot::before,
+  .paper-scene .slot .name,
+  .paper-scene .slot .fig,
   .paper-scene .mat,
-  .paper-scene .sheet use {
+  .paper-scene .sheet use,
+  .paper-scene .dots i {
     transition-duration: 0.01s;
   }
   .paper-scene .burst {

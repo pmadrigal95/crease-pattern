@@ -1,11 +1,11 @@
 /**
- * "Choose your paper", the home page's first-visit scene (PaperScene.astro): looking at a sheet
- * folds it into its figure, choosing one asks once, and the answer floods the page with that
- * identity through the Inspector's own transition (identity.ts). Skip, Esc or a choice is
- * remembered (pm.paper), and the scene never shows again.
+ * "Choose your paper" (PaperScene.astro): looking at a sheet folds it into its figure, choosing one
+ * asks once, and the answer floods the site with that identity through the Inspector's own
+ * transition (identity.ts). Skip, Esc or a choice answers the home page's offer (pm.paper), and
+ * the visitor may come back to choose again from the masthead.
  *
- * Loaded only when the visitor opens the scene from its invitation, with its stylesheets
- * (paper-scene.css, paper-sheets.css), which leave again with it.
+ * Loaded only when the visitor opens the scene, from a paper on the hero (PaperOffer.astro) or from
+ * the masthead, with its stylesheets (paper-scene.css, paper-sheets.css), which leave again with it.
  * The figures fold in 3D on a device that can run it (paper3d.ts, with the hero's device check);
  * everywhere else the sprite's open and folded drawings cross-fade, a complete scene on its own.
  */
@@ -13,7 +13,6 @@ import type { VisualDirection } from '../../config/visual-direction';
 import { fill } from '../../i18n/template';
 import { canRun3D, detectDevice } from '../../lib/scene3d-support';
 import { isDark } from '../../lib/theme';
-import { cssVars, forTheme, type PaperPalette } from './paper-colors';
 import type { Folds } from './paper3d';
 import { bringForward, confetti } from './paper-reveal';
 import sceneStyles from './paper-scene.css?url';
@@ -24,7 +23,6 @@ interface Paper {
   name: string;
   figure: { day: string; night: string };
   line: { day: string; night: string };
-  colors: PaperPalette;
 }
 interface Strings {
   welcome: string;
@@ -40,9 +38,10 @@ type Phase = 'look' | 'ask' | 'reveal';
 
 /**
  * The scene's beats, in ms: the sheets are laid on the table as it opens; in the reveal the figure
- * turns, the paper bursts, and the scene fades.
+ * turns, the paper bursts (the --motion-burst token), and the scene fades; the first-visit
+ * help waits a while longer after it.
  */
-const BEAT = { lay: 1200, turn: 900, burst: 1100, fade: 450 };
+const BEAT = { lay: 1200, turn: 900, burst: 1100, fade: 450, help: 1500 };
 /** The mentor types two characters a frame. */
 const TYPING = { chars: 2, everyMs: 16 };
 
@@ -51,25 +50,60 @@ const narrow = () => matchMedia('(width < 600px)').matches;
 const touch = () => matchMedia('(hover: none)').matches;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, calm() ? 0 : ms));
 const time = () => (isDark() ? 'night' : 'day');
-const remember = (key: string, value: string) => {
+// The same as src/lib/stored.ts, kept local: that helper lives in every page's script, and
+// importing it here would make that script export it, growing it on every page.
+const stored = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const store = (key: string, value: string) => {
   try {
     localStorage.setItem(key, value);
   } catch {
     // Storage blocked: the answer holds for this page only.
   }
 };
+/** A choice is always the answer; leaving without one answers only a question still open. */
+const answer = (chosen: boolean) => {
+  if (chosen) store('pm.paper', 'chosen');
+  else if (stored('pm.paper') === null) store('pm.paper', 'skipped');
+};
+/** The way to look at the sheets on this device: swiping on a phone, tapping or hovering elsewhere. */
+const hintFor = (hint: Strings['hint']) => (narrow() ? hint.swipe : touch() ? hint.touch : hint.hover);
+/** The middle of an element on screen, where the chosen identity floods the page from. */
+const centreOf = (el: Element) => {
+  const box = el.getBoundingClientRect();
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+};
 
-/** Adopts the scene's stylesheets; the function returned takes them away again. */
-const adoptStyles = async () => {
-  const sheets = await Promise.all(
+/** The scene's stylesheets, as text. */
+const fetchStyles = () =>
+  Promise.all(
     [sceneStyles, sheetStyles].map(async (url) => {
       const response = await fetch(url);
       if (!response.ok) throw new Error(`The paper scene's styles didn't load (${url}: ${response.status})`);
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync(await response.text());
-      return sheet;
+      return response.text();
     }),
   );
+/**
+ * Asked for as soon as this module loads, which the masthead starts when the visitor hovers or
+ * focuses an opener: the styles arrive with the code instead of after it. A failed fetch is asked
+ * again when the scene opens.
+ */
+let styles = fetchStyles();
+styles.catch(() => undefined);
+
+/** Adopts the scene's stylesheets; the function returned takes them away again. */
+const adoptStyles = async () => {
+  const texts = await styles.catch(() => (styles = fetchStyles()));
+  const sheets = texts.map((text) => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(text);
+    return sheet;
+  });
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, ...sheets];
   return () => {
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => !sheets.includes(s));
@@ -92,17 +126,9 @@ const speaker = (line: HTMLElement, live: HTMLElement) => {
   };
 };
 
-/**
- * Each sheet in its identity's colours, whatever the page's: the sprite and the mat read these, and
- * the table's layer for that paper takes its accent.
- */
-const paint = (slots: HTMLElement[], layers: HTMLElement[], papers: Paper[]) =>
-  slots.forEach((slot, i) => {
-    const colors = forTheme(papers[i]!.colors);
-    for (const [name, value] of Object.entries(cssVars(colors))) slot.style.setProperty(name, value);
-    layers[i]!.style.setProperty('--paper-accent', colors.accentUi);
-    slot.querySelector('[data-fig]')!.textContent = papers[i]!.figure[time()];
-  });
+/** Under each sheet, the name of the figure it folds into at this hour. */
+const nameFigures = (slots: HTMLElement[], papers: Paper[]) =>
+  slots.forEach((slot, i) => (slot.querySelector('[data-fig]')!.textContent = papers[i]!.figure[time()]));
 
 /** Every line Pablo may say in this visit, laid invisibly under the one he is saying (.ghost). */
 const reserve = (say: HTMLElement, t: Strings) => {
@@ -149,30 +175,27 @@ type Choice = { id: VisualDirection; from: { x: number; y: number } };
 let unadopt = () => {};
 
 /**
- * Leaves the scene and its invitation, and takes the scene's stylesheets away with them; with a
- * choice, the page takes that identity from where the figure stood.
+ * Leaves the scene and takes its stylesheets away with it; with a choice, the page takes that
+ * identity from where the figure stood. The hero's offer is answered while the scene still covers
+ * it, so the scene fades onto the hero's figure.
  */
 const leave = async (dialog: HTMLDialogElement, folds: Folds | null, choice?: Choice) => {
-  remember('pm.paper', choice ? 'chosen' : 'skipped');
+  answer(Boolean(choice));
+  document.documentElement.removeAttribute('data-paper-offer');
   dialog.classList.add('leaving');
   await wait(BEAT.fade);
   dialog.close();
   dialog.remove();
-  document.querySelector('[data-paper-invite]')?.remove();
   unadopt();
   folds?.dispose();
   if (choice) {
     const { setDirection, currentDirection } = await import('../inspector/identity');
-    if (choice.id === currentDirection()) remember('pm.direction', choice.id);
+    if (choice.id === currentDirection()) store('pm.direction', choice.id);
     else setDirection(choice.id, choice.from);
   }
   // The first-visit help (first-tip.ts) waited for the scene; now it may show.
-  try {
-    if (localStorage.getItem('pm.tips') === null)
-      setTimeout(() => void import('./first-tip').then((m) => m.showFirstHelp()), 1500);
-  } catch {
-    // Storage blocked: no tip.
-  }
+  if (stored('pm.tips') === null)
+    setTimeout(() => void import('./first-tip').then((m) => m.showFirstHelp()), BEAT.help);
 };
 
 /** What happens in the scene: looking, asking, choosing, leaving. */
@@ -194,13 +217,15 @@ const ritual = (ui: Parts, t: Strings) => {
       folds.look(looking);
     });
   };
-  // On a phone the sheet in the middle is the one looked at, and choosing it is one tap.
-  const offer = () => {
+  /** The buttons take the hint's place: "yes" with its label, "no" only where it may be declined. */
+  const showAsk = (label: string, declinable: boolean) => {
     ui.hintRow.hidden = true;
     ui.ask.hidden = false;
-    ui.no.hidden = true;
-    ui.yes.textContent = fill(t.take, { figure: paper().figure[time()] });
+    ui.no.hidden = !declinable;
+    ui.yes.textContent = fill(label, { figure: paper().figure[time()] });
   };
+  // On a phone the sheet in the middle is the one looked at, and choosing it is one tap.
+  const offer = () => showAsk(t.take, false);
   const look = (i: number, focus = false) => {
     if (phase === 'reveal') return;
     looking = (i + ui.slots.length) % ui.slots.length;
@@ -233,10 +258,7 @@ const ritual = (ui: Parts, t: Strings) => {
     look(i);
     setPhase('ask');
     ui.say(fill(t.ask, { name: paper().name }));
-    ui.hintRow.hidden = true;
-    ui.ask.hidden = false;
-    ui.no.hidden = false;
-    ui.yes.textContent = fill(t.yes, { figure: paper().figure[time()] });
+    showAsk(t.yes, true);
     ui.yes.focus();
   };
   const back = () => {
@@ -258,8 +280,7 @@ const ritual = (ui: Parts, t: Strings) => {
     await wait(BEAT.turn);
     if (!calm()) confetti(slot, grow);
     await wait(BEAT.burst);
-    const stage = slot.querySelector('.stage')!.getBoundingClientRect();
-    await close({ id, from: { x: stage.left + stage.width / 2, y: stage.top + stage.height / 2 } });
+    await close({ id, from: centreOf(slot.querySelector('.stage')!) });
   };
 
   const wake = () => {
@@ -278,11 +299,15 @@ const bind = (ui: Parts, r: ReturnType<typeof ritual>) => {
   for (const type of ['pointerover', 'pointerdown', 'keydown', 'touchstart'])
     ui.dialog.addEventListener(type, r.wake, { once: true, passive: true });
   ui.row.addEventListener('scroll', r.wake, { once: true, passive: true });
-  ui.row.addEventListener('pointerover', (e) => {
-    if (index(e) >= 0 && !touch()) r.look(index(e));
+  // The scene opens under a resting pointer, and the browser reports the sheet that appears under
+  // it as hovered: only a pointer that moves looks, so the paper pressed on the hero stays in front.
+  let moved = false;
+  ui.row.addEventListener('pointermove', (e) => {
+    moved ||= e.movementX !== 0 || e.movementY !== 0;
+    if (moved && index(e) >= 0 && index(e) !== r.looking() && !touch()) r.look(index(e));
   });
   ui.row.addEventListener('pointerleave', () => {
-    if (!ui.dialog.querySelector('.slot:focus-visible')) r.rest();
+    if (moved && !ui.dialog.querySelector('.slot:focus-visible')) r.rest();
   });
   ui.row.addEventListener('focusin', (e) => {
     if (index(e) >= 0 && r.phase() === 'look') r.look(index(e));
@@ -322,7 +347,15 @@ const bind = (ui: Parts, r: ReturnType<typeof ritual>) => {
   ui.slots.forEach((s) => centred.observe(s));
 };
 
-export const openPaperScene = async (): Promise<void> => {
+/** Starts on the paper the visitor pressed: looked at, and on a phone in the middle of the row. */
+const startOn = (ui: Parts, r: ReturnType<typeof ritual>, pick: number) => {
+  if (narrow() && pick > 0)
+    ui.slots[pick]!.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' });
+  if (pick >= 0 || narrow()) r.look(Math.max(pick, 0));
+};
+
+/** Opens the scene, with `pick` (a paper pressed on the hero) in front when given. */
+export const openPaperScene = async (pick?: VisualDirection): Promise<void> => {
   const template = document.querySelector<HTMLTemplateElement>('template[data-paper-scene]');
   if (!template || document.querySelector('dialog.paper-scene')) return;
   unadopt = await adoptStyles();
@@ -332,13 +365,17 @@ export const openPaperScene = async (): Promise<void> => {
   const ui = parts(dialog);
   const r = ritual(ui, t);
   bind(ui, r);
-  paint(ui.slots, ui.layers, t.papers);
+  nameFigures(ui.slots, t.papers);
   reserve(ui.sayBox, t);
-  ui.hint.textContent = narrow() ? t.hint.swipe : touch() ? t.hint.touch : t.hint.hover;
+  ui.hint.textContent = hintFor(t.hint);
   if (!calm()) dialog.classList.add('arriving', 'laying');
   dialog.showModal();
   ui.say(t.welcome);
-  if (narrow()) r.look(0);
+  startOn(
+    ui,
+    r,
+    t.papers.findIndex((p) => p.id === pick),
+  );
   // Comes in once it is on screen: the table fades up, then the sheets are laid one by one.
   requestAnimationFrame(() => requestAnimationFrame(() => dialog.classList.remove('arriving')));
   setTimeout(() => dialog.classList.remove('laying'), BEAT.lay);

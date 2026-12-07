@@ -68,9 +68,12 @@ test.describe('a browser that prefers Spanish', () => {
     await expect(hint).toBeVisible();
     await expect(hint).toHaveAttribute('lang', 'es');
     await expect(hint.getByRole('link')).toHaveAttribute('href', '/es/about');
-    // Showing it writes nothing; dismissing it does, so it stays closed. (pm.tips is the suite's
-    // first-visit tip, seen before the test starts: tests/tip-seen.ts.)
-    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k !== 'pm.tips'))).toEqual([]);
+    // Showing it writes nothing; dismissing it does, so it stays closed. (pm.tips and pm.paper are
+    // the suite's returning visitor, stored before the test starts: tests/support/tip-seen.ts.)
+    const before = ['pm.tips', 'pm.paper'];
+    expect(
+      await page.evaluate((k) => Object.keys(localStorage).filter((key) => !k.includes(key)), before),
+    ).toEqual([]);
     await hint.getByRole('button').click();
     await expect(hint).toBeHidden();
     await page.reload();

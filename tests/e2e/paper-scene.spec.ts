@@ -2,26 +2,27 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoAxeViolations } from '../support/axe';
 import { dwell, quietFor } from '../support/time';
 
-// "Choose your paper" (src/components/site/PaperScene.astro, paper-scene.ts): the home page's
-// first-visit scene, offered by an invitation the visitor opens. Only on the home page, only on a
-// first visit, never again once answered.
+// "Choose your paper": on a first visit the three papers lie in the home page's hero
+// (PaperOffer.astro), in the figure's place, until the visitor answers; pressing one opens the
+// scene (PaperScene.astro, paper-scene.ts) with that paper in front. The masthead opens the scene
+// on any page, at any time.
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const scene = (page: Page) => page.getByRole('dialog', { name: 'Choose your paper' });
-const invite = (page: Page) => page.getByRole('complementary', { name: 'Choose your paper' });
+const offer = (page: Page) => page.getByRole('group', { name: 'Choose your paper' });
+const figure = (page: Page) => page.locator('.hero [data-hero-fold]');
 const said = (page: Page) => scene(page).locator('[data-line]');
 const stored = (page: Page, key: string) => page.evaluate((k) => localStorage.getItem(k), key);
-/** The visitor opens it from the invitation, which shows once the page has loaded. */
-const opened = async (page: Page) => {
-  await invite(page)
-    .getByRole('button', { name: /Choose your paper/ })
-    .click({ timeout: 15_000 });
+/** The visitor presses one of the hero's papers (Contour lines unless named). */
+const opened = async (page: Page, paper = 'Contour lines') => {
+  await offer(page).getByRole('button', { name: paper, exact: true }).click();
   await expect(scene(page)).toBeVisible({ timeout: 15_000 });
 };
-/** Not offered: no invitation, no scene. */
-const notComing = async (page: Page) => {
+/** Answered: the hero shows its figure, and no scene comes. */
+const answered = async (page: Page) => {
   await page.waitForLoadState('load');
-  await expect(page.locator('[data-paper-invite]')).toHaveCount(0);
+  await expect(offer(page)).toBeHidden();
+  await expect(figure(page)).toBeVisible();
   await expect(scene(page)).toHaveCount(0);
 };
 /** The page as it was before the scene: none of the scene's rules reach it once it has gone. */
@@ -42,42 +43,75 @@ const pageIntact = async (page: Page) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
 };
 
-test('a first visit gets an invitation, never a dialog over the page, and opens it with Pablo welcoming', async ({
+test('a first visit finds the papers in the hero, never a dialog, and pressing one opens the scene on it', async ({
   page,
 }) => {
-  await page.goto('/');
-  await page.waitForLoadState('load');
-  await expect(invite(page)).toBeVisible();
-  await page.mouse.wheel(0, 1_600);
-  // Reading on: it tucks away, and no dialog ever opens on its own.
-  await expect(invite(page)).not.toBeInViewport({ timeout: 5_000 });
-  await quietFor(page, 5_000);
-  await expect(scene(page)).toHaveCount(0);
-  await page.mouse.wheel(0, -2_000);
-  await opened(page);
-  await expect(scene(page).getByRole('radio')).toHaveCount(3);
-  await expect(scene(page).getByText('Pablo Madrigal', { exact: true })).toBeVisible();
-  await expect(said(page)).toContainText("Hi, I'm Pablo");
-  await expect(scene(page).getByText('Crease Pattern', { exact: true })).toBeVisible();
-});
-
-test('it passes axe while open', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await expect(offer(page)).toBeVisible();
+  await expect(offer(page)).toContainText("Hi, I'm Pablo");
+  await expect(figure(page)).toBeHidden();
+  await quietFor(page, 3_000);
+  await expect(scene(page)).toHaveCount(0);
+  await opened(page, 'Washi & asagi');
+  const washi = scene(page).getByRole('radio', { name: /Washi & asagi/ });
+  await expect(washi).toHaveAttribute('aria-checked', 'true');
+  await expect(said(page)).toContainText('The crane signs it');
+  await expect(scene(page).getByText('Pablo Madrigal', { exact: true })).toBeVisible();
+});
+
+test('the offer and the open scene pass axe', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(offer(page)).toBeVisible();
+  await expectNoAxeViolations(page);
   await opened(page);
   await expectNoAxeViolations(page);
 });
 
-test('it never opens on other pages, for a returning visitor, or when the link points into the page', async ({
+test('the offer waits for a visitor who lands elsewhere first, and not for one who has answered', async ({
   page,
 }) => {
   await page.goto('/about');
-  await notComing(page);
-  await page.goto('/#work');
-  await notComing(page);
-  await page.evaluate(() => localStorage.setItem('pm.direction', 'washi-asagi'));
+  await expect(page.locator('html')).toHaveAttribute('data-paper-offer', '');
   await page.goto('/');
-  await notComing(page);
+  await expect(offer(page)).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('pm.direction', 'washi-asagi'));
+  await page.reload();
+  await answered(page);
+});
+
+test('"Keep …" answers it for good, and the figure takes its place without moving the page', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const heading = await page.getByRole('heading', { level: 1 }).boundingBox();
+  const side = await page.locator('.hero-side').boundingBox();
+  await offer(page).getByRole('button', { name: 'Keep Contour lines' }).click();
+  await answered(page);
+  expect(await stored(page, 'pm.paper')).toBe('skipped');
+  expect(await page.getByRole('heading', { level: 1 }).boundingBox()).toEqual(heading);
+  expect(await page.locator('.hero-side').boundingBox()).toEqual(side);
+  await page.reload();
+  await answered(page);
+});
+
+test('the page holds still while the offer loads', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('load');
+  await quietFor(page, 1_000);
+  const shift = await page.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        let total = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) total += (entry as unknown as { value: number }).value;
+        }).observe({ type: 'layout-shift', buffered: true });
+        setTimeout(() => done(total), 100);
+      }),
+  );
+  expect(shift).toBeLessThan(0.01);
 });
 
 test('Esc skips it for good, keeping the identity and the page as it was', async ({ page }) => {
@@ -88,17 +122,9 @@ test('Esc skips it for good, keeping the identity and the page as it was', async
   expect(await stored(page, 'pm.paper')).toBe('skipped');
   expect(await stored(page, 'pm.direction')).toBeNull();
   await pageIntact(page);
+  await answered(page);
   await page.reload();
-  await notComing(page);
-});
-
-test('"No thanks" on the invitation answers it for good', async ({ page }) => {
-  await page.goto('/');
-  await invite(page).getByRole('button', { name: 'No thanks' }).click();
-  await expect(page.locator('[data-paper-invite]')).toHaveCount(0);
-  expect(await stored(page, 'pm.paper')).toBe('skipped');
-  await page.reload();
-  await notComing(page);
+  await answered(page);
 });
 
 test('if the browser closes it on its own, that counts as a skip and the scene is cleared away', async ({
@@ -130,7 +156,7 @@ test('looking describes a paper, choosing asks once, and Yes switches the site t
   expect(await stored(page, 'pm.paper')).toBe('chosen');
   expect(await stored(page, 'pm.direction')).toBe('washi-asagi');
   await pageIntact(page);
-  await expect(page.locator('[data-paper-invite]')).toHaveCount(0);
+  await answered(page);
 });
 
 test('with motion, the reveal plays inside the screen and the page comes back whole', async ({ page }) => {
@@ -157,7 +183,9 @@ test('with motion, the reveal plays inside the screen and the page comes back wh
 test('the keyboard alone gets through it: arrows look, Enter asks, Enter says yes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await opened(page);
+  await offer(page).getByRole('button', { name: 'Contour lines', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(scene(page)).toBeVisible({ timeout: 15_000 });
   await scene(page).getByRole('radio').first().focus();
   await page.keyboard.press('ArrowRight');
   const washi = scene(page).getByRole('radio', { name: /Washi & asagi/ });
@@ -170,11 +198,14 @@ test('the keyboard alone gets through it: arrows look, Enter asks, Enter says ye
   await expect(page.locator('html')).toHaveAttribute('data-direction', 'washi-asagi');
 });
 
-test('on a phone the sheet in the middle is the one offered, one tap to choose', async ({ page }) => {
+test('on a phone the paper pressed is the one in the middle, one tap to choose', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/es');
-  await page.getByRole('complementary', { name: 'Escoge tu papel' }).getByRole('button').first().click();
+  await page
+    .getByRole('group', { name: 'Escoge tu papel' })
+    .getByRole('button', { name: 'Basalto y glaciar' })
+    .click();
   const dialog = page.getByRole('dialog', { name: 'Escoge tu papel' });
   await expect(dialog).toBeVisible({ timeout: 15_000 });
   await expect(dialog.getByRole('radio', { name: /Basalto y glaciar/ })).toHaveAttribute(
@@ -201,4 +232,39 @@ test('once answered, the first-visit help may show', async ({ page }) => {
   await scene(page).getByRole('button', { name: /Skip/ }).click();
   await page.mouse.wheel(0, 120);
   await expect(page.locator('.cm-card')).toBeVisible({ timeout: 15_000 });
+});
+
+test.describe('for a returning visitor', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/about');
+    await page.evaluate(() => {
+      localStorage.setItem('pm.paper', 'chosen');
+      localStorage.setItem('pm.direction', 'basalt-glacier');
+      localStorage.setItem('pm.tips', '1');
+    });
+  });
+
+  test('the masthead opens the scene on any page, and leaving keeps the answer they gave', async ({
+    page,
+  }) => {
+    await page.reload();
+    await page.locator('.mast [data-paper-open]').click();
+    await expect(scene(page)).toBeVisible({ timeout: 15_000 });
+    await page.keyboard.press('Escape');
+    await expect(scene(page)).toHaveCount(0);
+    expect(await stored(page, 'pm.paper')).toBe('chosen');
+    await expect(page.locator('html')).toHaveAttribute('data-direction', 'basalt-glacier');
+  });
+
+  test('on a phone, the command menu opens it', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.reload();
+    await page.getByRole('button', { name: 'Search and commands' }).click();
+    await page.locator('dialog.cmdk input[role="combobox"]').fill('Choose your paper');
+    await expect(page.locator('dialog.cmdk [role="option"][aria-selected="true"]')).toHaveText(
+      /Choose your paper/,
+    );
+    await page.keyboard.press('Enter');
+    await expect(scene(page)).toBeVisible({ timeout: 15_000 });
+  });
 });
