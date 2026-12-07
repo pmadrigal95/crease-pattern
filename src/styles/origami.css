@@ -104,16 +104,3 @@
     --origami-dark: var(--color-bg);
   }
 }
-
-/* Each identity's paper, its surface texture (public/textures), wherever one part of the page wears
-   that identity ([data-palette], "Choose your paper"): the hero's offer and the scene's sheets and
-   table lay it under their figures. Only a rule that paints it downloads it. */
-[data-palette='contour-lines'] {
-  --paper-texture: url('/textures/contours.svg');
-}
-[data-palette='basalt-glacier'] {
-  --paper-texture: url('/textures/basalt.svg');
-}
-[data-palette='washi-asagi'] {
-  --paper-texture: url('/textures/washi.svg');
-}

@@ -38,7 +38,7 @@ type Phase = 'look' | 'ask' | 'reveal';
 
 /**
  * The scene's beats, in ms: the sheets are laid on the table as it opens; in the reveal the figure
- * turns, the paper bursts (paper-sheets.css's --beat-burst), and the scene fades; the first-visit
+ * turns, the paper bursts (the --motion-burst token), and the scene fades; the first-visit
  * help waits a while longer after it.
  */
 const BEAT = { lay: 1200, turn: 900, burst: 1100, fade: 450, help: 1500 };
@@ -79,17 +79,31 @@ const centreOf = (el: Element) => {
   return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 };
 
-/** Adopts the scene's stylesheets; the function returned takes them away again. */
-const adoptStyles = async () => {
-  const sheets = await Promise.all(
+/** The scene's stylesheets, as text. */
+const fetchStyles = () =>
+  Promise.all(
     [sceneStyles, sheetStyles].map(async (url) => {
       const response = await fetch(url);
       if (!response.ok) throw new Error(`The paper scene's styles didn't load (${url}: ${response.status})`);
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync(await response.text());
-      return sheet;
+      return response.text();
     }),
   );
+/**
+ * Asked for as soon as this module loads, which the masthead starts when the visitor hovers or
+ * focuses an opener: the styles arrive with the code instead of after it. A failed fetch is asked
+ * again when the scene opens.
+ */
+let styles = fetchStyles();
+styles.catch(() => undefined);
+
+/** Adopts the scene's stylesheets; the function returned takes them away again. */
+const adoptStyles = async () => {
+  const texts = await styles.catch(() => (styles = fetchStyles()));
+  const sheets = texts.map((text) => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(text);
+    return sheet;
+  });
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, ...sheets];
   return () => {
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => !sheets.includes(s));

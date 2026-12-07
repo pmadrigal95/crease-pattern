@@ -68,15 +68,15 @@
 }
 
 .inspector-panel [data-id='contour-lines'] {
-  --sample-tile: url('/textures/contours.svg');
+  --sample-tile: var(--texture-contour-lines);
 }
 
 .inspector-panel [data-id='basalt-glacier'] {
-  --sample-tile: url('/textures/basalt.svg');
+  --sample-tile: var(--texture-basalt-glacier);
 }
 
 .inspector-panel [data-id='washi-asagi'] {
-  --sample-tile: url('/textures/washi.svg');
+  --sample-tile: var(--texture-washi-asagi);
 }
 
 .inspector-panel .paper .name {
