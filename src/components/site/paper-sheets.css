@@ -119,24 +119,6 @@
   opacity: 1;
   transform: translateY(-12%) scale(1.15);
 }
-/* Day and night figures (Contour lines): the theme's selector pair, as in origami.css. */
-.paper-scene .night {
-  display: none;
-}
-:root[data-theme='dark'] .paper-scene .night {
-  display: inline;
-}
-:root[data-theme='dark'] .paper-scene .day {
-  display: none;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .paper-scene .night {
-    display: inline;
-  }
-  :root:not([data-theme='light']) .paper-scene .day {
-    display: none;
-  }
-}
 .paper-scene .stage canvas {
   position: absolute;
   inset: 0;

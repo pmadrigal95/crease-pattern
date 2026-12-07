@@ -9,7 +9,7 @@ import HomePrecrease from '../../components/site/HomePrecrease.astro';
 import WorkReadout from '../../components/site/WorkReadout.astro';
 import WorkModel from '../../components/site/WorkModel.astro';
 import HomeCases from '../../components/work/HomeCases.astro';
-import PaperScene from '../../components/site/PaperScene.astro';
+import PaperOffer from '../../components/site/PaperOffer.astro';
 import { getProfile } from '../../lib/profile';
 import { copyFor } from '../../i18n/dictionary';
 import { fill } from '../../i18n/template';
@@ -34,7 +34,6 @@ export const getStaticPaths = localeStaticPaths;
   image={ogCardPath('home', langOf(Astro.currentLocale))}
   standalone
 >
-  <PaperScene />
   <section class="hero" aria-labelledby="hero-title" data-inspect="index#hero">
     <div class="wrap hero-grid">
       <div class="hero-text">
@@ -59,7 +58,10 @@ export const getStaticPaths = localeStaticPaths;
           </a>
         </p>
       </div>
-      <HeroFold />
+      <div class="hero-side">
+        <HeroFold />
+        <PaperOffer />
+      </div>
     </div>
   </section>
 
@@ -209,6 +211,18 @@ export const getStaticPaths = localeStaticPaths;
     gap: var(--space-4) var(--space-8);
     margin: var(--space-8) 0 0;
   }
+  /* The figure, and on a first visit the papers to choose from in its place (PaperOffer.astro):
+     one cell, so the hero keeps its size whichever shows. */
+  .hero-side {
+    display: grid;
+    align-items: center;
+  }
+  .hero-side > :global(*) {
+    grid-area: 1 / 1;
+  }
+  :global(:root[data-paper-offer]) .hero-side :global(.hero-fold) {
+    visibility: hidden;
+  }
   .inspect {
     min-height: 50px;
     padding: 0 var(--space-6);
@@ -290,6 +304,17 @@ export const getStaticPaths = localeStaticPaths;
     }
     .hero-grid :global(.hero-fold) {
       max-width: 300px;
+    }
+    /* Under the text, the papers start where the figure would: the space the figure's caption
+       takes is left below them, not above. */
+    .hero-side {
+      align-items: start;
+      justify-items: center;
+    }
+    /* Its own width: as a container (cqi sizes) it has no intrinsic one to centre. */
+    .hero-side :global(.paper-offer) {
+      width: 100%;
+      max-width: 420px;
     }
   }
 </style>
