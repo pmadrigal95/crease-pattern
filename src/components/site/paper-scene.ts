@@ -38,9 +38,10 @@ type Phase = 'look' | 'ask' | 'reveal';
 
 /**
  * The scene's beats, in ms: the sheets are laid on the table as it opens; in the reveal the figure
- * turns, the paper bursts, and the scene fades.
+ * turns, the paper bursts (paper-sheets.css's --beat-burst), and the scene fades; the first-visit
+ * help waits a while longer after it.
  */
-const BEAT = { lay: 1200, turn: 900, burst: 1100, fade: 450 };
+const BEAT = { lay: 1200, turn: 900, burst: 1100, fade: 450, help: 1500 };
 /** The mentor types two characters a frame. */
 const TYPING = { chars: 2, everyMs: 16 };
 
@@ -49,7 +50,16 @@ const narrow = () => matchMedia('(width < 600px)').matches;
 const touch = () => matchMedia('(hover: none)').matches;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, calm() ? 0 : ms));
 const time = () => (isDark() ? 'night' : 'day');
-const remember = (key: string, value: string) => {
+// The same as src/lib/stored.ts, kept local: that helper lives in every page's script, and
+// importing it here would make that script export it, growing it on every page.
+const stored = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const store = (key: string, value: string) => {
   try {
     localStorage.setItem(key, value);
   } catch {
@@ -58,12 +68,15 @@ const remember = (key: string, value: string) => {
 };
 /** A choice is always the answer; leaving without one answers only a question still open. */
 const answer = (chosen: boolean) => {
-  try {
-    if (chosen || localStorage.getItem('pm.paper') === null)
-      remember('pm.paper', chosen ? 'chosen' : 'skipped');
-  } catch {
-    // Storage blocked: nothing to remember.
-  }
+  if (chosen) store('pm.paper', 'chosen');
+  else if (stored('pm.paper') === null) store('pm.paper', 'skipped');
+};
+/** The way to look at the sheets on this device: swiping on a phone, tapping or hovering elsewhere. */
+const hintFor = (hint: Strings['hint']) => (narrow() ? hint.swipe : touch() ? hint.touch : hint.hover);
+/** The middle of an element on screen, where the chosen identity floods the page from. */
+const centreOf = (el: Element) => {
+  const box = el.getBoundingClientRect();
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 };
 
 /** Adopts the scene's stylesheets; the function returned takes them away again. */
@@ -163,16 +176,12 @@ const leave = async (dialog: HTMLDialogElement, folds: Folds | null, choice?: Ch
   folds?.dispose();
   if (choice) {
     const { setDirection, currentDirection } = await import('../inspector/identity');
-    if (choice.id === currentDirection()) remember('pm.direction', choice.id);
+    if (choice.id === currentDirection()) store('pm.direction', choice.id);
     else setDirection(choice.id, choice.from);
   }
   // The first-visit help (first-tip.ts) waited for the scene; now it may show.
-  try {
-    if (localStorage.getItem('pm.tips') === null)
-      setTimeout(() => void import('./first-tip').then((m) => m.showFirstHelp()), 1500);
-  } catch {
-    // Storage blocked: no tip.
-  }
+  if (stored('pm.tips') === null)
+    setTimeout(() => void import('./first-tip').then((m) => m.showFirstHelp()), BEAT.help);
 };
 
 /** What happens in the scene: looking, asking, choosing, leaving. */
@@ -194,13 +203,15 @@ const ritual = (ui: Parts, t: Strings) => {
       folds.look(looking);
     });
   };
-  // On a phone the sheet in the middle is the one looked at, and choosing it is one tap.
-  const offer = () => {
+  /** The buttons take the hint's place: "yes" with its label, "no" only where it may be declined. */
+  const showAsk = (label: string, declinable: boolean) => {
     ui.hintRow.hidden = true;
     ui.ask.hidden = false;
-    ui.no.hidden = true;
-    ui.yes.textContent = fill(t.take, { figure: paper().figure[time()] });
+    ui.no.hidden = !declinable;
+    ui.yes.textContent = fill(label, { figure: paper().figure[time()] });
   };
+  // On a phone the sheet in the middle is the one looked at, and choosing it is one tap.
+  const offer = () => showAsk(t.take, false);
   const look = (i: number, focus = false) => {
     if (phase === 'reveal') return;
     looking = (i + ui.slots.length) % ui.slots.length;
@@ -233,10 +244,7 @@ const ritual = (ui: Parts, t: Strings) => {
     look(i);
     setPhase('ask');
     ui.say(fill(t.ask, { name: paper().name }));
-    ui.hintRow.hidden = true;
-    ui.ask.hidden = false;
-    ui.no.hidden = false;
-    ui.yes.textContent = fill(t.yes, { figure: paper().figure[time()] });
+    showAsk(t.yes, true);
     ui.yes.focus();
   };
   const back = () => {
@@ -258,8 +266,7 @@ const ritual = (ui: Parts, t: Strings) => {
     await wait(BEAT.turn);
     if (!calm()) confetti(slot, grow);
     await wait(BEAT.burst);
-    const stage = slot.querySelector('.stage')!.getBoundingClientRect();
-    await close({ id, from: { x: stage.left + stage.width / 2, y: stage.top + stage.height / 2 } });
+    await close({ id, from: centreOf(slot.querySelector('.stage')!) });
   };
 
   const wake = () => {
@@ -346,7 +353,7 @@ export const openPaperScene = async (pick?: VisualDirection): Promise<void> => {
   bind(ui, r);
   nameFigures(ui.slots, t.papers);
   reserve(ui.sayBox, t);
-  ui.hint.textContent = narrow() ? t.hint.swipe : touch() ? t.hint.touch : t.hint.hover;
+  ui.hint.textContent = hintFor(t.hint);
   if (!calm()) dialog.classList.add('arriving', 'laying');
   dialog.showModal();
   ui.say(t.welcome);

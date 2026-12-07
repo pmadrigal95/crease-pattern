@@ -33,6 +33,15 @@ export interface Folds {
 
 /** How far the camera rises over an open sheet, and its distance. */
 const CAMERA = { low: 0.42, rise: 1.1, distance: 6.4, fov: 28 };
+/** The share of the way left that the fold and the size cover each frame. */
+const EASE = { fold: 0.07, size: 0.12 };
+/** The figure's size against its paper: open it fills it, folded it stands this much larger. */
+const FIT = { open: 0.98, folded: 0.27 };
+/** The figures' idle life: a slow sway about their axis, and a bob while folded (radians, units). */
+const SWAY = { periodMs: 1600, phase: 1.3, angle: 0.18 };
+const BOB = { periodMs: 900, height: 0.04 };
+/** One full turn of the chosen figure, as long as the paper's burst (paper-scene.ts, BEAT.burst). */
+const SPIN_MS = 1100;
 
 /** The figure in its identity's colours, read from its sheet (data-palette, tokens.css). */
 const figureFor = (id: VisualDirection, slot: HTMLElement) => {
@@ -73,17 +82,17 @@ export const mountFolds = (
   const centre = new Vector3();
   const draw = (s: Sheet, i: number, now: number) => {
     const still = calm();
-    s.u = still || Math.abs(s.target - s.u) < 0.001 ? s.target : s.u + (s.target - s.u) * 0.07;
+    s.u = still || Math.abs(s.target - s.u) < 0.001 ? s.target : s.u + (s.target - s.u) * EASE.fold;
     s.figure.pose(s.u);
     const sphere = (s.figure.group.children[0] as Mesh).geometry.boundingSphere!;
     // Open, the pattern stays on its paper; folded, the figure stands a little larger.
-    const fit = (0.98 + 0.27 * (1 - s.u)) / sphere.radius;
-    s.scale = still ? fit : s.scale + (fit - s.scale) * 0.12;
+    const fit = (FIT.open + FIT.folded * (1 - s.u)) / sphere.radius;
+    s.scale = still ? fit : s.scale + (fit - s.scale) * EASE.size;
     s.figure.group.scale.setScalar(s.scale);
     s.figure.group.position.copy(centre.copy(sphere.center).multiplyScalar(-s.scale));
-    const sway = still ? 0 : Math.sin(now / 1600 + i * 1.3) * 0.18;
+    const sway = still ? 0 : Math.sin(now / SWAY.periodMs + i * SWAY.phase) * SWAY.angle;
     s.figure.group.rotation.y = VIEWS[modelFor(s.id, isDark())].yaw * (1 - s.u) + sway + s.spin;
-    if (!still) s.figure.group.position.y += Math.sin(now / 900 + i) * 0.04 * (1 - s.u);
+    if (!still) s.figure.group.position.y += Math.sin(now / BOB.periodMs + i) * BOB.height * (1 - s.u);
     const elevation = CAMERA.low + CAMERA.rise * s.u;
     s.camera.position.set(0, Math.sin(elevation) * CAMERA.distance, Math.cos(elevation) * CAMERA.distance);
     s.camera.lookAt(0, 0, 0);
@@ -106,7 +115,7 @@ export const mountFolds = (
       if (!s || calm()) return;
       const start = performance.now();
       const turn = (now: number) => {
-        const k = Math.min(1, (now - start) / 1100);
+        const k = Math.min(1, (now - start) / SPIN_MS);
         s.spin = Math.PI * 2 * (1 - (1 - k) ** 3);
         if (k < 1) requestAnimationFrame(turn);
       };

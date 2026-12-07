@@ -6,13 +6,14 @@
  *   in that language. A first visit and a shared link always open the page they point to.
  * - A page with a pair in the browser's preferred language suggests it, after the first scroll,
  *   when the visitor hasn't chosen a language yet. Dismissing it is remembered as `pm.langHint`.
- *   A first visit asks for one thing at a time, and the suggestion comes last: after the paper
- *   invitation (PaperScene.astro) has been answered or tucked away, and the first-visit help
+ *   A first visit asks for one thing at a time, and the suggestion comes last: after the home
+ *   page's paper offer (PaperOffer.astro) has been answered or read past, and the first-visit help
  *   (first-tip.ts) has been answered.
  *
  * Both are declared on /privacy. No cookies.
  */
 import { preferredLang } from '../i18n/routing';
+import { store, stored } from '../lib/stored';
 
 export const LANG_KEY = 'pm.lang';
 const HINT_KEY = 'pm.langHint';
@@ -21,24 +22,8 @@ const SUGGEST_DELAY = 8000;
 /** The pause after the visitor answers something else, so the suggestion doesn't arrive with it. */
 const AFTER_OTHERS = 1200;
 
-// Storage can be unavailable (private modes, blocked site data): the switch still navigates.
-const read = (key: string) => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-const write = (key: string, value: string) => {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* not remembered */
-  }
-};
-
 /** Remembers an explicit language choice. */
-export const rememberLang = (lang: string) => write(LANG_KEY, lang);
+export const rememberLang = (lang: string) => store(LANG_KEY, lang);
 
 const shown = (selector: string) => !!document.querySelector(selector)?.getClientRects().length;
 /**
@@ -58,7 +43,7 @@ const othersAsking = () => {
   if (offer) return !offer.classList.contains('away');
   try {
     if (sessionStorage.getItem('pm.walkthrough') !== null) return true;
-    return localStorage.getItem('pm.tips') === null && shown('[data-inspector-toggle]');
+    return stored('pm.tips') === null && shown('[data-inspector-toggle]');
   } catch {
     // Storage blocked: no help and no walkthrough to wait for.
     return false;
@@ -103,7 +88,7 @@ export const initLanguage = (): void => {
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]'))
     link.addEventListener('click', () => rememberLang(link.dataset.langSwitch ?? ''));
 
-  if (read(LANG_KEY) || read(HINT_KEY)) return;
+  if (stored(LANG_KEY) || stored(HINT_KEY)) return;
   const preferred = preferredLang(navigator.languages);
   const hint = preferred && document.querySelector<HTMLElement>(`[data-lang-suggest="${preferred}"]`);
   if (!hint) return;
@@ -119,7 +104,7 @@ export const initLanguage = (): void => {
   const timer = setTimeout(due, SUGGEST_DELAY);
   addEventListener('scroll', due, { passive: true });
   hint.querySelector('[data-lang-dismiss]')?.addEventListener('click', () => {
-    write(HINT_KEY, 'dismissed');
+    store(HINT_KEY, 'dismissed');
     stop();
     hint.hidden = true;
   });

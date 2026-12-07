@@ -36,16 +36,16 @@ const busy = () =>
     ':root[data-paper-offer] [data-paper-table], dialog.paper-scene, template[data-paper-scene][data-pending]',
   );
 
-export const showFirstHelp = async (): Promise<void> => {
-  const button = document.querySelector<HTMLElement>('[data-inspector-toggle]');
-  if (!button || !button.getClientRects().length || busy()) return;
-  if (figureInView()) {
-    const { startWalkthrough } = await import('./walkthrough');
-    if (busy()) return;
-    startWalkthrough({ auto: true });
-    remember();
-    return;
-  }
+/** On the home page with its figure in view: the walkthrough itself, its first stop quiet. */
+const startQuietWalkthrough = async () => {
+  const { startWalkthrough } = await import('./walkthrough');
+  if (busy()) return;
+  startWalkthrough({ auto: true });
+  remember();
+};
+
+/** Anywhere else: the tip beside the Inspect button, which glows twice. */
+const showTip = async (button: HTMLElement) => {
   const [t] = await Promise.all([walkthroughStrings(), coachmarkStyles()]);
   // The visitor may have opened the Inspector or the walkthrough while the words loaded.
   if (busy()) return;
@@ -74,4 +74,10 @@ export const showFirstHelp = async (): Promise<void> => {
   remember();
   // Opening the Inspector answers the tip too.
   button.addEventListener('click', () => mark.close(), { once: true });
+};
+
+export const showFirstHelp = async (): Promise<void> => {
+  const button = document.querySelector<HTMLElement>('[data-inspector-toggle]');
+  if (!button || !button.getClientRects().length || busy()) return;
+  await (figureInView() ? startQuietWalkthrough() : showTip(button));
 };

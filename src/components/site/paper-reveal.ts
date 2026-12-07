@@ -8,16 +8,17 @@
 /** Where the chosen sheet's centre comes to rest, its largest growth, and how much of the screen it
  * may fill. */
 const STAGE = { height: 0.44, grow: 1.7, fill: { width: 0.86, height: 0.56 } };
-const CONFETTI = 18;
+/** How many pieces are thrown, and how far: to this share of the screen's height, short of its edge. */
+const CONFETTI = { pieces: 18, reach: 0.4, margin: 12 };
 
 /** Paper triangles thrown from the chosen figure, as far as the screen allows once it has grown. */
 export const confetti = (slot: HTMLElement, grow: number) => {
-  const reach = (Math.min(innerWidth / 2, innerHeight * 0.4) - 12) / grow;
+  const reach = (Math.min(innerWidth / 2, innerHeight * CONFETTI.reach) - CONFETTI.margin) / grow;
   const burst = document.createElement('span');
   burst.className = 'burst';
-  for (let k = 0; k < CONFETTI; k++) {
+  for (let k = 0; k < CONFETTI.pieces; k++) {
     const piece = document.createElement('i');
-    piece.style.setProperty('--a', `${(k * 360) / CONFETTI + (k % 3) * 7}deg`);
+    piece.style.setProperty('--a', `${(k * 360) / CONFETTI.pieces + (k % 3) * 7}deg`);
     piece.style.setProperty('--r', `${-reach * (0.6 + (k % 4) * 0.13)}px`);
     piece.style.setProperty('--s', `${0.6 + (k % 3) * 0.3}`);
     burst.append(piece);
