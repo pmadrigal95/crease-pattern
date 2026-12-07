@@ -27,12 +27,14 @@ const remember = () => {
     // Storage blocked: it may show again on another page, which is the lesser harm.
   }
 };
-// The first-visit paper scene (PaperScene.astro) counts too, from its invitation (removed at once
-// when it isn't offered) to its leaving: it calls this again once answered.
+// "Choose your paper" counts too: the home page's offer while it is open (PaperOffer.astro), and the
+// scene from its loading to its leaving. Each calls this again once answered.
 const busy = () =>
   document.documentElement.classList.contains('inspecting') ||
   document.querySelector('.cm-card') ||
-  document.querySelector('[data-paper-invite], dialog.paper-scene, template[data-paper-scene][data-pending]');
+  document.querySelector(
+    ':root[data-paper-offer] [data-paper-table], dialog.paper-scene, template[data-paper-scene][data-pending]',
+  );
 
 export const showFirstHelp = async (): Promise<void> => {
   const button = document.querySelector<HTMLElement>('[data-inspector-toggle]');

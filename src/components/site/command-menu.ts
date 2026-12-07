@@ -27,6 +27,7 @@ export interface CommandStrings {
   actions: {
     inspect: string;
     walkthrough: string;
+    paper: string;
     light: string;
     dark: string;
     system: string;
@@ -120,7 +121,10 @@ const createDialog = (t: CommandStrings) => {
   return { dialog, input, list, status };
 };
 
-/** What the menu can do on any page: inspect, theme, identity, language, copy the email address. */
+/**
+ * What the menu can do on any page: inspect, the walkthrough, choose the paper, theme, identity,
+ * language, copy the email address.
+ */
 const actionCommands = (t: CommandStrings, status: HTMLElement): Command[] => {
   const center = () => ({ x: innerWidth / 2, y: innerHeight / 2 });
   return [
@@ -136,6 +140,13 @@ const actionCommands = (t: CommandStrings, status: HTMLElement): Command[] => {
       label: t.actions.walkthrough,
       context: 'tour recorrido',
       run: () => void import('./walkthrough').then((m) => m.startWalkthrough()),
+    },
+    {
+      group: 'actions',
+      label: t.actions.paper,
+      context: 'papel paper identity identidad',
+      // The masthead's "Choose your paper": on a phone it isn't in the bar, and this is its way in.
+      run: () => document.querySelector<HTMLButtonElement>('.mast [data-paper-open]')?.click(),
     },
     ...(['light', 'dark', 'system'] as Theme[]).map((theme) => ({
       group: 'actions' as const,

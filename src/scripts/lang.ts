@@ -43,8 +43,8 @@ export const rememberLang = (lang: string) => write(LANG_KEY, lang);
 const shown = (selector: string) => !!document.querySelector(selector)?.getClientRects().length;
 /**
  * Something else on a first visit is asking, or is still to come: the paper scene, the walkthrough
- * or the tip (a .cm-card), the Inspector, the paper invitation while it's out (tucked away, once the
- * visitor reads past the top of the page, it asks nothing, and the help waits for it), or the
+ * or the tip (a .cm-card), the Inspector, the home page's paper offer while the hero is on screen
+ * (once the visitor reads past it, it asks nothing, and the help waits for it), or the
  * first-visit help, due while it hasn't shown yet and the Inspect button it points at is on screen
  * (first-tip.ts).
  */
@@ -54,8 +54,8 @@ const othersAsking = () => {
     document.querySelector('dialog.paper-scene, template[data-paper-scene][data-pending], .cm-card')
   )
     return true;
-  const invite = document.querySelector('[data-paper-invite]');
-  if (invite) return !invite.classList.contains('tucked');
+  const offer = document.querySelector(':root[data-paper-offer] [data-paper-table]');
+  if (offer) return !offer.classList.contains('away');
   try {
     if (sessionStorage.getItem('pm.walkthrough') !== null) return true;
     return localStorage.getItem('pm.tips') === null && shown('[data-inspector-toggle]');
@@ -67,7 +67,7 @@ const othersAsking = () => {
 
 /**
  * Keeps the suggestion to one thing at a time: it shows once nothing else is asking, a beat after
- * the last of them leaves, and steps aside whenever one asks again (the invitation coming back with
+ * the last of them leaves, and steps aside whenever one asks again (the paper offer coming back with
  * the top of the page). Returns the way to stop, for when it's dismissed.
  */
 const takeTurns = (hint: HTMLElement) => {
@@ -83,12 +83,15 @@ const takeTurns = (hint: HTMLElement) => {
     else if (hint.hidden) beat = setTimeout(() => (hint.hidden = othersAsking()), AFTER_OTHERS);
   };
   const watch = new MutationObserver(() => (frame ||= requestAnimationFrame(check)));
-  // The others come and go as elements (the invitation, the scene, the card), the Inspector as a
-  // class on the root, and the invitation tucks away as a class of its own.
+  // The others come and go as elements (the scene, the card), the Inspector and the paper offer as
+  // attributes of the root, and the offer steps away (.away) as a class of its own.
   watch.observe(document.body, { childList: true, subtree: true });
-  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-  const invite = document.querySelector('[data-paper-invite]');
-  if (invite) watch.observe(invite, { attributes: true, attributeFilter: ['class'] });
+  watch.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'data-paper-offer'],
+  });
+  const offer = document.querySelector('[data-paper-table]');
+  if (offer) watch.observe(offer, { attributes: true, attributeFilter: ['class'] });
   return () => {
     clearTimeout(beat);
     cancelAnimationFrame(frame);

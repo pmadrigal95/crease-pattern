@@ -802,6 +802,7 @@
     "actions": {
       "inspect": "Inspeccionar esta página",
       "walkthrough": "Hacer el recorrido",
+      "paper": "Escoger papel",
       "light": "Usar el tema claro",
       "dark": "Usar el tema oscuro",
       "system": "Seguir el tema del sistema",
@@ -879,7 +880,7 @@
     "intro": "Bienvenido a Crease Pattern: un mismo portafolio en tres papeles. El contenido no cambia; cambian el color, la textura y la figura que lo firma.",
     "brand": "Crease Pattern",
     "who": "Pablo Madrigal",
-    "welcome": "Hola, soy Pablo. Antes de entrar, escoge el papel en el que quieres leer mi trabajo.",
+    "welcome": "Aquí están de cerca. Míralos con calma: el papel que escojas viaja contigo por todo el portafolio.",
     "describe": "{name}. {line}",
     "hint": {
       "hover": "Cada hoja es el patrón de pliegues de una figura. Pasa sobre una para doblarla.",
@@ -894,14 +895,13 @@
     "yes": "Sí, me quedo con {figure}",
     "take": "Me quedo con {figure}",
     "no": "Ver las otras",
-    "chosen": "¡Escogiste {name}! Puedes cambiar de papel cuando quieras desde el Inspector.",
+    "chosen": "¡Escogiste {name}! Si un día quieres otro papel, lo cambias en Inspeccionar.",
     "skip": "Saltar",
-    "invite": {
-      "label": "Escoge tu papel",
-      "title": "Escoge tu papel",
-      "body": "Este portafolio viene en tres papeles. Mira cuál te gusta más.",
-      "dismiss": "No, gracias"
+    "offer": {
+      "welcome": "Hola, soy Pablo. Antes de salir a explorar, escoge tu papel. Cada uno trae su propia figura, y la que escojas te acompaña por todo el sitio.",
+      "keep": "Seguir con {name}"
     },
+    "chip": "Escoger papel",
     "papers": {
       "contour-lines": {
         "name": "Curvas de nivel",
