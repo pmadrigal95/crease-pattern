@@ -17,9 +17,9 @@
   font: inherit;
   cursor: pointer;
   transition:
-    translate var(--beat-move) var(--motion-ease-out),
-    scale var(--beat-move) var(--motion-ease-out),
-    opacity var(--beat-fade) ease;
+    translate var(--motion-sheet) var(--motion-ease-out),
+    scale var(--motion-sheet) var(--motion-ease-out),
+    opacity var(--motion-slow) ease;
 }
 .paper-scene .slot::before {
   content: '';
@@ -67,8 +67,8 @@
     0 14px 30px -18px #0005;
   transform-origin: 50% 85%;
   transition:
-    transform var(--beat-fold) var(--motion-ease-out),
-    opacity var(--beat-turn) ease;
+    transform var(--motion-fold) var(--motion-ease-out),
+    opacity var(--motion-turn) ease;
 }
 .paper-scene .mat::after {
   content: '';
@@ -76,7 +76,7 @@
   inset: 0;
   background: var(--color-accent-ui);
   opacity: 0.55;
-  mask: var(--paper-texture) center / 180% no-repeat;
+  mask: var(--texture) center / 180% no-repeat;
 }
 .paper-scene .slot[aria-checked='true'] .mat {
   transform: translateY(18%) rotateX(68deg) scale(0.95);
@@ -94,8 +94,8 @@
 }
 .paper-scene .sheet use {
   transition:
-    opacity var(--beat-fade) ease,
-    transform var(--beat-turn) var(--motion-ease-out);
+    opacity var(--motion-slow) ease,
+    transform var(--motion-turn) var(--motion-ease-out);
   transform-origin: 50% 70%;
 }
 .paper-scene .sheet .folded {
@@ -167,7 +167,7 @@
   border: 1px solid var(--stage-rule);
   clip-path: polygon(0 0, 100% 0, 0 100%);
   rotate: var(--a);
-  animation: piece var(--beat-burst) cubic-bezier(0.15, 0.6, 0.3, 1) forwards;
+  animation: piece var(--motion-burst) cubic-bezier(0.15, 0.6, 0.3, 1) forwards;
 }
 .paper-scene .burst i:nth-child(3n) {
   border: 0;
@@ -190,8 +190,8 @@
   translate: 0 var(--space-6);
 }
 .paper-scene.laying .slot:nth-child(2) {
-  transition-delay: var(--beat-stagger);
+  transition-delay: var(--motion-lay);
 }
 .paper-scene.laying .slot:nth-child(3) {
-  transition-delay: calc(2 * var(--beat-stagger));
+  transition-delay: calc(2 * var(--motion-lay));
 }

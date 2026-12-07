@@ -40,7 +40,7 @@ const FIT = { open: 0.98, folded: 0.27 };
 /** The figures' idle life: a slow sway about their axis, and a bob while folded (radians, units). */
 const SWAY = { periodMs: 1600, phase: 1.3, angle: 0.18 };
 const BOB = { periodMs: 900, height: 0.04 };
-/** One full turn of the chosen figure, as long as the paper's burst (paper-scene.ts, BEAT.burst). */
+/** One full turn of the chosen figure, as long as the paper's burst (--motion-burst, BEAT.burst). */
 const SPIN_MS = 1100;
 
 /** The figure in its identity's colours, read from its sheet (data-palette, tokens.css). */

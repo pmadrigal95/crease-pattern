@@ -142,15 +142,14 @@ export const getStaticPaths = localeStaticPaths;
   .hero {
     position: relative;
     isolation: isolate;
-    --surface-tile: url('/textures/contours.svg');
+    /* The identity's texture (tokens.css); pointer-surface.ts reads it from here. */
+    --surface-tile: var(--texture);
     --surface-strength: 0.16;
   }
   :global(:root[data-direction='basalt-glacier']) .hero {
-    --surface-tile: url('/textures/basalt.svg');
     --surface-strength: 0.13;
   }
   :global(:root[data-direction='washi-asagi']) .hero {
-    --surface-tile: url('/textures/washi.svg');
     --surface-strength: 0.2;
   }
   :global(:root[data-surface]) .hero::before {
