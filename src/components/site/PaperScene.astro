@@ -24,13 +24,16 @@ const strings = { ...t, papers: allVisualDirections.map((id) => ({ id, ...t.pape
   <dialog class="paper-scene" aria-labelledby="paper-title" aria-describedby="paper-intro" data-phase="look">
     <div class="table" aria-hidden="true">
       {allVisualDirections.map((id) => (
-        <i data-for={id} data-palette={id} />
+        <i data-palette={id} />
       ))}
     </div>
     <div class="top">
       <span class="brand">{t.brand}</span>
       <button type="button" class="skip" data-skip>
-        {t.skip} <kbd class="esc">Esc</kbd>
+        {t.skip}{' '}
+        <kbd class="esc" aria-hidden="true">
+          Esc
+        </kbd>
       </button>
     </div>
     <header class="head">

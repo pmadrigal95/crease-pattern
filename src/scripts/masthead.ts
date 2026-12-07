@@ -12,10 +12,13 @@ initPrefetch();
 // elsewhere (src/components/site/first-tip.ts). It comes with the visitor's first interaction (a
 // real pointer move counts) or a few seconds after the page has loaded, whichever is first: never
 // during the load itself, and never again once it has shown.
+import { store, stored } from '../lib/stored';
+const showFirstHelpSoon = () =>
+  setTimeout(() => void import('../components/site/first-tip').then((m) => m.showFirstHelp()), 1200);
 try {
   if (sessionStorage.getItem('pm.walkthrough') !== null)
     void import('../components/site/walkthrough').then((m) => m.resumeWalkthrough());
-  else if (localStorage.getItem('pm.tips') === null) {
+  else if (stored('pm.tips') === null) {
     const firsts = ['scroll', 'pointerdown', 'keydown', 'pointermove'] as const;
     const listening = new AbortController();
     const arm = (e?: Event) => {
@@ -23,7 +26,7 @@ try {
       if (e instanceof PointerEvent && e.type === 'pointermove' && !e.movementX && !e.movementY) return;
       if (listening.signal.aborted) return;
       listening.abort();
-      setTimeout(() => void import('../components/site/first-tip').then((m) => m.showFirstHelp()), 1200);
+      showFirstHelpSoon();
     };
     for (const type of firsts) addEventListener(type, arm, { passive: true, signal: listening.signal });
     const later = () => setTimeout(arm, 3500);
@@ -64,18 +67,20 @@ const open = async (trigger: HTMLElement | null) => {
 };
 const toggle = (trigger: HTMLElement | null) => (handle ? handle.close() : open(trigger));
 
+/** A pointer resting on `el` starts the Inspector's download early. */
+const preloadOver = (el: Element | null) =>
+  el?.addEventListener('pointerenter', () => void load(), { once: true });
+
 button?.addEventListener('click', () => toggle(button));
+preloadOver(button);
 // Other openers on the page (the home hero's "See how this page is built") share the same panel.
 for (const opener of document.querySelectorAll<HTMLElement>('[data-inspector-open]')) {
   opener.addEventListener('click', () => toggle(opener));
-  opener.addEventListener('pointerenter', () => void load(), { once: true });
+  preloadOver(opener);
 }
-button?.addEventListener('pointerenter', () => void load(), { once: true });
-// A pointer resting on the hero's figure preloads too: loading the Inspector also starts the 3D
-// scene on devices that can run it (decision 50), so it's ready if the visitor opens it.
-document
-  .querySelector('[data-hero-fold] [data-stage]')
-  ?.addEventListener('pointerenter', () => void load(), { once: true });
+// The hero's figure preloads too: loading the Inspector also starts the 3D scene on devices that
+// can run it (decision 50), so it's ready if the visitor opens it.
+preloadOver(document.querySelector('[data-hero-fold] [data-stage]'));
 // The command menu (M4.7): one menu for every page, loaded on first use; hovering its button
 // starts the download early. Ctrl+K everywhere, Cmd+K on Apple devices.
 const commandButton = document.querySelector<HTMLButtonElement>('[data-command-open]');
@@ -124,7 +129,7 @@ const openPaper = (opener: HTMLElement) => {
   paperTemplate.dataset.pending = '';
   void paperScene()
     .then((m) => m.openPaperScene(opener.dataset.pick as Parameters<typeof m.openPaperScene>[0]))
-    .catch((error: unknown) => console.warn('The paper scene could not open', error))
+    .catch((error: unknown) => console.warn('Paper scene could not open', error))
     .finally(() => delete paperTemplate.dataset.pending);
 };
 for (const opener of document.querySelectorAll<HTMLElement>('[data-paper-open]')) {
@@ -136,19 +141,14 @@ for (const opener of document.querySelectorAll<HTMLElement>('[data-paper-open]')
 // .away while the visitor reads past the hero, so the language suggestion knows it may take its
 // turn (src/scripts/lang.ts). Once answered, the first-visit help, which waited for it, may show.
 const paperOffer = document.querySelector<HTMLElement>(':root[data-paper-offer] [data-paper-table]');
-const paperHero = paperOffer?.closest('.hero');
-if (paperOffer && paperHero) {
+if (paperOffer) {
   paperOffer.querySelector('[data-keep]')?.addEventListener('click', () => {
-    try {
-      localStorage.setItem('pm.paper', 'skipped');
-    } catch {
-      // Storage blocked: the answer holds for this page only.
-    }
+    store('pm.paper', 'skipped');
     document.documentElement.removeAttribute('data-paper-offer');
-    setTimeout(() => void import('../components/site/first-tip').then((m) => m.showFirstHelp()), 1200);
+    showFirstHelpSoon();
   });
   new IntersectionObserver(([entry]) => paperOffer.classList.toggle('away', !entry!.isIntersecting)).observe(
-    paperHero,
+    paperOffer.closest('.hero') ?? paperOffer,
   );
 }
 // The bar's material answers the scroll (src/styles/masthead.css): data-scrolled once the page has

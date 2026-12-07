@@ -66,6 +66,10 @@ const t = copyFor(Astro.currentLocale).paperScene;
    * wanted is hidden but keeps its size, so answering swaps them without moving anything.
    */
   .paper-offer {
+    /* A paper lifts when looked at, and its drawing fades and folds, as in the scene. */
+    --beat-lift: 0.5s;
+    --beat-fade: 0.45s;
+    --beat-turn: 0.6s;
     container-type: inline-size;
     display: grid;
     gap: var(--space-4);
@@ -120,8 +124,8 @@ const t = copyFor(Astro.currentLocale).paperScene;
       0 0 0 1px var(--color-rule),
       0 14px 28px -20px rgb(0 0 0 / 0.55);
     transition:
-      translate 0.5s var(--motion-ease-out),
-      box-shadow 0.5s var(--motion-ease-out);
+      translate var(--beat-lift) var(--motion-ease-out),
+      box-shadow var(--beat-lift) var(--motion-ease-out);
   }
   .mat::before {
     content: '';
@@ -131,15 +135,6 @@ const t = copyFor(Astro.currentLocale).paperScene;
     background: var(--color-accent-ui);
     opacity: 0.3;
     mask: var(--paper-texture) center / 180% no-repeat;
-  }
-  [data-palette='contour-lines'] .mat {
-    --paper-texture: url('/textures/contours.svg');
-  }
-  [data-palette='basalt-glacier'] .mat {
-    --paper-texture: url('/textures/basalt.svg');
-  }
-  [data-palette='washi-asagi'] .mat {
-    --paper-texture: url('/textures/washi.svg');
   }
   .mat svg {
     position: absolute;
@@ -151,8 +146,8 @@ const t = copyFor(Astro.currentLocale).paperScene;
   .mat use {
     transform-origin: 50% 65%;
     transition:
-      opacity 0.45s ease,
-      transform 0.6s var(--motion-ease-out);
+      opacity var(--beat-fade) ease,
+      transform var(--beat-turn) var(--motion-ease-out);
   }
   .mat .folded {
     opacity: 0;
