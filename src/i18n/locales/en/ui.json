@@ -520,7 +520,51 @@
       "topicsTitle": "Only some topics?",
       "topics": "Every topic has its own feed. Open a topic from the {map} and use its RSS feed link.",
       "mapLink": "topic map",
-      "email": "Prefer email? A newsletter is coming once the site moves to its own domain."
+      "email": "Prefer email? Precrease by email is on its way.",
+      "rssTitle": "With RSS",
+      "introBoth": "You don't need an account to follow Precrease. Get each essay by email, or let a feed reader bring it with RSS."
+    },
+    "newsletter": {
+      "title": "Precrease, in your inbox",
+      "lead": "Only the essays, the morning each one comes out, in your language.",
+      "label": "Your email",
+      "placeholder": "you@example.com",
+      "submit": "Send me the next one",
+      "sending": "Sending…",
+      "fine": "Leaving takes one click.",
+      "privacy": "What's kept, and why",
+      "sentTitle": "Check your inbox",
+      "sent": "A link is on its way to {email}. Open it within two days to confirm. Until you do, nothing else arrives.",
+      "errors": {
+        "address": "That address doesn't look complete. Check it and try again.",
+        "busy": "Too many tries from here. Give it a minute and try again.",
+        "network": "That didn't go through. Check your connection and try again."
+      },
+      "steps": {
+        "check": {
+          "title": "Check your inbox",
+          "body": "A link is on its way. Open it within two days to confirm, and the next essay will reach you when it comes out. If it isn't there, look in spam or promotions."
+        },
+        "confirmed": {
+          "title": "You're subscribed",
+          "body": "The next Precrease essay will reach your inbox the morning it comes out, in this language. Every email has a link to leave."
+        },
+        "expired": {
+          "title": "This link has expired",
+          "body": "Confirmation links work once, and only for two days. Leave your address again for a new one."
+        },
+        "leave": {
+          "title": "Stop the emails?",
+          "body": "Precrease stops arriving and your address is deleted. You can subscribe again any time.",
+          "button": "Unsubscribe and delete my address",
+          "noscript": "This button needs JavaScript. Your mail app's own Unsubscribe button works without it."
+        },
+        "left": {
+          "title": "You've unsubscribed",
+          "body": "Your address is deleted, and no more emails will come. The essays are still here, and RSS needs no address at all."
+        }
+      },
+      "back": "Back to Precrease"
     },
     "chips": {
       "label": "Filter posts by topic",

@@ -1,0 +1,99 @@
+---
+/**
+ * Where each step of Precrease by email lands (ADR 0010): the Worker answers subscribing,
+ * confirming and leaving with a redirect to one of these pages, in the reader's language. Kept out
+ * of search engines and the sitemap. "Stop the emails?" holds the only form that unsubscribes: a
+ * mail scanner opening the link in an email reaches this page and nothing more.
+ */
+import PrecreaseLayout from '../../../../layouts/PrecreaseLayout.astro';
+import NewsletterSheet from '../../../../components/precrease/NewsletterSheet.astro';
+import { copyFor } from '../../../../i18n/dictionary';
+import { langOf, localeStaticPaths, localize } from '../../../../i18n/routing';
+import { NEWSLETTER_STEPS, type NewsletterStep } from '../../../../../worker/newsletter';
+
+export const getStaticPaths = () =>
+  localeStaticPaths().flatMap(({ params }) =>
+    NEWSLETTER_STEPS.map((step) => ({ params: { ...params, step } })),
+  );
+
+const step = Astro.params.step as NewsletterStep;
+const lang = langOf(Astro.currentLocale);
+const copy = copyFor(Astro.currentLocale);
+const t = copy.precrease.newsletter;
+const words = t.steps[step];
+---
+
+<PrecreaseLayout title={`${words.title} · ${copy.precrease.name}`} description={words.body} noindex>
+  <div class="wrap" data-inspect={`subscribe#${step}`}>
+    <div class="page">
+      <h1>{words.title}</h1>
+      <p class="body">{words.body}</p>
+      {step === 'leave' && (
+        <form class="leave" method="post" action={`/api/unsubscribe?lang=${lang}`} data-leave>
+          <input type="hidden" name="token" value="" />
+          <button class="btn-primary" type="submit" disabled>
+            {t.steps.leave.button}
+          </button>
+          <noscript>
+            <p class="note">{t.steps.leave.noscript}</p>
+          </noscript>
+        </form>
+      )}
+      {step === 'expired' && <NewsletterSheet id="again" />}
+      <p class="back">
+        <a href={localize('/precrease', lang)}>{t.back}</a>
+      </p>
+    </div>
+  </div>
+</PrecreaseLayout>
+
+<script>
+  // The unsubscribe token arrives in this page's address (from the link in an email); the form
+  // sends it only when the reader presses the button. It leaves the address bar at once, so it
+  // stays out of the history and of the analytics report, which is sent after the page loads.
+  // Without a token the button stays off.
+  const form = document.querySelector<HTMLFormElement>('[data-leave]');
+  const query = new URLSearchParams(location.search);
+  const token = query.get('token');
+  const field = form?.querySelector<HTMLInputElement>('input[name="token"]');
+  const button = form?.querySelector<HTMLButtonElement>('button');
+  if (token && field && button) {
+    field.value = token;
+    button.disabled = false;
+    query.delete('token');
+    const rest = query.toString();
+    history.replaceState(history.state, '', `${location.pathname}${rest ? `?${rest}` : ''}`);
+  }
+</script>
+
+<style>
+  .page {
+    display: grid;
+    gap: var(--space-6);
+    max-width: 64ch;
+    padding-block: var(--space-12) var(--space-24);
+  }
+  h1 {
+    margin: 0;
+    font: 600 clamp(2rem, 5vw, 3rem) / 1.05 var(--font-serif);
+    font-variation-settings: 'opsz' 72;
+    letter-spacing: -0.02em;
+  }
+  .body {
+    margin: 0;
+    font-size: var(--size-lg);
+    color: var(--color-mute);
+  }
+  .leave {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+  }
+  .note {
+    margin: 0;
+    color: var(--color-mute);
+  }
+  .back {
+    margin: 0;
+  }
+</style>
