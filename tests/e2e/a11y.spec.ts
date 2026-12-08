@@ -81,6 +81,10 @@ test('an unknown URL answers 404 with a way home', async ({ page }) => {
   const response = await page.goto('/this-page-does-not-exist');
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('link', { name: 'Back to the home page' })).toBeVisible();
+  // Someone who followed an old link to a case or a post finds those sections one step away.
+  const others = page.getByRole('navigation', { name: /if you came for something in particular/ });
+  await expect(others.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/work');
+  await expect(others.getByRole('link', { name: 'Precrease' })).toHaveAttribute('href', '/precrease');
 });
 
 test('the main navigation marks the current page', async ({ page }) => {
