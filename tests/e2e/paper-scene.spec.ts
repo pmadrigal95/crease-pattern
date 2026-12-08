@@ -159,6 +159,27 @@ test('looking describes a paper, choosing asks once, and Yes switches the site t
   await answered(page);
 });
 
+test('while it asks, a pointer passing over another paper changes neither the question nor the choice', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await opened(page);
+  const contours = scene(page).getByRole('radio', { name: /Contour lines/ });
+  const basalt = scene(page).getByRole('radio', { name: /Basalt & glacier/ });
+  await contours.click();
+  await expect(said(page)).toHaveText('Keep Contour lines?');
+  await basalt.hover();
+  await expect(contours).toHaveAttribute('aria-checked', 'true');
+  await expect(basalt).toHaveAttribute('aria-checked', 'false');
+  await expect(said(page)).toHaveText('Keep Contour lines?');
+  await scene(page)
+    .getByRole('button', { name: /Yes, I'll take/ })
+    .click();
+  await expect(scene(page)).toHaveCount(0, { timeout: 10_000 });
+  expect(await stored(page, 'pm.direction')).toBe('contour-lines');
+});
+
 test('with motion, the reveal plays inside the screen and the page comes back whole', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 375, height: 812 });

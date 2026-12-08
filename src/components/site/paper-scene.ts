@@ -226,8 +226,8 @@ const ritual = (ui: Parts, t: Strings) => {
   };
   // On a phone the sheet in the middle is the one looked at, and choosing it is one tap.
   const offer = () => showAsk(t.take, false);
-  const look = (i: number, focus = false) => {
-    if (phase === 'reveal') return;
+  /** Puts sheet i in front: checked, focusable, its light under the table, folded. */
+  const select = (i: number, focus: boolean) => {
     looking = (i + ui.slots.length) % ui.slots.length;
     ui.slots.forEach((s, j) => {
       s.setAttribute('aria-checked', String(j === looking));
@@ -238,7 +238,12 @@ const ritual = (ui: Parts, t: Strings) => {
     if (focus) ui.slots[looking]!.focus();
     folds?.look(looking);
     wake3d();
+  };
+  // Only while looking: once a paper is asked about, the question holds it, so a pointer passing
+  // over another sheet can't change what "yes" chooses.
+  const look = (i: number, focus = false) => {
     if (phase !== 'look') return;
+    select(i, focus);
     ui.say(fill(t.describe, { name: paper().name, line: paper().line[time()] }));
     if (narrow()) offer();
   };
@@ -255,7 +260,8 @@ const ritual = (ui: Parts, t: Strings) => {
       if (i !== looking) ui.slots[i]!.scrollIntoView({ behavior, inline: 'center', block: 'nearest' });
       return;
     }
-    look(i);
+    // A click on another sheet while asking asks about that one instead.
+    select(i, false);
     setPhase('ask');
     ui.say(fill(t.ask, { name: paper().name }));
     showAsk(t.yes, true);
