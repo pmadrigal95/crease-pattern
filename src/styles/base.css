@@ -51,10 +51,17 @@
 }
 
 @layer base {
+  /* On phones the masthead's sections take a second row (masthead.css): 56 + 40 + 8 px, and its 1 px edge. */
+  @media (width <= 560px) {
+    :root {
+      --mast-height: 105px;
+    }
+  }
   html {
     /* The sticky site header's height plus a little air. Anchored headings land below it, and
        anything else sticky (the post's side index) starts below it too. */
-    --sticky-offset: 72px;
+    --mast-height: 60px;
+    --sticky-offset: calc(var(--mast-height) + 12px);
     scroll-padding-top: var(--sticky-offset);
     -webkit-text-size-adjust: 100%;
     /* The browser's own UI follows the theme: light by default, dark where the tokens say so
