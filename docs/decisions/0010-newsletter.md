@@ -1,0 +1,51 @@
+# 0010 · Precrease by email: who subscribes
+
+Status: accepted · 2026-12-08
+
+## Context
+
+M8 lets a reader get each Precrease post by email, in their language, the morning it comes out.
+That means keeping email addresses: the first personal data the site stores. Costa Rica's Ley 8968
+and the GDPR both ask for consent that can be shown, only the data the purpose needs, and a way
+out that is as easy as the way in.
+
+This record covers who subscribes. Sending (Resend, on `pablomadrigal.dev`) comes after, and until
+then a confirmation is prepared and not sent.
+
+## Decision
+
+- **Double opt-in.** `POST /api/subscribe` keeps the address as pending and mails a link. The
+  address gets posts only once that link is opened (`GET /api/confirm`), within 48 hours, once.
+- **Only what sending needs.** One row per address in D1 (`worker/migrations/0002_subscribers.sql`):
+  the address, its language (that of the page where it subscribed), when it was confirmed, and two
+  token hashes. No IP, no user agent, no open or click tracking. The IP reaches only the rate
+  limiter, in memory, as it does for reader counts (ADR 0007).
+- **No token is stored as mailed.** The confirmation token is random and kept as a SHA-256 hash.
+  The unsubscribe token is an HMAC of the address under `NEWSLETTER_SECRET`, so every post can carry
+  the link without it being stored; only its hash is kept, to find the row.
+- **Leaving deletes.** `POST /api/unsubscribe` removes the row; an address never confirmed is
+  removed once its link expires. Nothing stays behind. The link in a mail (`GET`) only opens a page
+  that asks first, so a mail scanner opening it can't unsubscribe anyone. A mail app's one-click
+  `POST` (RFC 8058, `List-Unsubscribe=One-Click`) works directly, from any site.
+- **Nobody learns who subscribed.** Subscribing answers the same for a new, pending or confirmed
+  address. A confirmed address is never changed or mailed again by subscribing. A pending one gets a
+  new link at most every five minutes.
+- **Abuse.** Same-site form posts only, a hidden field bots fill in, the existing rate limiter, and
+  a 4 KB body limit.
+- **Closed until set up.** Without `NEWSLETTER_SECRET`, subscribing answers 503.
+
+## Setup (once, by the site owner)
+
+1. `pnpm exec wrangler d1 migrations apply crease-pattern-readers --remote`
+2. `pnpm exec wrangler secret put NEWSLETTER_SECRET`, with a long random value (for example the
+   output of `openssl rand -base64 48`). Changing it later breaks the unsubscribe links already
+   mailed, so it is set once.
+
+## Consequences
+
+- The reader-count database now holds subscribers too. One database keeps one set of bindings and
+  one migration path; the name stays because renaming a D1 database means recreating it.
+- `/privacy` must say what is kept, why, for how long and how to delete it before the form goes
+  live.
+- The pages each step lands on (`NEWSLETTER_PAGES` in `worker/newsletter.ts`) are built by the site
+  in the next change; until then the endpoints are closed anyway.

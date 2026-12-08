@@ -12,6 +12,10 @@
  *   POST /api/stats/<slug>/<event>  → 204; event is view, read or helped
  */
 
+import { fromThisSite, json, visitor, type Limiter } from './http';
+
+export type { Limiter } from './http';
+
 export const EVENTS = ['view', 'read', 'helped'] as const;
 export type ReaderEvent = (typeof EVENTS)[number];
 
@@ -25,11 +29,6 @@ export interface Counts {
 export interface CountStore {
   get(slug: string): Promise<Counts>;
   add(slug: string, event: ReaderEvent): Promise<void>;
-}
-
-/** Answers whether a key may act now. Cloudflare's rate-limiting binding in production. */
-export interface Limiter {
-  allow(key: string): Promise<boolean>;
 }
 
 export interface Deps {
@@ -60,32 +59,19 @@ const readCounts = async (request: Request, slug: string, deps: Deps): Promise<R
   return json(await deps.store.get(slug), 200, { 'Cache-Control': 'public, max-age=60' });
 };
 
-/** Only this site's own pages count: browsers mark cross-site requests, and those are refused. */
-const fromThisSite = (request: Request, url: URL): boolean => {
-  const site = request.headers.get('Sec-Fetch-Site');
-  const origin = request.headers.get('Origin');
-  return !(site && site !== 'same-origin') && !(origin && origin !== url.origin);
-};
-
 /** POST one event: a view, a read or a "this helped". */
 const countEvent = async (request: Request, slug: string, event: string, deps: Deps): Promise<Response> => {
   if (!isEvent(event)) return json({ error: 'Unknown event.' }, 404);
   if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405, { Allow: 'POST' });
   if (!fromThisSite(request, new URL(request.url))) return json({ error: 'Not allowed.' }, 403);
   if (!(await deps.postExists(slug))) return json({ error: 'Unknown post.' }, 404);
-  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  if (!(await deps.limiter.allow(`${ip}:${slug}`))) return json({ error: 'Too many requests.' }, 429);
+  if (!(await deps.limiter.allow(`${visitor(request)}:${slug}`)))
+    return json({ error: 'Too many requests.' }, 429);
   await deps.store.add(slug, event);
   return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 };
 
 const isEvent = (value: string): value is ReaderEvent => (EVENTS as readonly string[]).includes(value);
-
-const json = (body: unknown, status: number, headers: Record<string, string> = {}) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
-  });
 
 /** Column per event, so a request can never name a column itself. */
 export const COLUMN: Record<ReaderEvent, keyof Counts> = { view: 'views', read: 'reads', helped: 'helped' };
