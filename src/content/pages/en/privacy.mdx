@@ -9,10 +9,10 @@ import RouteMap from '../../../components/privacy/RouteMap.astro';
 import RouteTag from '../../../components/privacy/RouteTag.astro';
 import LiveCheck from '../../../components/privacy/LiveCheck.astro';
 
-_Last updated December 5, 2026. Every change to this page is in [its history on GitHub](https://github.com/pmadrigal95/crease-pattern/commits/main/src/content/pages/en/privacy.mdx)._
+_Last updated December 9, 2026. Every change to this page is in [its history on GitHub](https://github.com/pmadrigal95/crease-pattern/commits/main/src/content/pages/en/privacy.mdx)._
 
 This is the personal site of Pablo Madrigal, an individual based in Costa Rica. It sells nothing, has no
-accounts and no forms. If you have a question about this page, write to the email address in the footer.
+accounts, and has one form: the Precrease subscription. If you have a question about this page, write to the email address in the footer.
 
 ## The short version
 
@@ -109,13 +109,27 @@ clear your site data.
 
 Two more live in session storage and disappear on their own. `pm.walkthrough` remembers your stop while you take the walkthrough, and is gone when it ends or the tab closes. `pm.vt.card` holds the place of a card you clicked (a case study, a post) for a moment, so the next page can grow out of it; that page reads it and deletes it at once.
 
+<span id="newsletter"></span>
+<RouteTag kind="subscribe" /> **Precrease by email.** If you leave your address in the Precrease form, this
+site keeps one row for it: the address, the language of the page where you left it, when you confirmed it, and
+two fingerprints (hashes) of the links mailed to you. Nothing else: no IP address, no browser details, and no
+record of whether you open an email or click a link.
+
+- **Confirmation first.** You get one email with a link. Until you open it, within two days, nothing else is
+  sent. An address never confirmed is deleted once its link expires.
+- **Sending.** The emails are sent by [Resend](https://resend.com/), from `mail.pablomadrigal.dev`, under the
+  [Resend Privacy Policy](https://resend.com/legal/privacy-policy). Resend receives your address and the email
+  it sends, only to deliver it; its open and click tracking are off. Resend is a U.S. company.
+- **Leaving.** Every email has a link to leave. Leaving deletes the row at once; nothing stays behind.
+
 <RouteTag kind="always" /> **Fonts and everything else** are served from this site itself. No other third
 party is contacted unless you open the comments or follow a share link.
 
 ## Why, and your rights
 
 Counting visits in aggregate and keeping the site fast and secure are legitimate interests of running a public
-site (Article 6(1)(f) of the GDPR; Costa Rica's Law 8968 on personal data protection). Under those laws you
+site (Article 6(1)(f) of the GDPR; Costa Rica's Law 8968 on personal data protection). Precrease by email rests
+on your consent, given when you confirm (Article 6(1)(a)), and you withdraw it by leaving. Under those laws you
 can ask to access, correct or delete personal data and object to its processing. Because the analytics are
 aggregate, there is usually nothing that can be linked back to you, but write to me and I'll answer. You can
 also complain to your data protection authority: in Costa Rica, the

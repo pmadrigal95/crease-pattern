@@ -69,6 +69,22 @@ const confirmPath = (confirmUrl: string) => {
   return `${url.pathname}${url.search}`;
 };
 
+describe('when the email cannot be sent', () => {
+  test('keeps nothing when the email cannot be sent, so trying again works at once', async () => {
+    const { deps, mailbox, rows } = setup();
+    const send = deps.mailer.sendConfirmation;
+    deps.mailer.sendConfirmation = async () => {
+      throw new Error('Resend is down');
+    };
+    expect((await subscribe(deps, { email: 'ana@example.com' }))?.status).toBe(502);
+    expect(rows()).toEqual([]);
+    deps.mailer.sendConfirmation = send;
+    expect((await subscribe(deps, { email: 'ana@example.com' }))?.status).toBe(303);
+    expect(mailbox).toHaveLength(1);
+    expect(rows()).toHaveLength(1);
+  });
+});
+
 describe('subscribing', () => {
   test('keeps the address as pending, mails its link, and says to check the inbox', async () => {
     const { deps, mailbox, rows } = setup();

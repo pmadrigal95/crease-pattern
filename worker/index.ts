@@ -10,6 +10,7 @@
 import { redirectToCanonical } from './canonical';
 import { d1Counts, d1Subscribers, type D1Database } from './d1';
 import type { Limiter } from './http';
+import { resendMailer } from './mail';
 import { handleNewsletter, type Mailer } from './newsletter';
 import { handleStats } from './stats';
 
@@ -25,10 +26,15 @@ interface Env {
   READERS: D1Database;
   READER_LIMIT: RateLimit;
   NEWSLETTER_SECRET?: string;
+  RESEND_API_KEY?: string;
 }
 
-/** Until sending lands (Resend, on the domain), a confirmation is prepared and not sent. */
-const noMail: Mailer = { sendConfirmation: async () => undefined };
+/** Without RESEND_API_KEY nothing can be mailed, so the newsletter stays closed (503). */
+const noMail: Mailer = {
+  sendConfirmation: async () => {
+    throw new Error('RESEND_API_KEY is not set.');
+  },
+};
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -46,8 +52,8 @@ export default {
       (await handleNewsletter(request, {
         store: d1Subscribers(env.READERS),
         limiter,
-        mailer: noMail,
-        secret: env.NEWSLETTER_SECRET,
+        mailer: env.RESEND_API_KEY ? resendMailer(env.RESEND_API_KEY) : noMail,
+        secret: env.RESEND_API_KEY ? env.NEWSLETTER_SECRET : undefined,
         now: Date.now,
       }));
     return response ?? env.ASSETS.fetch(request);
