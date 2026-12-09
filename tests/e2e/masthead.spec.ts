@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { rememberChoice } from '../support/identity';
 
 // The masthead never widens the page: above 560 px the logo, the whole menu, the language and
 // Inspect share one row; on phones the menu takes a second row of its own, and still fits whole
@@ -31,3 +32,25 @@ for (const path of ['/es/about', '/about']) {
     }
   });
 }
+
+// Basalt's plate for the current section is a light tint, too faint on its own against the bar
+// (WCAG 1.4.11 asks 3:1 for the mark), so a short rule in ink sits under the word.
+test('Basalt marks the current section with a rule in ink, at every width', async ({ page }) => {
+  await rememberChoice(page, { direction: 'basalt-glacier' });
+  for (const width of [375, 1024]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto('/work');
+    const rule = await page.locator('.mast nav .nav-mark').evaluate((el) => {
+      const after = getComputedStyle(el, '::after');
+      const ink = getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim();
+      const probe = document.createElement('span');
+      probe.style.color = ink;
+      document.body.append(probe);
+      const inkRgb = getComputedStyle(probe).color;
+      probe.remove();
+      return { height: parseFloat(after.height), color: after.backgroundColor, ink: inkRgb };
+    });
+    expect(rule.height, `rule at ${width}px`).toBeGreaterThanOrEqual(2);
+    expect(rule.color, `rule colour at ${width}px`).toBe(rule.ink);
+  }
+});
