@@ -66,6 +66,7 @@ const strings = JSON.stringify({ sending: t.sending, sent: t.sent, errors: t.err
             spellcheck="false"
             placeholder={t.placeholder}
             aria-describedby={`${id}-status`}
+            aria-invalid="false"
           />
           <button class="btn-primary" type="submit">
             {t.submit}
@@ -213,6 +214,10 @@ const strings = JSON.stringify({ sending: t.sending, sent: t.sent, errors: t.err
     box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
     transition: border-color var(--motion-base) var(--motion-ease-out);
   }
+  /* A refused address: the capsule's edge turns to ink, beside the status line that says why. */
+  .field:has(input[aria-invalid='true']) {
+    border-color: var(--color-ink);
+  }
   .field:focus-within {
     border-color: var(--color-accent-ui);
     outline: 2px solid var(--color-accent-ui);
@@ -344,6 +349,9 @@ const strings = JSON.stringify({ sending: t.sending, sent: t.sent, errors: t.err
       border-radius: var(--radius-panel);
       background: var(--color-bg);
       box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+    }
+    .field input[aria-invalid='true'] {
+      border-color: var(--color-ink);
     }
     .field input:focus-visible {
       border-color: var(--color-accent-ui);

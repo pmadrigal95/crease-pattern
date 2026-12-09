@@ -83,6 +83,9 @@ test.describe('the sheet', () => {
     const status = sheet.getByRole('status');
     await send.click();
     await expect(status).toHaveText(/doesn't look complete/);
+    const field = sheet.getByRole('textbox', { name: 'Your email' });
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toBeFocused();
     await send.click();
     await expect(status).toHaveText(/Too many tries/);
     await send.click();
