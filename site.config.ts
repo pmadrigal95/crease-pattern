@@ -29,6 +29,12 @@ export interface SiteConfig {
    * Discussions is enabled on the repository; they are public by design.
    */
   comments: { repo: string; repoId: string; category: string; categoryId: string } | null;
+  /**
+   * Precrease by email (ADR 0010). While `open` is false the sheet is nowhere on the site, so
+   * nobody subscribes before confirmation emails can be sent; the pages each step lands on are
+   * built either way. Opened in the same change that starts sending.
+   */
+  newsletter: { open: boolean };
 }
 
 const siteConfig: SiteConfig = {
@@ -46,6 +52,7 @@ const siteConfig: SiteConfig = {
     category: 'Precrease',
     categoryId: 'DIC_kwDOVVicps4DLAZ6',
   },
+  newsletter: { open: false },
 };
 
 export default siteConfig;

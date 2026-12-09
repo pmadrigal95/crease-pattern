@@ -47,5 +47,6 @@ then a confirmation is prepared and not sent.
   one migration path; the name stays because renaming a D1 database means recreating it.
 - `/privacy` must say what is kept, why, for how long and how to delete it before the form goes
   live.
-- The pages each step lands on (`NEWSLETTER_PAGES` in `worker/newsletter.ts`) are built by the site
-  in the next change; until then the endpoints are closed anyway.
+- The pages each step lands on (`NEWSLETTER_STEPS` in `worker/newsletter.ts`) live under
+  `/precrease/subscribe/`. The site builds them from the same list, and shows the sheet only once
+  `newsletter.open` is set in `site.config.ts`, in the change that starts sending.

@@ -520,7 +520,51 @@
       "topicsTitle": "¿Solo algunos temas?",
       "topics": "Cada tema tiene su propio feed. Abre un tema desde el {map} y usa su enlace al feed RSS.",
       "mapLink": "mapa de temas",
-      "email": "¿Prefieres el correo? Habrá un boletín cuando el sitio tenga su propio dominio."
+      "email": "¿Prefieres el correo? Precrease por correo está en camino.",
+      "rssTitle": "Con RSS",
+      "introBoth": "No necesitas una cuenta para seguir Precrease. Recibe cada ensayo por correo, o deja que un lector de feeds lo traiga por RSS."
+    },
+    "newsletter": {
+      "title": "Precrease, en tu correo",
+      "lead": "Solo los ensayos, la mañana en que sale cada uno, en tu idioma.",
+      "label": "Tu correo",
+      "placeholder": "tu@correo.com",
+      "submit": "Recibir el próximo",
+      "sending": "Enviando…",
+      "fine": "Darte de baja toma un clic.",
+      "privacy": "Qué se guarda, y por qué",
+      "sentTitle": "Revisa tu correo",
+      "sent": "Te llega un enlace a {email}. Ábrelo en los próximos dos días para confirmar. Hasta entonces, no te llegará nada más.",
+      "errors": {
+        "address": "Esa dirección parece incompleta. Revísala y vuelve a intentarlo.",
+        "busy": "Demasiados intentos desde aquí. Espera un minuto y vuelve a intentarlo.",
+        "network": "No se pudo enviar. Revisa tu conexión y vuelve a intentarlo."
+      },
+      "steps": {
+        "check": {
+          "title": "Revisa tu correo",
+          "body": "Te llega un enlace. Ábrelo en los próximos dos días para confirmar, y el próximo ensayo te llegará cuando salga. Si no lo ves, busca en spam o en promociones."
+        },
+        "confirmed": {
+          "title": "Listo, te suscribiste",
+          "body": "El próximo ensayo de Precrease llegará a tu correo la mañana en que salga, en este idioma. Cada correo trae un enlace para darte de baja."
+        },
+        "expired": {
+          "title": "Este enlace venció",
+          "body": "Los enlaces de confirmación sirven una vez y solo durante dos días. Deja tu correo otra vez para recibir uno nuevo."
+        },
+        "leave": {
+          "title": "¿Dejar de recibir los correos?",
+          "body": "Precrease deja de llegarte y tu dirección se borra. Puedes volver a suscribirte cuando quieras.",
+          "button": "Darme de baja y borrar mi dirección",
+          "noscript": "Este botón necesita JavaScript. El botón «Cancelar suscripción» de tu app de correo funciona sin él."
+        },
+        "left": {
+          "title": "Te diste de baja",
+          "body": "Tu dirección se borró y no llegarán más correos. Los ensayos siguen aquí, y el RSS no necesita ninguna dirección."
+        }
+      },
+      "back": "Volver a Precrease"
     },
     "chips": {
       "label": "Filtrar entradas por tema",

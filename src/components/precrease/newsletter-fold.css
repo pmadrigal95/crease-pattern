@@ -1,0 +1,93 @@
+/*
+ * The newsletter sheet's fold (NewsletterSheet.astro): the envelope drawn over the sheet, and
+ * the sheet folding into it and leaving once the address is taken.
+ */
+
+/* Drawn over the whole sheet, so it is the sheet once the sheet has folded to its size. */
+.newsletter .envelope {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.newsletter .envelope * {
+  vector-effect: non-scaling-stroke;
+}
+.newsletter .envelope rect,
+.newsletter .envelope .flap {
+  fill: var(--color-surface);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.newsletter .envelope .fold {
+  fill: none;
+  stroke: var(--color-rule);
+  stroke-width: 1.5;
+}
+.newsletter .envelope .flap {
+  transform-box: view-box;
+  transform-origin: 50% 0;
+  transform: scaleY(-1);
+}
+
+/*
+ * Sent: the words fade under an envelope drawn on the sheet, the sheet folds down to the
+ * envelope's size, the flap closes, and the envelope leaves up and to the right. The script
+ * swaps in "check your inbox" when the last step ends.
+ */
+.newsletter[data-state='sent'] :is(.paper, .corner) {
+  opacity: 0;
+  transition: opacity var(--motion-slow) var(--motion-ease-out);
+}
+/* The sheet's own edge goes with the words, so only the envelope's outline is left. */
+.newsletter[data-state='sent'] .sheet {
+  border-color: transparent;
+  transition: border-color var(--motion-slow) var(--motion-ease-out);
+  animation:
+    newsletter-fold var(--motion-fold) var(--motion-ease-out) forwards,
+    newsletter-leave var(--motion-sheet) var(--motion-ease-in-out) var(--motion-burst) forwards;
+}
+.newsletter[data-state='sent'] .envelope {
+  animation: newsletter-show var(--motion-slow) var(--motion-ease-out) forwards;
+}
+.newsletter[data-state='sent'] .flap {
+  animation: newsletter-flap var(--motion-turn) var(--motion-ease-out) var(--motion-fold) forwards;
+}
+@keyframes newsletter-fold {
+  to {
+    transform: perspective(900px) rotateX(18deg) scale(0.62, 0.48);
+  }
+}
+@keyframes newsletter-show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes newsletter-flap {
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes newsletter-leave {
+  from {
+    transform: perspective(900px) rotateX(18deg) scale(0.62, 0.48);
+  }
+  to {
+    transform: translate(30%, -40%) rotate(-6deg) scale(0.3, 0.24);
+    opacity: 0;
+  }
+}
+@keyframes newsletter-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .newsletter[data-state='sent'] :is(.sheet, .envelope, .flap) {
+    animation: none;
+  }
+}

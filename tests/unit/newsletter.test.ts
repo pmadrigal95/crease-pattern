@@ -74,7 +74,7 @@ describe('subscribing', () => {
     const { deps, mailbox, rows } = setup();
     const response = await subscribe(deps, { email: '  Ana@Example.com ', lang: 'es' });
     expect(response?.status).toBe(303);
-    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/newsletter/check`);
+    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/precrease/subscribe/check`);
     expect(rows()).toEqual([
       { email: 'ana@example.com', lang: 'es', confirmed_at: null, confirm_hash: await sha256('token-1') },
     ]);
@@ -125,7 +125,7 @@ describe('subscribing', () => {
     await subscribe(deps, { email: 'ana@example.com', lang: 'es' });
     await get(deps, confirmPath(mailbox[0]!.confirmUrl));
     const again = await subscribe(deps, { email: 'ana@example.com', lang: 'en' });
-    expect(again?.headers.get('location')).toBe(`${ORIGIN}/newsletter/check`);
+    expect(again?.headers.get('location')).toBe(`${ORIGIN}/precrease/subscribe/check`);
     expect(mailbox).toHaveLength(1);
     expect(rows()).toMatchObject([{ lang: 'es', confirmed_at: expect.any(Number) }]);
   });
@@ -181,7 +181,7 @@ describe('confirming', () => {
     const { deps, mailbox, rows } = setup();
     await subscribe(deps, { email: 'ana@example.com', lang: 'es' });
     const response = await get(deps, confirmPath(mailbox[0]!.confirmUrl));
-    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/newsletter/confirmed`);
+    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/precrease/subscribe/confirmed`);
     expect(rows()).toMatchObject([{ confirmed_at: deps.now(), confirm_hash: null }]);
   });
 
@@ -190,7 +190,7 @@ describe('confirming', () => {
     await subscribe(deps, { email: 'ana@example.com' });
     await get(deps, confirmPath(mailbox[0]!.confirmUrl));
     const again = await get(deps, confirmPath(mailbox[0]!.confirmUrl));
-    expect(again?.headers.get('location')).toBe(`${ORIGIN}/newsletter/expired`);
+    expect(again?.headers.get('location')).toBe(`${ORIGIN}/precrease/subscribe/expired`);
   });
 
   test('refuses an expired link, and the next subscription deletes the stale address', async () => {
@@ -198,7 +198,7 @@ describe('confirming', () => {
     await subscribe(deps, { email: 'ana@example.com', lang: 'es' });
     clock.now += CONFIRM_TTL_MS;
     const response = await get(deps, confirmPath(mailbox[0]!.confirmUrl));
-    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/newsletter/expired`);
+    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/precrease/subscribe/expired`);
     expect(rows()).toMatchObject([{ confirmed_at: null }]);
     await subscribe(deps, { email: 'ben@example.com' });
     expect(rows()).toMatchObject([{ email: 'ben@example.com' }]);
@@ -210,14 +210,16 @@ describe('confirming', () => {
     clock.now += RESEND_GAP_MS;
     await subscribe(deps, { email: 'ana@example.com' });
     const first = await get(deps, confirmPath(mailbox[0]!.confirmUrl));
-    expect(first?.headers.get('location')).toBe(`${ORIGIN}/newsletter/expired`);
+    expect(first?.headers.get('location')).toBe(`${ORIGIN}/precrease/subscribe/expired`);
     const second = await get(deps, confirmPath(mailbox[1]!.confirmUrl));
-    expect(second?.headers.get('location')).toBe(`${ORIGIN}/newsletter/confirmed`);
+    expect(second?.headers.get('location')).toBe(`${ORIGIN}/precrease/subscribe/confirmed`);
   });
 
   test('says expired without a token', async () => {
     const { deps } = setup();
-    expect((await get(deps, '/api/confirm'))?.headers.get('location')).toBe(`${ORIGIN}/newsletter/expired`);
+    expect((await get(deps, '/api/confirm'))?.headers.get('location')).toBe(
+      `${ORIGIN}/precrease/subscribe/expired`,
+    );
   });
 });
 
@@ -234,7 +236,9 @@ describe('leaving', () => {
     const { deps, rows, token } = await subscribed();
     const response = await get(deps, `/api/unsubscribe?token=${token}&lang=es`);
     expect(response?.status).toBe(303);
-    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/newsletter/leave?token=${token}&lang=es`);
+    expect(response?.headers.get('location')).toBe(
+      `${ORIGIN}/es/precrease/subscribe/leave?token=${token}&lang=es`,
+    );
     expect(rows()).toHaveLength(1);
   });
 
@@ -244,7 +248,7 @@ describe('leaving', () => {
       post('/api/unsubscribe?lang=es', new URLSearchParams({ token }).toString()),
       deps,
     );
-    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/newsletter/left`);
+    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/precrease/subscribe/left`);
     expect(rows()).toEqual([]);
   });
 
@@ -263,7 +267,7 @@ describe('leaving', () => {
   test('a wrong or missing token deletes nothing and still says goodbye', async () => {
     const { deps, rows } = await subscribed();
     const response = await handleNewsletter(post('/api/unsubscribe', 'token=wrong'), deps);
-    expect(response?.headers.get('location')).toBe(`${ORIGIN}/newsletter/left`);
+    expect(response?.headers.get('location')).toBe(`${ORIGIN}/precrease/subscribe/left`);
     expect(rows()).toHaveLength(1);
   });
 });

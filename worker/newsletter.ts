@@ -23,15 +23,13 @@ export type Lang = (typeof LANGS)[number];
 export const CONFIRM_TTL_MS = 48 * 60 * 60 * 1000;
 export const RESEND_GAP_MS = 5 * 60 * 1000;
 
-/** The site's pages for each step, before the language prefix (/es). The site builds them. */
-export const NEWSLETTER_PAGES = {
-  check: '/newsletter/check',
-  confirmed: '/newsletter/confirmed',
-  expired: '/newsletter/expired',
-  leave: '/newsletter/leave',
-  left: '/newsletter/left',
-} as const;
-type Page = keyof typeof NEWSLETTER_PAGES;
+/**
+ * The site's page for each step, before the language prefix (/es). The site builds one per step
+ * (src/pages/[...locale]/precrease/subscribe/[step].astro, from this same list).
+ */
+export const NEWSLETTER_STEPS = ['check', 'confirmed', 'expired', 'leave', 'left'] as const;
+export type NewsletterStep = (typeof NEWSLETTER_STEPS)[number];
+export const stepPath = (step: NewsletterStep) => `/precrease/subscribe/${step}`;
 
 export interface Subscriber {
   email: string;
@@ -188,10 +186,11 @@ export const toEmail = (value: string | undefined): string | null => {
 
 const toLang = (value: string | null | undefined): Lang => (value === 'es' ? 'es' : 'en');
 
-const page = (url: URL, lang: Lang, name: Page) =>
-  new URL(`${lang === 'es' ? '/es' : ''}${NEWSLETTER_PAGES[name]}`, url.origin).toString();
+const page = (url: URL, lang: Lang, step: NewsletterStep) =>
+  new URL(`${lang === 'es' ? '/es' : ''}${stepPath(step)}`, url.origin).toString();
 
-const redirect = (url: URL, lang: Lang, name: Page) => Response.redirect(page(url, lang, name), 303);
+const redirect = (url: URL, lang: Lang, step: NewsletterStep) =>
+  Response.redirect(page(url, lang, step), 303);
 
 const accepted = (request: Request, url: URL, lang: Lang) =>
   (request.headers.get('Accept') ?? '').includes('application/json')
