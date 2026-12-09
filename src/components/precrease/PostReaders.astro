@@ -25,6 +25,7 @@ import { fill } from '../../i18n/template';
 import ShareSheet from './ShareSheet.astro';
 import PostComments from './PostComments.astro';
 import FoldToFigure from './FoldToFigure.astro';
+import site from '../../../site.config';
 import '../../styles/buttons-quiet.css';
 const copy = copyFor(Astro.currentLocale);
 
@@ -94,6 +95,11 @@ const t = copy.precrease.readers;
         {t.share}
       </button>
     </div>
+    {site.newsletter.open && (
+      <p class="next" data-want-next hidden>
+        <a href="#newsletter">{t.next}</a>
+      </p>
+    )}
   </div>
 
   <ShareSheet url={url} title={title} />
@@ -156,6 +162,18 @@ const t = copy.precrease.readers;
   }
   .metrics .helped-metric {
     display: none;
+  }
+
+  /* "Want the next one?": shown once "This helped" is pressed, a link to the sheet below. */
+  .next {
+    margin: 0;
+    font-size: var(--size-sm);
+  }
+  /* A link on its own line: 24 px to the finger (WCAG 2.5.8). */
+  .next a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
   }
 
   .actions {
@@ -338,6 +356,9 @@ const t = copy.precrease.readers;
       counts.helped += 1;
       show();
       status.textContent = root.dataset.thanks ?? '';
+      // The moment of most intent: the newsletter sheet below is one link away.
+      const next = root.querySelector<HTMLElement>('[data-want-next]');
+      if (next) next.hidden = false;
       try {
         localStorage.setItem(KEY, JSON.stringify([...helpedBefore(), slug]));
       } catch {

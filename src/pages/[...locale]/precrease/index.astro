@@ -5,6 +5,7 @@ import PostThumb from '../../../components/precrease/PostThumb.astro';
 import PostPiece from '../../../components/precrease/PostPiece.astro';
 import PostBranches from '../../../components/precrease/PostBranches.astro';
 import TopicChips from '../../../components/precrease/TopicChips.astro';
+import NewsletterSheet from '../../../components/precrease/NewsletterSheet.astro';
 import { copyFor } from '../../../i18n/dictionary';
 import { fill } from '../../../i18n/template';
 import { formatCount, formatDate } from '../../../lib/format';
@@ -88,6 +89,7 @@ export const getStaticPaths = localeStaticPaths;
         <p class="origin-note">{c.origin}</p>
       </section>
     )}
+    <NewsletterSheet />
   </div>
 </PrecreaseLayout>
 

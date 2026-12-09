@@ -124,7 +124,8 @@
       },
       "latest": "Últimas entradas",
       "empty": "El primer pliegue está en proceso. Cuenta quién soy y de qué va a tratar este blog.",
-      "all": "Leer Precrease"
+      "all": "Leer Precrease",
+      "subscribe": "Recibir cada ensayo por correo"
     },
     "contact": {
       "heading": "Contacto",
@@ -158,7 +159,8 @@
     "columns": {
       "site": "Sitio",
       "thisSite": "Este sitio"
-    }
+    },
+    "newsletter": "Precrease por correo"
   },
   "notFound": {
     "eyebrow": "Error 404",
@@ -598,7 +600,8 @@
       "more": "Más…",
       "comments": "Comentarios",
       "commentsNote": "Desde GitHub Discussions · carga cuando lo abres",
-      "commentsElsewhere": "En GitHub Discussions, para esta entrada"
+      "commentsElsewhere": "En GitHub Discussions, para esta entrada",
+      "next": "¿Quieres el próximo? Te llega por correo."
     },
     "threads": {
       "models": {
@@ -858,7 +861,8 @@
       "system": "Seguir el tema del sistema",
       "identity": "Usar la identidad {name}",
       "copyEmail": "Copiar el correo",
-      "searchPosts": "Buscar “{query}” en las entradas"
+      "searchPosts": "Buscar “{query}” en las entradas",
+      "subscribe": "Recibir Precrease por correo"
     },
     "copied": "Correo copiado",
     "empty": "Nada coincide. Prueba con menos letras o con otra palabra.",

@@ -124,7 +124,8 @@
       },
       "latest": "Latest posts",
       "empty": "The first crease is being folded. It introduces who I am and what this blog will cover.",
-      "all": "Read Precrease"
+      "all": "Read Precrease",
+      "subscribe": "Get each essay by email"
     },
     "contact": {
       "heading": "Contact",
@@ -158,7 +159,8 @@
     "columns": {
       "site": "Site",
       "thisSite": "This site"
-    }
+    },
+    "newsletter": "Precrease by email"
   },
   "notFound": {
     "eyebrow": "Error 404",
@@ -598,7 +600,8 @@
       "more": "More…",
       "comments": "Comments",
       "commentsNote": "From GitHub Discussions · loads when you open it",
-      "commentsElsewhere": "On GitHub Discussions, for this post"
+      "commentsElsewhere": "On GitHub Discussions, for this post",
+      "next": "Want the next one? Get it by email."
     },
     "threads": {
       "models": {
@@ -858,7 +861,8 @@
       "system": "Follow the system theme",
       "identity": "Use the {name} identity",
       "copyEmail": "Copy email address",
-      "searchPosts": "Search posts for “{query}”"
+      "searchPosts": "Search posts for “{query}”",
+      "subscribe": "Get Precrease by email"
     },
     "copied": "Email address copied",
     "empty": "Nothing matches. Try fewer letters or another word.",

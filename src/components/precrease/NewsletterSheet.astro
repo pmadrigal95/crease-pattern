@@ -29,7 +29,14 @@ const strings = JSON.stringify({ sending: t.sending, sent: t.sent, errors: t.err
 ---
 
 {site.newsletter.open && (
-  <section class="newsletter" aria-labelledby={`${id}-title`} data-newsletter data-strings={strings}>
+  <section
+    class="newsletter"
+    id={id}
+    aria-labelledby={`${id}-title`}
+    data-newsletter
+    data-strings={strings}
+    data-pagefind-ignore
+  >
     <div class="sheet" data-inspect="NewsletterSheet">
       <form class="paper" method="post" action="/api/subscribe">
         <div class="head">
@@ -145,6 +152,8 @@ const strings = JSON.stringify({ sending: t.sending, sent: t.sent, errors: t.err
   }
   .paper {
     display: grid;
+    /* One column that may shrink: in a post's 288 px column on a small phone, nothing spills. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     padding: var(--space-12);
   }
