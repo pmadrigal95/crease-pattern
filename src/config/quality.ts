@@ -115,6 +115,8 @@ export const jsBudgetKb = {
    * Raised from 45 to 46 KB with onDemand (2026-11-25), so the Inspector's growth doesn't eat it.
    * Raised from 46 to 47 KB (Pablo, 2026-12-02) with the clean-code refactor: the Inspector's
    * shared theme rule and its composables took the Threads essay to 46.0 of 46.
+   * Raised from 47 to 48 KB (Pablo, 2026-12-09) when the newsletter sheet closed every post:
+   * its script (0.6 KB) took the Threads essay to 47.5 of 47.
    */
-  post: 47,
+  post: 48,
 } as const;
