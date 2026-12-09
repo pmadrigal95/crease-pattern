@@ -1,4 +1,5 @@
 ---
+import site from '../../../site.config';
 import OrigamiMark from './OrigamiMark.astro';
 import PaperScene from './PaperScene.astro';
 // The bar's styles, one structure in each identity's material (see the file's header).
@@ -40,6 +41,8 @@ const commandStrings = JSON.stringify({
   inspectShortcut: copy.inspector.shortcut,
   email,
   identities: copy.identities,
+  // "Get Precrease by email" goes here; absent while the newsletter is closed.
+  subscribe: site.newsletter.open ? localize('/precrease/subscribe', lang) : undefined,
 });
 // The Inspector's strings, in the page's language, read by the panel when it first opens.
 

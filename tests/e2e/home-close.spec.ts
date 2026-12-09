@@ -105,8 +105,9 @@ test('the footer hangs on a crease with the figure, its last flap in three colum
     await page.goto(path);
     const footer = page.locator('footer');
     await expect(footer.locator('.crease .origami-mark')).toHaveCount(1);
+    // Work, Changelog, Precrease, Precrease by email, About.
     await expect(footer.getByRole('navigation', { name: 'Site', exact: true }).getByRole('link')).toHaveCount(
-      4,
+      5,
     );
     await expect(footer.getByRole('navigation', { name: 'Elsewhere' }).getByRole('link')).toHaveCount(3);
     await expect(footer.getByRole('navigation', { name: 'This site' }).getByRole('link')).toHaveCount(3);

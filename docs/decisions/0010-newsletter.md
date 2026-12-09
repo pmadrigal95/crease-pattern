@@ -50,6 +50,10 @@ This record covers who subscribes, and how the confirmation email is sent.
   send got, in address order, and moves only after Resend takes a batch of 100 (with an
   idempotency key), so a run that stops halfway resumes and nobody gets a post twice. Every email
   carries the reader's own unsubscribe link, in the body and as one-click headers (RFC 8058).
+- **Where it's offered.** The sheet (`NewsletterSheet.astro`) closes each post and the Precrease
+  index, and sits on `/precrease/subscribe`. Pressing "This helped" reveals "Want the next one?",
+  a link to the sheet below. The home page's Precrease block, the footer and the command menu link
+  to the subscribe page. Nothing else: no pop-ups, no banners, nothing on Work or About.
 - **Closed until set up.** Without `NEWSLETTER_SECRET` or `RESEND_API_KEY`, subscribing answers 503.
 
 ## Setup (once, by the site owner)

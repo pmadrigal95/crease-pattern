@@ -34,6 +34,7 @@ export interface CommandStrings {
     identity: string;
     copyEmail: string;
     searchPosts: string;
+    subscribe: string;
   };
   copied: string;
   empty: string;
@@ -44,6 +45,8 @@ export interface CommandStrings {
   /** The Inspector's keyboard shortcut, as this language names the keys. */
   inspectShortcut: string;
   email: string;
+  /** The newsletter's page in this language, while it's open (Masthead.astro). */
+  subscribe?: string | undefined;
   /** Read this page in each other language, worded in that language. */
   languages: { lang: string; label: string }[];
   /** Each identity's name, in the page's language. */
@@ -121,9 +124,11 @@ const createDialog = (t: CommandStrings) => {
   return { dialog, input, list, status };
 };
 
+const go = (href: string) => () => location.assign(href);
+
 /**
  * What the menu can do on any page: inspect, the walkthrough, choose the paper, theme, identity,
- * language, copy the email address.
+ * language, get Precrease by email, copy the email address.
  */
 const actionCommands = (t: CommandStrings, status: HTMLElement): Command[] => {
   const center = () => ({ x: innerWidth / 2, y: innerHeight / 2 });
@@ -167,6 +172,16 @@ const actionCommands = (t: CommandStrings, status: HTMLElement): Command[] => {
       // The masthead's switch: it knows this page's pair and remembers the choice.
       run: () => document.querySelector<HTMLAnchorElement>(`.mast [data-lang-switch="${lang}"]`)?.click(),
     })),
+    ...(t.subscribe
+      ? [
+          {
+            group: 'actions' as const,
+            label: t.actions.subscribe,
+            context: 'newsletter email correo boletín suscribirse subscribe',
+            run: go(t.subscribe),
+          },
+        ]
+      : []),
     {
       group: 'actions',
       label: t.actions.copyEmail,
@@ -177,8 +192,6 @@ const actionCommands = (t: CommandStrings, status: HTMLElement): Command[] => {
     },
   ];
 };
-
-const go = (href: string) => () => location.assign(href);
 
 /** Where the menu can go: pages, their sections and posts, from /commands.json. */
 const placeCommands = ({ pages, posts }: Index, t: CommandStrings): Command[] => {
