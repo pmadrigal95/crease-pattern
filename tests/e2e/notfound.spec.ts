@@ -45,6 +45,9 @@ test('the Spanish 404 is Spanish throughout, the map included, and leads to the 
   await expect(page.getByRole('img', { name: /mapa de curvas de nivel del volcán Irazú/ })).toBeVisible();
   await expect(page.locator('.nf-map .here')).toHaveText('Estás aquí');
   await expect(page.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/es');
+  const others = page.getByRole('navigation', { name: /si venías por algo en particular/ });
+  await expect(others.getByRole('link', { name: 'Trabajo' })).toHaveAttribute('href', '/es/work');
+  await expect(others.getByRole('link', { name: 'Precrease' })).toHaveAttribute('href', '/es/precrease');
   await expect(page.getByRole('button', { name: 'Pausar la figura' })).toBeVisible();
   await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
   await expectNoAxeViolations(page);

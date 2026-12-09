@@ -2,13 +2,20 @@
 /**
  * The 404 page's content, in the page's language (doc 38). Two pages use it: src/pages/404.astro
  * and src/pages/es/404.astro. Cloudflare answers a missing path with the nearest 404.html, so
- * /es/… reads Spanish with no script.
+ * /es/… reads Spanish with no script. Home is the way back; someone who followed an old link to a
+ * case or a post also finds those sections one step away.
  */
 import NotFoundMap from './NotFoundMap.astro';
 import { copyFor } from '../../i18n/dictionary';
 import { langOf, localize } from '../../i18n/routing';
-const t = copyFor(Astro.currentLocale).notFound;
-const home = localize('/', langOf(Astro.currentLocale));
+const copy = copyFor(Astro.currentLocale);
+const t = copy.notFound;
+const lang = langOf(Astro.currentLocale);
+const home = localize('/', lang);
+const others = [
+  { href: localize('/work', lang), name: copy.nav.work, note: t.others.work },
+  { href: localize('/precrease', lang), name: copy.nav.precrease, note: t.others.precrease },
+];
 ---
 
 <div class="wrap nf">
@@ -22,6 +29,17 @@ const home = localize('/', langOf(Astro.currentLocale));
     <p class="back">
       <a href={home}>{t.action}</a>
     </p>
+    <nav class="others" aria-labelledby="nf-others">
+      <p id="nf-others">{t.others.lead}</p>
+      <ul>
+        {others.map((o) => (
+          <li>
+            <a href={o.href}>{o.name}</a>
+            <span>{o.note}</span>
+          </li>
+        ))}
+      </ul>
+    </nav>
   </div>
   <NotFoundMap />
 </div>
@@ -45,6 +63,34 @@ const home = localize('/', langOf(Astro.currentLocale));
     .nf {
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+  /* The other ways in: quieter than the way home, each named as the masthead names it. */
+  .others {
+    margin-top: var(--space-6);
+    color: var(--color-mute);
+    font-size: var(--size-sm);
+  }
+  .others p {
+    margin: 0;
+  }
+  .others ul {
+    display: grid;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .others li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    align-items: center;
+  }
+  .others a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-ink);
+    font-weight: 600;
   }
   .back a {
     font-weight: 600;

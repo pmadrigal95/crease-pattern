@@ -166,6 +166,11 @@
     "body": "The link may be outdated or mistyped.",
     "aside": "I've taken a few wrong turns myself. This one leads back home.",
     "action": "Back to the home page",
+    "others": {
+      "lead": "Or, if you came for something in particular:",
+      "work": "the cases, start to finish",
+      "precrease": "the writing, the work before the shape"
+    },
     "map": {
       "label": "A contour map of the Irazú volcano, drawn from real elevation data. You are here, just outside its edge, and a dashed trail leads in to the summit.",
       "here": "You are here",
