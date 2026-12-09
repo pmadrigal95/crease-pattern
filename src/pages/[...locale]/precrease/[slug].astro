@@ -12,6 +12,7 @@ import PostToc from '../../../components/precrease/PostToc.astro';
 import PostResume from '../../../components/precrease/PostResume.astro';
 import PostReaders from '../../../components/precrease/PostReaders.astro';
 import PostReferences from '../../../components/precrease/PostReferences.astro';
+import NewsletterSheet from '../../../components/precrease/NewsletterSheet.astro';
 import site from '../../../../site.config';
 import { formatsFor, topicsFor } from '../../../lib/taxonomy';
 import { copyFor } from '../../../i18n/dictionary';
@@ -144,6 +145,7 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
           number={creaseNumber(data.number, lang)}
           isolated={data.isolated}
         />
+        <NewsletterSheet />
       </div>
       <PostToc headings={headings} />
     </div>

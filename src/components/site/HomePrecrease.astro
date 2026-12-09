@@ -19,6 +19,7 @@ import newsreader600 from '@fontsource/newsreader/files/newsreader-latin-600-nor
 import newsreader300Italic from '@fontsource/newsreader/files/newsreader-latin-300-italic.woff2?url';
 import PostThumb from '../precrease/PostThumb.astro';
 import PrecreaseCover from './PrecreaseCover.astro';
+import site from '../../../site.config';
 import { copyFor } from '../../i18n/dictionary';
 import { fill } from '../../i18n/template';
 import { formatDate } from '../../lib/format';
@@ -105,6 +106,7 @@ const fonts = JSON.stringify([
             →
           </span>
         </a>
+        {site.newsletter.open && <a href={localize('/precrease/subscribe', lang)}>{t.subscribe}</a>}
       </p>
     )}
   </div>
@@ -241,6 +243,10 @@ const fonts = JSON.stringify([
     transform: none;
   }
   .more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-6);
     margin: var(--space-8) 0 0;
   }
 

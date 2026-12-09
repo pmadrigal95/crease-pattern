@@ -39,6 +39,7 @@ const columns = [
       { href: localize('/work', lang), text: copy.nav.work },
       { href: localize('/changelog', lang), text: copy.nav.changelog },
       { href: localize('/precrease', lang), text: copy.nav.precrease },
+      ...(site.newsletter.open ? [{ href: localize('/precrease/subscribe', lang), text: t.newsletter }] : []),
       { href: localize('/about', lang), text: copy.nav.about },
     ],
   },
