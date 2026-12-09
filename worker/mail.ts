@@ -5,10 +5,12 @@
  * are the site's own and nothing in it reports back. The messages themselves live in worker/email/.
  */
 import { confirmationEmail, type ConfirmationMessage } from './email/confirmation';
+import type { BatchMailer } from './delivery';
 import type { Mailer } from './newsletter';
 
 export const MAIL_FROM = 'Precrease <precrease@mail.pablomadrigal.dev>';
 const RESEND_API = 'https://api.resend.com/emails';
+const RESEND_BATCH_API = 'https://api.resend.com/emails/batch';
 
 /** The confirmation as Resend's API takes it. */
 export const confirmationRequest = (message: ConfirmationMessage) => ({
@@ -26,5 +28,24 @@ export const resendMailer = (apiKey: string, send: typeof fetch = fetch): Mailer
       body: JSON.stringify(confirmationRequest(message)),
     });
     if (!response.ok) throw new Error(`Resend refused the confirmation email (${response.status}).`);
+  },
+});
+
+/**
+ * Sends up to 100 emails in one request (Resend's batch API). The idempotency key makes a retried
+ * batch a no-op on Resend's side, so a run that lost the answer doesn't mail anyone twice.
+ */
+export const resendBatchMailer = (apiKey: string, send: typeof fetch = fetch): BatchMailer => ({
+  async sendBatch(emails, key) {
+    const response = await send(RESEND_BATCH_API, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': key,
+      },
+      body: JSON.stringify(emails.map(({ to, ...email }) => ({ from: MAIL_FROM, to: [to], ...email }))),
+    });
+    if (!response.ok) throw new Error(`Resend refused a batch of ${emails.length} (${response.status}).`);
   },
 });

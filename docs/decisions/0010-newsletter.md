@@ -42,11 +42,20 @@ This record covers who subscribes, and how the confirmation email is sent.
   site, and this reader's own way out). Each is signed by Pablo, under the site's mark
   (`/email/mark.png`, rendered from the favicon at build). `pnpm preview:emails` writes them all
   for a browser.
+- **Each post, once.** Once an hour (`wrangler.jsonc`, `triggers`) the Worker reads the editions
+  the build published (`/precrease/newsletter.json`) and mails each one dated in the last three
+  days, the window of scheduled publishing, to the confirmed addresses of its language
+  (`worker/delivery.ts`). Posts from before sending began are older than that and never go out.
+  `newsletter_sends` (`worker/migrations/0003_newsletter_sends.sql`) keeps how far each edition's
+  send got, in address order, and moves only after Resend takes a batch of 100 (with an
+  idempotency key), so a run that stops halfway resumes and nobody gets a post twice. Every email
+  carries the reader's own unsubscribe link, in the body and as one-click headers (RFC 8058).
 - **Closed until set up.** Without `NEWSLETTER_SECRET` or `RESEND_API_KEY`, subscribing answers 503.
 
 ## Setup (once, by the site owner)
 
-1. `pnpm exec wrangler d1 migrations apply crease-pattern-readers --remote`
+1. `pnpm exec wrangler d1 migrations apply crease-pattern-readers --remote` (again whenever a
+   migration is added, such as `0003_newsletter_sends.sql`)
 2. `pnpm exec wrangler secret put NEWSLETTER_SECRET`, with a long random value (for example the
    output of `openssl rand -base64 48`). Changing it later breaks the unsubscribe links already
    mailed, so it is set once.
