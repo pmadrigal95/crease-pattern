@@ -23,6 +23,7 @@
     "check:sizes": "node scripts/check-file-sizes.ts",
     "check:budgets": "node scripts/check-bundle-budgets.ts",
     "check:workflows": "node scripts/check-workflows.ts",
+    "preview:emails": "node scripts/preview-emails.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",

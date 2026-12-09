@@ -195,6 +195,16 @@
 }
 
 /* ---------- Basalt & glacier: a plate that lifts with the first 120 px of scroll ---------- */
+/* The current section: the quiet plate, and under the word a short rule in ink, so the mark
+   reads at 3:1 or more against the bar, not by a change of tint alone (WCAG 1.4.11). */
+:root[data-direction='basalt-glacier'] .mast nav .nav-mark::after {
+  content: '';
+  position: absolute;
+  inset: auto 24% 5px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-ink);
+}
 :root[data-direction='basalt-glacier'] .mast[data-scrolled] {
   border-bottom-color: transparent;
   box-shadow: 0 calc(var(--lift, 0) * 10px) calc(var(--lift, 0) * 28px) calc(var(--lift, 0) * -16px)
@@ -300,75 +310,65 @@
     width: 28px;
   }
 }
-@media (width <= 520px) {
+/* Phones: the sections take a row of their own under the name and the actions, each an equal
+   share of the width, so every word has room to breathe and a full-size target. The name comes
+   back beside the mark, since the first row now only holds it and the actions. */
+@media (width <= 560px) {
   .mast .wrap {
-    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 56px auto;
+    grid-template-areas:
+      'me acts'
+      'nav nav';
+    row-gap: 0;
+    column-gap: var(--space-3);
+    padding-bottom: var(--space-2);
+  }
+  .mast .me {
+    grid-area: me;
+  }
+  .mast .me span {
+    display: inline;
+  }
+  .mast .acts {
+    grid-area: acts;
+  }
+  .mast nav {
+    grid-area: nav;
+    justify-self: stretch;
+    gap: var(--space-1);
   }
   .mast nav a {
-    padding: 0 5px;
-    font-size: var(--size-xs);
-  }
-  :root[data-direction='washi-asagi'] .mast nav {
-    padding: 3px;
-  }
-  :root[data-direction='washi-asagi'] .mast nav .nav-mark::after,
-  :root[data-direction='contour-lines'] .mast nav .nav-mark::after {
-    left: 5px;
-    right: 5px;
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 var(--space-2);
   }
 }
-/* The smallest phones (375–420 px): the sections touch, with just enough room for their highlight. */
-@media (width <= 420px) {
-  .mast .wrap {
+/* Under 400 px the sections draw closer, still with room around each word. */
+@media (width < 400px) {
+  .mast nav {
     gap: 2px;
+  }
+  .mast nav a {
+    padding: 0 var(--space-1);
+  }
+}
+/* The smallest phones (320–359 px): the name gives way to the mark and the bar's margins narrow,
+   so the Spanish menu, the longer one, still fits whole. */
+@media (width < 360px) {
+  .mast .wrap {
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+  }
+  .mast .me span {
+    display: none;
   }
   .mast nav {
     gap: 0;
   }
   .mast nav a {
-    padding: 0 3px;
-  }
-  :root[data-direction='washi-asagi'] .mast nav {
-    padding: 2px;
-  }
-  .mast .lang {
-    width: 24px;
-  }
-  .mast .inspect {
-    width: 34px;
-    min-height: 34px;
-  }
-  :root[data-direction='washi-asagi'] .mast nav .nav-mark::after,
-  :root[data-direction='contour-lines'] .mast nav .nav-mark::after {
-    left: 3px;
-    right: 3px;
-  }
-}
-@media (width <= 390px) {
-  .mast nav a {
     padding: 0 2px;
-  }
-}
-/* Basalt's current section on a small phone: a pill with 2–5 px of padding hugs the word like a
-   circle, so it becomes a short rule under the word instead, which needs no padding. */
-@media (width <= 420px) {
-  :root[data-direction='basalt-glacier'] .mast nav .nav-mark {
-    inset: auto 2px 5px;
-    height: 2px;
-    border-radius: 1px;
-    background: var(--color-ink);
-  }
-}
-/* Below 360 px even the Spanish menu, the longer one, doesn't fit beside the logo, the language
-   and Inspect, and would be cut mid-word. The language steps out (it stays in the footer and in
-   ⌘K) and the bar's margins narrow, which leaves the menu about 8 px to spare. */
-@media (width < 360px) {
-  .mast .lang {
-    display: none;
-  }
-  .mast .wrap {
-    padding-left: max(12px, env(safe-area-inset-left, 0px));
-    padding-right: max(12px, env(safe-area-inset-right, 0px));
   }
 }
 @media (prefers-reduced-motion: reduce) {

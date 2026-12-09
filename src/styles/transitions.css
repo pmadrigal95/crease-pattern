@@ -262,8 +262,8 @@
 .vt-crease {
   display: none;
   position: fixed;
-  /* Under the masthead (min-height 60px, masthead.css). */
-  inset: 60px 0 auto;
+  /* Under the masthead (--mast-height, base.css). */
+  inset: var(--mast-height) 0 auto;
   z-index: 40;
   height: 1px;
   pointer-events: none;

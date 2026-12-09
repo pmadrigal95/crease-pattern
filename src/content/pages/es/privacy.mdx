@@ -9,10 +9,10 @@ import RouteMap from '../../../components/privacy/RouteMap.astro';
 import RouteTag from '../../../components/privacy/RouteTag.astro';
 import LiveCheck from '../../../components/privacy/LiveCheck.astro';
 
-_Última actualización: 5 de diciembre de 2026. Cada cambio a esta página está en [su historial en GitHub](https://github.com/pmadrigal95/crease-pattern/commits/main/src/content/pages/es/privacy.mdx)._
+_Última actualización: 9 de diciembre de 2026. Cada cambio a esta página está en [su historial en GitHub](https://github.com/pmadrigal95/crease-pattern/commits/main/src/content/pages/es/privacy.mdx)._
 
 Este es el sitio personal de Pablo Madrigal, una persona que vive en Costa Rica. No vende nada, no tiene
-cuentas ni formularios. Si tienes una pregunta sobre esta página, escribe al correo que está en el pie de
+cuentas y tiene un solo formulario: la suscripción a Precrease. Si tienes una pregunta sobre esta página, escribe al correo que está en el pie de
 página.
 
 ## En resumen
@@ -113,6 +113,21 @@ cuando borras los datos del sitio.
 
 Hay dos más en el almacenamiento de sesión, y desaparecen solos. `pm.walkthrough` recuerda en qué parada vas mientras haces el recorrido, y se borra cuando termina o cierras la pestaña. `pm.vt.card` guarda por un momento dónde estaba la tarjeta en la que hiciste clic (un caso, una entrada), para que la página nueva crezca desde ahí; esa página lo lee y lo borra enseguida.
 
+<span id="newsletter"></span>
+<RouteTag kind="subscribe" /> **Precrease por correo.** Si dejas tu dirección en el formulario de Precrease,
+este sitio guarda una fila para ella: la dirección, el idioma de la página donde la dejaste, cuándo la
+confirmaste y dos huellas (hashes) de los enlaces que te llegan por correo. Nada más: ni dirección IP, ni
+datos del navegador, ni registro de si abres un correo o haces clic en un enlace.
+
+- **Primero, la confirmación.** Recibes un correo con un enlace. Hasta que lo abres, dentro de dos días, no se
+  envía nada más. Una dirección que nunca se confirma se borra cuando su enlace vence.
+- **El envío.** Los correos los envía [Resend](https://resend.com/), desde `mail.pablomadrigal.dev`, según la
+  [política de privacidad de Resend](https://resend.com/legal/privacy-policy). Resend recibe tu dirección y el
+  correo que envía, solo para entregarlo; su seguimiento de aperturas y clics está apagado. Resend es una
+  empresa de Estados Unidos.
+- **Salir.** Cada correo trae un enlace para darte de baja. Darte de baja borra la fila enseguida; no queda
+  nada.
+
 <RouteTag kind="always" /> **Las fuentes y todo lo demás** se sirven desde este mismo sitio. No se contacta a
 ningún otro tercero a menos que abras los comentarios o sigas un enlace para compartir.
 
@@ -120,7 +135,8 @@ ningún otro tercero a menos que abras los comentarios o sigas un enlace para co
 
 Contar las visitas en conjunto y mantener el sitio rápido y seguro son intereses legítimos de tener un sitio
 público (artículo 6(1)(f) del RGPD; Ley 8968 de Protección de la Persona frente al Tratamiento de sus Datos
-Personales de Costa Rica). Según esas leyes, puedes pedir acceso a tus datos personales, corregirlos o
+Personales de Costa Rica). Precrease por correo se basa en tu consentimiento, que das al confirmar
+(artículo 6(1)(a)), y lo retiras al darte de baja. Según esas leyes, puedes pedir acceso a tus datos personales, corregirlos o
 borrarlos, y oponerte a su tratamiento. Como la analítica es agregada, normalmente no hay nada que se pueda
 vincular contigo, pero escríbeme y te respondo. También puedes presentar una queja ante la autoridad de
 protección de datos: en Costa Rica, la [PRODHAB](https://www.prodhab.go.cr/); en la Unión Europea, la autoridad

@@ -2,9 +2,11 @@
 /**
  * How to follow Precrease, for readers who have never used RSS: the "Subscribe" link lands here
  * instead of on the raw feed, which a browser shows as XML. The feed as a ticket in the step that
- * asks for it, what a reader receives, and every topic's own feed (doc 41). The newsletter joins
- * this page in M8, with the domain (decision 49).
+ * asks for it, what a reader receives, and every topic's own feed (doc 41). Once
+ * `newsletter.open` is set (site.config.ts), the email sheet comes first and RSS second (ADR 0010).
  */
+import site from '../../../../site.config';
+import NewsletterSheet from '../../../components/precrease/NewsletterSheet.astro';
 import PrecreaseLayout from '../../../layouts/PrecreaseLayout.astro';
 import FeedTicket from '../../../components/precrease/FeedTicket.astro';
 import FeedPreview from '../../../components/precrease/FeedPreview.astro';
@@ -15,6 +17,7 @@ import { feedHref } from '../../../lib/precrease-feed';
 const copy = copyFor(Astro.currentLocale);
 
 const t = copy.precrease.subscribe;
+const email = site.newsletter.open;
 const feed = new URL(feedHref(langOf(Astro.currentLocale)), Astro.site).href;
 
 /** This page in every language (src/i18n/routing.ts). */
@@ -25,9 +28,14 @@ export const getStaticPaths = localeStaticPaths;
   <div class="wrap" data-inspect="subscribe#page">
     <div class="page">
       <h1>{t.heading}</h1>
-      <p class="intro">{t.intro}</p>
+      <p class="intro">{email ? t.introBoth : t.intro}</p>
+      {email && (
+        <div class="email" id="email">
+          <NewsletterSheet />
+        </div>
+      )}
 
-      <h2>{t.howTitle}</h2>
+      <h2>{email ? t.rssTitle : t.howTitle}</h2>
       <ol class="steps">
         <li>{t.steps.reader}</li>
         <li>
@@ -37,7 +45,7 @@ export const getStaticPaths = localeStaticPaths;
         <li>{t.steps.done}</li>
       </ol>
 
-      <p class="note">{t.email}</p>
+      {!email && <p class="note">{t.email}</p>}
     </div>
     <div class="more">
       <FeedPreview />
@@ -61,6 +69,10 @@ export const getStaticPaths = localeStaticPaths;
     margin: var(--space-6) 0 0;
     font-size: var(--size-lg);
     color: var(--color-mute);
+  }
+  .email {
+    margin-top: var(--space-12);
+    scroll-margin-top: var(--space-24);
   }
   h2 {
     margin: var(--space-12) 0 var(--space-4);

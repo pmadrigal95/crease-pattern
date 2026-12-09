@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { rememberChoice } from '../support/identity';
 
-// The masthead holds one row at every width: from 375 px up, the logo, the whole menu, the language
-// and Inspect fit inside the page's margins; below 360 px the language steps out of the bar (it
-// stays in the footer and ⌘K) so the whole menu still fits. Spanish has
-// the longer menu, so it's the one that breaks first. Each width leaves a few pixels of room, since
+// The masthead never widens the page: above 560 px the logo, the whole menu, the language and
+// Inspect share one row; on phones the menu takes a second row of its own, and still fits whole
+// down to 320 px, where the bar's margins narrow to 12 px. Spanish has the longer menu, so it's
+// the one that breaks first. Each width leaves a few pixels of room, since
 // fonts render slightly wider on some systems (Linux in CI).
 
 const widths = [320, 340, 359, 360, 375, 390, 430, 475, 570, 640, 725, 740, 768, 820, 1024];
@@ -31,3 +32,25 @@ for (const path of ['/es/about', '/about']) {
     }
   });
 }
+
+// Basalt's plate for the current section is a light tint, too faint on its own against the bar
+// (WCAG 1.4.11 asks 3:1 for the mark), so a short rule in ink sits under the word.
+test('Basalt marks the current section with a rule in ink, at every width', async ({ page }) => {
+  await rememberChoice(page, { direction: 'basalt-glacier' });
+  for (const width of [375, 1024]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto('/work');
+    const rule = await page.locator('.mast nav .nav-mark').evaluate((el) => {
+      const after = getComputedStyle(el, '::after');
+      const ink = getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim();
+      const probe = document.createElement('span');
+      probe.style.color = ink;
+      document.body.append(probe);
+      const inkRgb = getComputedStyle(probe).color;
+      probe.remove();
+      return { height: parseFloat(after.height), color: after.backgroundColor, ink: inkRgb };
+    });
+    expect(rule.height, `rule at ${width}px`).toBeGreaterThanOrEqual(2);
+    expect(rule.color, `rule colour at ${width}px`).toBe(rule.ink);
+  }
+});

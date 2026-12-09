@@ -1,0 +1,374 @@
+---
+/**
+ * Precrease by email (M8, ADR 0010): the address field on a sheet of paper carrying the identity's
+ * texture, a stamp with the reader's language, and a corner turned over. Sent, the sheet folds into
+ * an envelope and leaves, and "check your inbox" takes its place; with reduced motion the two
+ * simply swap.
+ *
+ * Without JavaScript the form posts to /api/subscribe and the Worker answers with the "check your
+ * inbox" page. With it, src/lib/newsletter-sheet.ts posts the same fields and folds the sheet. The
+ * hidden "website" field is a trap only bots fill in. Renders nothing while `newsletter.open` is
+ * false (site.config.ts), so nobody subscribes before confirmation emails can be sent.
+ */
+import site from '../../../site.config';
+import { copyFor } from '../../i18n/dictionary';
+import { langOf, localize } from '../../i18n/routing';
+import './newsletter-fold.css';
+
+interface Props {
+  /** Unique on the page: ids for the field and the headings derive from it. */
+  id?: string;
+  /** The heading's level where the sheet sits. */
+  level?: 2 | 3;
+}
+const { id = 'newsletter', level = 2 } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+const lang = langOf(Astro.currentLocale);
+const t = copyFor(Astro.currentLocale).precrease.newsletter;
+const strings = JSON.stringify({ sending: t.sending, sent: t.sent, errors: t.errors });
+---
+
+{site.newsletter.open && (
+  <section class="newsletter" aria-labelledby={`${id}-title`} data-newsletter data-strings={strings}>
+    <div class="sheet" data-inspect="NewsletterSheet">
+      <form class="paper" method="post" action="/api/subscribe">
+        <div class="head">
+          <div class="words">
+            <Heading id={`${id}-title`} class="title">
+              {t.title}
+            </Heading>
+            <p class="lead">{t.lead}</p>
+          </div>
+          <span class="stamp" aria-hidden="true">
+            <span class="stamp-paper">
+              <span class="stamp-lang">{lang}</span>
+            </span>
+          </span>
+        </div>
+        <input type="hidden" name="lang" value={lang} />
+        <div class="trap" aria-hidden="true" inert>
+          <label>
+            Website
+            <input type="text" name="website" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
+        <label class="k" for={`${id}-email`}>
+          {t.label}
+        </label>
+        <div class="field">
+          <input
+            id={`${id}-email`}
+            type="email"
+            name="email"
+            required
+            maxlength="254"
+            autocomplete="email"
+            spellcheck="false"
+            placeholder={t.placeholder}
+            aria-describedby={`${id}-status`}
+            aria-invalid="false"
+          />
+          <button class="btn-primary" type="submit">
+            {t.submit}
+          </button>
+        </div>
+        <p class="fine">
+          {t.fine} <a href={`${localize('/privacy', lang)}#newsletter`}>{t.privacy}</a>
+        </p>
+        <p class="status" id={`${id}-status`} role="status" />
+      </form>
+      <span class="corner" aria-hidden="true" />
+      <svg
+        class="envelope"
+        viewBox="0 0 200 124"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <rect x="0.5" y="0.5" width="199" height="123" rx="4" />
+        <path class="fold" d="M0.5 123.5 L84 64 M199.5 123.5 L116 64" />
+        <path class="flap" d="M0.5 0.5 L100 72 L199.5 0.5" />
+      </svg>
+    </div>
+    <div class="sent" tabindex="-1" hidden>
+      <svg class="sent-mark" viewBox="0 0 200 124" aria-hidden="true" focusable="false">
+        <rect x="4" y="4" width="192" height="116" rx="10" />
+        <path d="M4 10 L100 76 L196 10" />
+      </svg>
+      <div>
+        <Heading class="title">{t.sentTitle}</Heading>
+        <p class="sent-text" />
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .newsletter {
+    position: relative;
+    max-width: 40rem;
+    container-type: inline-size;
+  }
+
+  /* ---------- The sheet: paper lifted off the page ---------- */
+  .sheet,
+  .sent {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sheet);
+    background: var(--color-surface);
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.04),
+      0 2px 6px -2px rgb(0 0 0 / 0.06),
+      0 28px 56px -32px rgb(0 0 0 / 0.3);
+  }
+  .sheet {
+    transform-origin: 50% 40%;
+  }
+  /* The identity's paper, as the footer and the Inspector wear it (--texture, tokens.css). */
+  .sheet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--color-accent-ui);
+    opacity: 0.12;
+    pointer-events: none;
+    mask-image: var(--texture), linear-gradient(to bottom left, #000 10%, transparent 75%);
+    mask-size:
+      600px 600px,
+      100% 100%;
+    mask-repeat: repeat, no-repeat;
+    mask-composite: intersect;
+  }
+  .paper {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-12);
+  }
+  .head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-6);
+    margin-bottom: var(--space-4);
+  }
+  .title {
+    margin: 0;
+    font: 600 var(--size-2xl) / 1.1 var(--font-serif);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .lead {
+    margin: var(--space-3) 0 0;
+    max-width: 34ch;
+    font-size: var(--size-md);
+    line-height: 1.5;
+    color: var(--color-mute);
+    text-wrap: pretty;
+  }
+
+  /* A postage stamp with the reader's language: what arrives, and in which tongue. */
+  .stamp {
+    flex: none;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.12));
+    transform: rotate(4deg);
+  }
+  .stamp-paper {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 64px;
+    padding: var(--space-1);
+    background: color-mix(in srgb, var(--color-accent-ui) 10%, var(--color-surface));
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      radial-gradient(circle, transparent 2.5px, #000 3px) -4px -4px / 8px 8px;
+  }
+  .stamp-lang {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent-ui) 45%, transparent);
+    font: 600 var(--size-lg) / 1 var(--font-serif);
+    color: var(--color-accent);
+    text-transform: uppercase;
+  }
+
+  /* ---------- The field: one capsule, the action inside it ---------- */
+  .k {
+    font: var(--type-caption);
+    color: var(--color-mute);
+  }
+  .field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    background: var(--color-bg);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+    transition: border-color var(--motion-base) var(--motion-ease-out);
+  }
+  /* A refused address: the capsule's edge turns to ink, beside the status line that says why. */
+  .field:has(input[aria-invalid='true']) {
+    border-color: var(--color-ink);
+  }
+  .field:focus-within {
+    border-color: var(--color-accent-ui);
+    outline: 2px solid var(--color-accent-ui);
+    outline-offset: 2px;
+  }
+  .field input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font: inherit;
+    outline: none;
+  }
+  .field input::placeholder {
+    color: var(--color-mute);
+  }
+  .field .btn-primary {
+    --btn-radius: var(--radius-pill);
+    flex: none;
+  }
+  .fine {
+    margin: var(--space-1) 0 0;
+    font-size: var(--size-sm);
+    color: var(--color-mute);
+  }
+  .fine a {
+    color: var(--color-ink);
+    text-underline-offset: 3px;
+  }
+  .status {
+    margin: 0;
+    font-size: var(--size-sm);
+    color: var(--color-mute);
+  }
+  .status:empty {
+    display: none;
+  }
+  .newsletter[data-state='error'] .status {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .trap {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* The bottom corner turned over, as a folder leaves a page they mean to come back to. */
+  .corner {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 40px;
+    height: 40px;
+    border-top-left-radius: var(--radius-control);
+    background: linear-gradient(
+      315deg,
+      var(--color-bg) 50%,
+      color-mix(in srgb, var(--color-accent-ui) 14%, var(--color-surface)) 50%
+    );
+    box-shadow: inset 1px 1px 0 var(--color-rule);
+    filter: drop-shadow(-2px -2px 3px rgb(0 0 0 / 0.07));
+    pointer-events: none;
+  }
+
+  /* ---------- Sent: the envelope's arrival note ---------- */
+  .sent:not([hidden]) {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-6);
+    padding: var(--space-12);
+    animation: newsletter-arrive var(--motion-intro) var(--motion-ease-out);
+  }
+  .sent:focus {
+    outline: none;
+  }
+  .sent-mark {
+    flex: none;
+    width: 64px;
+    height: 40px;
+    margin-top: var(--space-1);
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 8;
+    stroke-linejoin: round;
+  }
+  .sent-text {
+    margin: var(--space-3) 0 0;
+    color: var(--color-mute);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sent:not([hidden]) {
+      animation: none;
+    }
+  }
+  /* Narrow: the button drops under the field, and the stamp gets out of the title's way. */
+  @container (width < 30rem) {
+    .paper,
+    .sent:not([hidden]) {
+      padding: var(--space-8) var(--space-6);
+    }
+    .title {
+      font-size: var(--size-xl);
+    }
+    .stamp-paper {
+      width: 48px;
+      height: 56px;
+    }
+    .field {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-3);
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+    .field:focus-within {
+      outline: none;
+    }
+    .field input {
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-panel);
+      background: var(--color-bg);
+      box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+    }
+    .field input[aria-invalid='true'] {
+      border-color: var(--color-ink);
+    }
+    .field input:focus-visible {
+      border-color: var(--color-accent-ui);
+      outline: 2px solid var(--color-accent-ui);
+      outline-offset: 2px;
+    }
+    .field .btn-primary {
+      --btn-radius: var(--radius-panel);
+    }
+    .sent-mark {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { initNewsletterSheets } from '../../lib/newsletter-sheet';
+
+  initNewsletterSheets();
+</script>

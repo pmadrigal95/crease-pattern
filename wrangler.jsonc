@@ -21,8 +21,9 @@
       "!/topo/*",
     ],
   },
-  // Totals per post only (worker/migrations). Created once with `wrangler d1 create`; see
-  // docs/decisions/0007-reader-counts.md for the setup steps.
+  // Reader totals per post and newsletter subscribers (worker/migrations). Created once with
+  // `wrangler d1 create`; see docs/decisions/0007-reader-counts.md and 0010-newsletter.md for the
+  // setup steps.
   "d1_databases": [
     {
       "binding": "READERS",
@@ -31,6 +32,10 @@
       "migrations_dir": "worker/migrations",
     },
   ],
+  // Precrease by email: once an hour, at a quarter past, the Worker mails editions that came out
+  // and haven't gone out yet (worker/delivery.ts). The daily deploy lands at 12:00 UTC, so a post
+  // published that morning goes out by 12:15.
+  "triggers": { "crons": ["15 * * * *"] },
   // At most 30 counted events per visitor and post per minute. The key holds the IP only inside
   // the rate limiter, in memory; it is never written anywhere.
   "ratelimits": [
