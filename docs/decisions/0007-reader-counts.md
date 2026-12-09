@@ -12,7 +12,8 @@ loads from a third party.
 ## Decision
 
 - **A Worker for `/api/*` only.** `worker/index.ts` runs first for `/api/*` (`assets.run_worker_first`);
-  every other request is served from the static assets without touching it. It has no npm dependencies, so
+  every other request is served from the static assets without touching it. (Widened to pages by
+  [0009](0009-own-domain.md), to move the former host.) It has no npm dependencies, so
   the deploy job bundles it without installing anything next to the Cloudflare token.
 - **Totals per post in D1, nothing else.** One row per post: `views`, `reads`, `helped`
   (`worker/migrations`). No visitor, session, IP or per-event timestamp is stored. The API is
