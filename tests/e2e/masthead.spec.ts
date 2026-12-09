@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-// The masthead holds one row at every width: from 375 px up, the logo, the whole menu, the language
-// and Inspect fit inside the page's margins; below 360 px the language steps out of the bar (it
-// stays in the footer and ⌘K) so the whole menu still fits. Spanish has
-// the longer menu, so it's the one that breaks first. Each width leaves a few pixels of room, since
+// The masthead never widens the page: above 560 px the logo, the whole menu, the language and
+// Inspect share one row; on phones the menu takes a second row of its own, and still fits whole
+// down to 320 px, where the bar's margins narrow to 12 px. Spanish has the longer menu, so it's
+// the one that breaks first. Each width leaves a few pixels of room, since
 // fonts render slightly wider on some systems (Linux in CI).
 
 const widths = [320, 340, 359, 360, 375, 390, 430, 475, 570, 640, 725, 740, 768, 820, 1024];

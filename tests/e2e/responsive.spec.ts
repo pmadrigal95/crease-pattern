@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import { rememberChoice } from '../support/identity';
 
 // Layout fixes from the M8 responsive review (portfolio-discovery/44-responsive.md): each test
 // holds one place that used to widen, clip or overlap at a real device size.
@@ -85,17 +84,30 @@ test('the contact postcard never widens a tablet or a landscape phone', async ({
   }
 });
 
-test('on a small phone Basalt marks the current section with a rule, not a pill', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 700 });
-  await rememberChoice(page, { direction: 'basalt-glacier' });
-  await page.goto('/work');
-  const mark = await page.locator('.mast nav .nav-mark').evaluate((el) => {
-    const box = el.getBoundingClientRect();
-    const word = el.parentElement?.getBoundingClientRect();
-    return { height: box.height, belowMiddle: word ? box.top > word.top + word.height / 2 : false };
-  });
-  expect(mark.height).toBeLessThanOrEqual(3);
-  expect(mark.belowMiddle).toBe(true);
+test('on a phone the sections take their own row, each with room around its word', async ({ page }) => {
+  for (const width of [320, 375, 430]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto('/es/work');
+    const row = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
+      const me = box('.mast .me');
+      const menu = box('.mast nav');
+      const links = [...document.querySelectorAll('.mast nav a')].map((a) => {
+        const range = document.createRange();
+        range.selectNodeContents(a.firstChild ?? a);
+        return { box: a.getBoundingClientRect(), word: range.getBoundingClientRect().width };
+      });
+      if (!me || !menu) throw new Error('No masthead');
+      return {
+        below: menu.top >= me.bottom,
+        shortest: Math.min(...links.map((l) => l.box.height)),
+        tightest: Math.min(...links.map((l) => l.box.width - l.word)),
+      };
+    });
+    expect(row.below, `menu under the name at ${width}px`).toBe(true);
+    expect(row.shortest, `link height at ${width}px`).toBeGreaterThanOrEqual(40);
+    expect(row.tightest, `room around each word at ${width}px`).toBeGreaterThanOrEqual(4);
+  }
 });
 
 test('the command menu takes the height there is on a phone on its side', async ({ page }) => {
