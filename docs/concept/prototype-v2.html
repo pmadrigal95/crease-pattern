@@ -271,7 +271,7 @@ figcaption{font:13px/1.5 var(--mono);color:var(--mute)}
           <a class="btn ghost" href="#work">See the work</a>
         </div>
         <div class="contact-row" aria-label="Contact links">
-          <a href="mailto:pablomadrigal.1995@gmail.com">pablomadrigal.1995@gmail.com</a>
+          <a href="mailto:info@pablomadrigal.dev">info@pablomadrigal.dev</a>
           <a href="https://www.linkedin.com/in/pablomadrigal95/">LinkedIn</a>
           <a href="https://github.com/pmadrigal95">GitHub</a>
           <a href="#about" title="Prototype: the PDF is generated from the site content at build time">CV (PDF)</a>
@@ -527,7 +527,7 @@ figcaption{font:13px/1.5 var(--mono);color:var(--mute)}
 
   /* ---------- copy email ---------- */
   document.querySelectorAll('[data-copy-email]').forEach(b => b.addEventListener('click', async () => {
-    const email = 'pablomadrigal.1995@gmail.com';
+    const email = 'info@pablomadrigal.dev';
     try { await navigator.clipboard.writeText(email); $('copyStatus').textContent = 'Email copied: ' + email; }
     catch (e) { $('copyStatus').textContent = 'Write to ' + email; }
     if (b.closest('#contact')) document.getElementById('measured').textContent = 'Email: ' + email + ' · ' + measuredText;

@@ -11,7 +11,7 @@ Please **do not open a public issue** for security problems.
 
 Report privately through GitHub: go to the **Security** tab of this repository and choose
 **Report a vulnerability**. If that is not available to you, write to
-pablomadrigal.1995@gmail.com with the subject `Security: crease-pattern`.
+info@pablomadrigal.dev with the subject `Security: crease-pattern`.
 
 Please include:
 
