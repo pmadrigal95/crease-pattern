@@ -1,14 +1,16 @@
 /**
- * The Worker's stores on D1: reader counts (worker/stats.ts) and subscribers
- * (worker/newsletter.ts). Cloudflare's types are written out here, only the parts used, to avoid
+ * The Worker's stores on D1: reader counts (worker/stats.ts), subscribers (worker/newsletter.ts)
+ * and what has been mailed (worker/delivery.ts). Cloudflare's types are written out here, only the parts used, to avoid
  * a types package. tests/unit/newsletter-d1.test.ts runs this SQL against SQLite.
  */
+import type { DeliveryStore } from './delivery';
 import type { Lang, SubscriberStore } from './newsletter';
 import { COLUMN, type CountStore } from './stats';
 
 export interface D1Statement {
   bind(...values: unknown[]): D1Statement;
   first<T>(): Promise<T | null>;
+  all<T>(): Promise<{ results: T[] }>;
   run(): Promise<unknown>;
 }
 export interface D1Database {
@@ -89,6 +91,41 @@ export const d1Subscribers = (db: D1Database): SubscriberStore => ({
     await db
       .prepare('DELETE FROM subscribers WHERE confirmed_at IS NULL AND confirm_expires <= ?')
       .bind(now)
+      .run();
+  },
+});
+
+export const d1Deliveries = (db: D1Database): DeliveryStore => ({
+  async begin(edition, lang, now) {
+    await db
+      .prepare(
+        'INSERT INTO newsletter_sends (edition, lang, started_at) VALUES (?, ?, ?) ON CONFLICT (edition) DO NOTHING',
+      )
+      .bind(edition, lang, now)
+      .run();
+    const row = await db
+      .prepare('SELECT cursor, finished_at FROM newsletter_sends WHERE edition = ?')
+      .bind(edition)
+      .first<{ cursor: string; finished_at: number | null }>();
+    return row && row.finished_at === null ? { cursor: row.cursor } : null;
+  },
+  async recipients(lang, cursor, limit) {
+    const { results } = await db
+      .prepare(
+        `SELECT email FROM subscribers WHERE lang = ? AND confirmed_at IS NOT NULL AND email > ?
+         ORDER BY email LIMIT ?`,
+      )
+      .bind(lang, cursor, limit)
+      .all<{ email: string }>();
+    return results.map((row) => row.email);
+  },
+  async advance(edition, cursor) {
+    await db.prepare('UPDATE newsletter_sends SET cursor = ? WHERE edition = ?').bind(cursor, edition).run();
+  },
+  async finish(edition, now) {
+    await db
+      .prepare('UPDATE newsletter_sends SET finished_at = ? WHERE edition = ?')
+      .bind(now, edition)
       .run();
   },
 });

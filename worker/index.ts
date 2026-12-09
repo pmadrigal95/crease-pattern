@@ -3,14 +3,16 @@
  * for pages and /api/*, never for the hashed files beside them (wrangler.jsonc,
  * assets.run_worker_first). It moves the former workers.dev host to the domain
  * (worker/canonical.ts), answers the reader counts of Precrease posts (worker/stats.ts) and the
- * newsletter's subscribe, confirm and leave (worker/newsletter.ts). No npm dependencies on
+ * newsletter's subscribe, confirm and leave (worker/newsletter.ts). Once an hour it mails new
+ * Precrease editions to their confirmed readers (worker/delivery.ts). No npm dependencies on
  * purpose: the deploy job bundles this file on its own, next to the Cloudflare token, without
  * installing anything.
  */
-import { redirectToCanonical } from './canonical';
-import { d1Counts, d1Subscribers, type D1Database } from './d1';
+import { CANONICAL_ORIGIN, redirectToCanonical } from './canonical';
+import { d1Counts, d1Deliveries, d1Subscribers, type D1Database } from './d1';
+import { deliverDueEditions, type Edition } from './delivery';
 import type { Limiter } from './http';
-import { resendMailer } from './mail';
+import { resendBatchMailer, resendMailer } from './mail';
 import { handleNewsletter, type Mailer } from './newsletter';
 import { handleStats } from './stats';
 
@@ -36,7 +38,32 @@ const noMail: Mailer = {
   },
 };
 
+/** Every published edition, read from the site's own assets (src/pages/precrease/newsletter.json.ts). */
+const publishedEditions = (assets: Fetcher) => async (): Promise<Edition[]> => {
+  const response = await assets.fetch(new Request(`${CANONICAL_ORIGIN}/precrease/newsletter.json`));
+  if (!response.ok) throw new Error(`newsletter.json answered ${response.status}.`);
+  return ((await response.json()) as { editions: Edition[] }).editions;
+};
+
+/** The hourly run (wrangler.jsonc, triggers): mails what came out, once (worker/delivery.ts). */
+const deliver = async (env: Env) => {
+  if (!env.RESEND_API_KEY || !env.NEWSLETTER_SECRET) return;
+  const sent = await deliverDueEditions({
+    editions: publishedEditions(env.ASSETS),
+    store: d1Deliveries(env.READERS),
+    mailer: resendBatchMailer(env.RESEND_API_KEY),
+    secret: env.NEWSLETTER_SECRET,
+    origin: CANONICAL_ORIGIN,
+    now: Date.now,
+  });
+  if (sent > 0) console.log(`Precrease by email: ${sent} sent.`);
+};
+
 export default {
+  async scheduled(_controller: unknown, env: Env, ctx: { waitUntil(promise: Promise<unknown>): void }) {
+    ctx.waitUntil(deliver(env));
+  },
+
   async fetch(request: Request, env: Env): Promise<Response> {
     const moved = redirectToCanonical(request);
     if (moved) return moved;

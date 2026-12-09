@@ -1,7 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, test } from 'vitest';
-import { d1Subscribers, type D1Database, type D1Statement } from '../../worker/d1';
+import { d1Subscribers } from '../../worker/d1';
 import {
   CONFIRM_TTL_MS,
   RESEND_GAP_MS,
@@ -11,6 +9,7 @@ import {
   type NewsletterDeps,
 } from '../../worker/newsletter';
 import { sha256, unsubscribeToken } from '../../worker/tokens';
+import { migratedDb, sqliteD1 } from '../support/sqlite-d1';
 
 // The newsletter's subscribe, confirm and leave (M8), run without Cloudflare: the real migration
 // and the real D1 SQL on SQLite in memory, a counter as the rate limiter, and a mailbox array.
@@ -18,22 +17,9 @@ import { sha256, unsubscribeToken } from '../../worker/tokens';
 const ORIGIN = 'https://pablomadrigal.dev';
 const SECRET = 'test-secret';
 
-/** D1's prepare/bind/first/run over node:sqlite, enough for worker/d1.ts. */
-const sqliteD1 = (db: DatabaseSync): D1Database => ({
-  prepare(query) {
-    const statement = (values: unknown[]): D1Statement => ({
-      bind: (...next) => statement(next),
-      first: async <T>() => (db.prepare(query).get(...(values as never[])) as T | undefined) ?? null,
-      run: async () => db.prepare(query).run(...(values as never[])),
-    });
-    return statement([]);
-  },
-});
-
 /** `secret: null` runs it before NEWSLETTER_SECRET is set. */
 const setup = ({ limit = 100, secret = SECRET as string | null } = {}) => {
-  const db = new DatabaseSync(':memory:');
-  db.exec(readFileSync('worker/migrations/0002_subscribers.sql', 'utf8'));
+  const db = migratedDb('0002_subscribers.sql');
   const mailbox: { to: string; lang: Lang; confirmUrl: string }[] = [];
   const clock = { now: 1_800_000_000_000 };
   let tokens = 0;
