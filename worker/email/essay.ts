@@ -6,7 +6,7 @@
  * Nothing sends it yet: the step that mails each new post to every confirmed address comes next
  * (ADR 0010). That step also adds the one-click unsubscribe headers (RFC 8058) next to this body.
  */
-import { fill } from '../../src/i18n/template.ts';
+import { fill } from '../template.ts';
 import type { Lang } from '../newsletter';
 import {
   SERIF,
