@@ -36,6 +36,12 @@ This record covers who subscribes, and how the confirmation email is sent.
   mail. Resend's open and click tracking are off for it. The email is sent before the row is kept:
   if Resend refuses it, subscribing answers 502, nothing is kept, and the reader can try again at
   once.
+- **The emails.** `worker/email/` holds them: a shared shell (tables and inline styles, the
+  Contour Lines colours, a dark palette where the client reads it, fonts the reader already has),
+  the confirmation, and the post email (share image, title, description, a link to read it on the
+  site, and this reader's own way out). Each is signed by Pablo, under the site's mark
+  (`/email/mark.png`, rendered from the favicon at build). `pnpm preview:emails` writes them all
+  for a browser.
 - **Closed until set up.** Without `NEWSLETTER_SECRET` or `RESEND_API_KEY`, subscribing answers 503.
 
 ## Setup (once, by the site owner)
