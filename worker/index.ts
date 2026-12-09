@@ -1,9 +1,11 @@
 /**
- * The site's Worker. Everything is static (dist/) and served as assets; this code runs only for
- * /api/* (wrangler.jsonc, assets.run_worker_first). Today that is the reader counts of
- * Precrease posts (worker/stats.ts). No npm dependencies on purpose: the deploy job bundles this
+ * The site's Worker. Everything is static (dist/) and served as assets; this code runs first only
+ * for pages and /api/*, never for the hashed files beside them (wrangler.jsonc,
+ * assets.run_worker_first). It moves the former workers.dev host to the domain
+ * (worker/canonical.ts) and answers the reader counts of Precrease posts (worker/stats.ts). No npm dependencies on purpose: the deploy job bundles this
  * file on its own, next to the Cloudflare token, without installing anything.
  */
+import { redirectToCanonical } from './canonical';
 import { COLUMN, handleStats, type CountStore, type Limiter } from './stats';
 
 /** The parts of Cloudflare's bindings this Worker uses, typed here to avoid a types package. */
@@ -49,6 +51,8 @@ const d1Store = (db: D1Database): CountStore => ({
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const moved = redirectToCanonical(request);
+    if (moved) return moved;
     const limiter: Limiter = { allow: async (key) => (await env.READER_LIMIT.limit({ key })).success };
     const postExists = async (slug: string) => {
       const page = await env.ASSETS.fetch(
