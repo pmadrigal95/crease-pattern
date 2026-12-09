@@ -11,8 +11,9 @@ interface Strings {
   errors: Record<Outcome, string>;
 }
 
-const outcomeOf = (status: number): Outcome =>
-  status === 400 ? 'address' : status === 429 ? 'busy' : 'network';
+/** What the Worker's status means for the reader: a bad address, too many tries, or anything else. */
+const OUTCOMES: Partial<Record<number, Outcome>> = { 400: 'address', 429: 'busy' };
+const outcomeOf = (status: number): Outcome => OUTCOMES[status] ?? 'network';
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -49,6 +50,13 @@ const initSheet = (root: HTMLElement) => {
     });
   };
 
+  // Typing again clears a refused address, and the line that said so.
+  email.addEventListener('input', () => {
+    if (email.getAttribute('aria-invalid') !== 'true') return;
+    email.setAttribute('aria-invalid', 'false');
+    say('');
+  });
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (button.disabled) return;
@@ -61,7 +69,13 @@ const initSheet = (root: HTMLElement) => {
         body: new URLSearchParams(fieldsOf(form)),
       });
       if (response.status === 202) return fold(email.value.trim());
-      say(strings.errors[outcomeOf(response.status)], 'error');
+      const outcome = outcomeOf(response.status);
+      say(strings.errors[outcome], 'error');
+      // The address itself was refused: the field says so, and focus returns to it to fix.
+      if (outcome === 'address') {
+        email.setAttribute('aria-invalid', 'true');
+        email.focus();
+      }
     } catch {
       say(strings.errors.network, 'error');
     }
