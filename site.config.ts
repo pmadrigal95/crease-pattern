@@ -30,9 +30,9 @@ export interface SiteConfig {
    */
   comments: { repo: string; repoId: string; category: string; categoryId: string } | null;
   /**
-   * Precrease by email (ADR 0010). While `open` is false the sheet is nowhere on the site, so
-   * nobody subscribes before confirmation emails can be sent; the pages each step lands on are
-   * built either way. Opened in the same change that starts sending.
+   * Precrease by email (ADR 0010). While `open` is false the sheet is nowhere on the site; the
+   * pages each step lands on are built either way. Open since confirmation emails are sent
+   * (worker/mail.ts).
    */
   newsletter: { open: boolean };
 }
@@ -52,7 +52,7 @@ const siteConfig: SiteConfig = {
     category: 'Precrease',
     categoryId: 'DIC_kwDOVVicps4DLAZ6',
   },
-  newsletter: { open: false },
+  newsletter: { open: true },
 };
 
 export default siteConfig;

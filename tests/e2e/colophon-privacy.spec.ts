@@ -55,7 +55,9 @@ test('privacy: stamps, every route, each paragraph tagged, and the check done in
   await expect(page.locator('.stamp')).toHaveCount(5);
   await expect(page.getByRole('img', { name: /where data can travel/ })).toBeVisible();
   await expect(page.locator('.routes svg [data-place]')).toHaveCount(6);
-  await expect(page.locator('.route-tag')).toHaveCount(7);
+  await expect(page.locator('.route-tag')).toHaveCount(8);
+  // The sheet's "What's kept, and why" lands on the newsletter paragraph.
+  await expect(page.locator('#newsletter + p .route-tag')).toHaveText('if you subscribe');
   const live = page.locator('.live');
   await expect(live).toBeVisible();
   await expect(live.locator('[data-check="cookies"] b')).toHaveText('0');

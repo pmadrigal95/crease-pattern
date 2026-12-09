@@ -9,8 +9,7 @@ That means keeping email addresses: the first personal data the site stores. Cos
 and the GDPR both ask for consent that can be shown, only the data the purpose needs, and a way
 out that is as easy as the way in.
 
-This record covers who subscribes. Sending (Resend, on `pablomadrigal.dev`) comes after, and until
-then a confirmation is prepared and not sent.
+This record covers who subscribes, and how the confirmation email is sent.
 
 ## Decision
 
@@ -32,7 +31,12 @@ then a confirmation is prepared and not sent.
   new link at most every five minutes.
 - **Abuse.** Same-site form posts only, a hidden field bots fill in, the existing rate limiter, and
   a 4 KB body limit.
-- **Closed until set up.** Without `NEWSLETTER_SECRET`, subscribing answers 503.
+- **Sending.** The confirmation email goes through Resend's HTTP API (`worker/mail.ts`, no SDK),
+  from `precrease@mail.pablomadrigal.dev`. A subdomain keeps the site's own domain free for other
+  mail. Resend's open and click tracking are off for it. The email is sent before the row is kept:
+  if Resend refuses it, subscribing answers 502, nothing is kept, and the reader can try again at
+  once.
+- **Closed until set up.** Without `NEWSLETTER_SECRET` or `RESEND_API_KEY`, subscribing answers 503.
 
 ## Setup (once, by the site owner)
 
@@ -40,13 +44,16 @@ then a confirmation is prepared and not sent.
 2. `pnpm exec wrangler secret put NEWSLETTER_SECRET`, with a long random value (for example the
    output of `openssl rand -base64 48`). Changing it later breaks the unsubscribe links already
    mailed, so it is set once.
+3. Verify `mail.pablomadrigal.dev` in Resend (its DKIM, SPF and return-path records in Cloudflare
+   DNS, not proxied; DMARC on the root domain), create an API key with sending access to that
+   domain only, and `pnpm exec wrangler secret put RESEND_API_KEY`.
 
 ## Consequences
 
 - The reader-count database now holds subscribers too. One database keeps one set of bindings and
   one migration path; the name stays because renaming a D1 database means recreating it.
-- `/privacy` must say what is kept, why, for how long and how to delete it before the form goes
-  live.
+- `/privacy#newsletter` says what is kept, why, for how long, who sends the email and how to
+  delete it.
 - The pages each step lands on (`NEWSLETTER_STEPS` in `worker/newsletter.ts`) live under
   `/precrease/subscribe/`. The site builds them from the same list, and shows the sheet only once
   `newsletter.open` is set in `site.config.ts`, in the change that starts sending.

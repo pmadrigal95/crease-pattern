@@ -11,7 +11,7 @@
  *   POST /api/unsubscribe          token → 303 to "you left"; 200 for a mail app's one-click POST
  *
  * Written against a store, a limiter and a mailer, like worker/stats.ts, so unit tests run it
- * without Cloudflare. worker/index.ts wires it to D1, the rate limiter and, for now, no mail.
+ * without Cloudflare. worker/index.ts wires it to D1, the rate limiter and Resend (worker/mail.ts).
  */
 import { fromThisSite, json, visitor, type Limiter } from './http';
 import { randomToken, sha256, unsubscribeToken } from './tokens';
@@ -68,7 +68,7 @@ export interface NewsletterDeps {
   store: SubscriberStore;
   limiter: Limiter;
   mailer: Mailer;
-  /** NEWSLETTER_SECRET (wrangler secret). Without it, nobody can subscribe yet. */
+  /** NEWSLETTER_SECRET (wrangler secret). Without it, or without a mailer, nobody can subscribe. */
   secret: string | undefined;
   now(): number;
   newToken?(): string;
@@ -98,8 +98,13 @@ const subscribe: Route = async (request, url, deps) => {
   if (!email) return json({ error: 'Check the address.' }, 400);
   await deps.store.purgeExpired(deps.now());
   const known = await deps.store.find(email);
-  if (!known?.confirmed && !sentRecently(known, deps.now()))
-    await mailConfirmation(email, lang, url, { ...deps, secret: deps.secret });
+  if (!known?.confirmed && !sentRecently(known, deps.now())) {
+    const sent = await mailConfirmation(email, lang, url, { ...deps, secret: deps.secret }).then(
+      () => true,
+      () => false,
+    );
+    if (!sent) return json({ error: 'The email could not be sent. Try again.' }, 502);
+  }
   // The same answer whether the address is new, pending or confirmed: nobody learns who subscribed.
   return accepted(request, url, lang);
 };
@@ -143,6 +148,11 @@ const mailConfirmation = async (
   deps: NewsletterDeps & { secret: string },
 ) => {
   const token = deps.newToken?.() ?? randomToken();
+  const confirmUrl = new URL('/api/confirm', url.origin);
+  confirmUrl.search = new URLSearchParams({ token, lang }).toString();
+  // Mailed first, kept after: when the email can't be sent, nothing is kept and the reader can
+  // simply try again, instead of waiting out the pause for a link that never left.
+  await deps.mailer.sendConfirmation({ to: email, lang, confirmUrl: confirmUrl.toString() });
   await deps.store.savePending({
     email,
     lang,
@@ -150,9 +160,6 @@ const mailConfirmation = async (
     confirmExpires: deps.now() + CONFIRM_TTL_MS,
     unsubscribeHash: await sha256(await unsubscribeToken(deps.secret, email)),
   });
-  const confirmUrl = new URL('/api/confirm', url.origin);
-  confirmUrl.search = new URLSearchParams({ token, lang }).toString();
-  await deps.mailer.sendConfirmation({ to: email, lang, confirmUrl: confirmUrl.toString() });
 };
 
 /** A pending address that was mailed a link a moment ago isn't mailed another. */
