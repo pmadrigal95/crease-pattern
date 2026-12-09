@@ -1,0 +1,287 @@
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { describe, expect, test } from 'vitest';
+import { d1Subscribers, type D1Database, type D1Statement } from '../../worker/d1';
+import {
+  CONFIRM_TTL_MS,
+  RESEND_GAP_MS,
+  handleNewsletter,
+  toEmail,
+  type Lang,
+  type NewsletterDeps,
+} from '../../worker/newsletter';
+import { sha256, unsubscribeToken } from '../../worker/tokens';
+
+// The newsletter's subscribe, confirm and leave (M8), run without Cloudflare: the real migration
+// and the real D1 SQL on SQLite in memory, a counter as the rate limiter, and a mailbox array.
+
+const ORIGIN = 'https://pablomadrigal.dev';
+const SECRET = 'test-secret';
+
+/** D1's prepare/bind/first/run over node:sqlite, enough for worker/d1.ts. */
+const sqliteD1 = (db: DatabaseSync): D1Database => ({
+  prepare(query) {
+    const statement = (values: unknown[]): D1Statement => ({
+      bind: (...next) => statement(next),
+      first: async <T>() => (db.prepare(query).get(...(values as never[])) as T | undefined) ?? null,
+      run: async () => db.prepare(query).run(...(values as never[])),
+    });
+    return statement([]);
+  },
+});
+
+/** `secret: null` runs it before NEWSLETTER_SECRET is set. */
+const setup = ({ limit = 100, secret = SECRET as string | null } = {}) => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync('worker/migrations/0002_subscribers.sql', 'utf8'));
+  const mailbox: { to: string; lang: Lang; confirmUrl: string }[] = [];
+  const clock = { now: 1_800_000_000_000 };
+  let tokens = 0;
+  let asked = 0;
+  const deps: NewsletterDeps = {
+    store: d1Subscribers(sqliteD1(db)),
+    limiter: { allow: async () => ++asked <= limit },
+    mailer: { sendConfirmation: async (message) => void mailbox.push(message) },
+    secret: secret ?? undefined,
+    now: () => clock.now,
+    newToken: () => `token-${++tokens}`,
+  };
+  const rows = () =>
+    db.prepare('SELECT email, lang, confirmed_at, confirm_hash FROM subscribers ORDER BY email').all();
+  return { db, deps, mailbox, clock, rows };
+};
+
+const post = (path: string, body: string, headers: Record<string, string> = {}) =>
+  new Request(`${ORIGIN}${path}`, {
+    method: 'POST',
+    body,
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...headers },
+  });
+
+const subscribe = (deps: NewsletterDeps, fields: Record<string, string>, headers = {}) =>
+  handleNewsletter(post('/api/subscribe', new URLSearchParams(fields).toString(), headers), deps);
+
+const get = (deps: NewsletterDeps, pathAndQuery: string) =>
+  handleNewsletter(new Request(`${ORIGIN}${pathAndQuery}`), deps);
+
+const confirmPath = (confirmUrl: string) => {
+  const url = new URL(confirmUrl);
+  return `${url.pathname}${url.search}`;
+};
+
+describe('subscribing', () => {
+  test('keeps the address as pending, mails its link, and says to check the inbox', async () => {
+    const { deps, mailbox, rows } = setup();
+    const response = await subscribe(deps, { email: '  Ana@Example.com ', lang: 'es' });
+    expect(response?.status).toBe(303);
+    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/newsletter/check`);
+    expect(rows()).toEqual([
+      { email: 'ana@example.com', lang: 'es', confirmed_at: null, confirm_hash: await sha256('token-1') },
+    ]);
+    expect(mailbox).toEqual([
+      { to: 'ana@example.com', lang: 'es', confirmUrl: `${ORIGIN}/api/confirm?token=token-1&lang=es` },
+    ]);
+  });
+
+  test('answers a script with 202 when it asks for JSON', async () => {
+    const { deps } = setup();
+    const response = await subscribe(deps, { email: 'ana@example.com' }, { Accept: 'application/json' });
+    expect(response?.status).toBe(202);
+    expect(await response?.json()).toEqual({ ok: true });
+  });
+
+  test('takes JSON too', async () => {
+    const { deps, mailbox } = setup();
+    const request = post('/api/subscribe', JSON.stringify({ email: 'ana@example.com', lang: 'en' }), {
+      'Content-Type': 'application/json',
+    });
+    expect((await handleNewsletter(request, deps))?.status).toBe(303);
+    expect(mailbox).toHaveLength(1);
+  });
+
+  test('stores no token as mailed: only hashes reach the table', async () => {
+    const { db, deps } = setup();
+    await subscribe(deps, { email: 'ana@example.com' });
+    const stored = JSON.stringify(db.prepare('SELECT * FROM subscribers').all());
+    expect(stored).not.toContain('token-1');
+    expect(stored).not.toContain(await unsubscribeToken(SECRET, 'ana@example.com'));
+  });
+
+  test('mails a pending address again only after a pause, with a fresh link', async () => {
+    const { deps, mailbox, clock } = setup();
+    await subscribe(deps, { email: 'ana@example.com' });
+    await subscribe(deps, { email: 'ana@example.com' });
+    expect(mailbox).toHaveLength(1);
+    clock.now += RESEND_GAP_MS;
+    await subscribe(deps, { email: 'ana@example.com' });
+    expect(mailbox.map((mail) => mail.confirmUrl)).toEqual([
+      `${ORIGIN}/api/confirm?token=token-1&lang=en`,
+      `${ORIGIN}/api/confirm?token=token-2&lang=en`,
+    ]);
+  });
+
+  test('gives a confirmed address the same answer, and neither mails it nor changes it', async () => {
+    const { deps, mailbox, rows } = setup();
+    await subscribe(deps, { email: 'ana@example.com', lang: 'es' });
+    await get(deps, confirmPath(mailbox[0]!.confirmUrl));
+    const again = await subscribe(deps, { email: 'ana@example.com', lang: 'en' });
+    expect(again?.headers.get('location')).toBe(`${ORIGIN}/newsletter/check`);
+    expect(mailbox).toHaveLength(1);
+    expect(rows()).toMatchObject([{ lang: 'es', confirmed_at: expect.any(Number) }]);
+  });
+
+  test.each(['', 'not-an-address', 'a@b', `${'a'.repeat(250)}@example.com`])(
+    'refuses %j as an address',
+    async (email) => {
+      const { deps, rows } = setup();
+      expect((await subscribe(deps, { email }))?.status).toBe(400);
+      expect(rows()).toEqual([]);
+    },
+  );
+
+  test('tells a bot that filled the hidden field the same thing, and keeps nothing', async () => {
+    const { deps, mailbox, rows } = setup();
+    const response = await subscribe(deps, { email: 'bot@example.com', website: 'https://spam.example' });
+    expect(response?.status).toBe(303);
+    expect(mailbox).toEqual([]);
+    expect(rows()).toEqual([]);
+  });
+
+  test('refuses another site posting the form', async () => {
+    const { deps, rows } = setup();
+    const response = await subscribe(deps, { email: 'ana@example.com' }, { 'Sec-Fetch-Site': 'cross-site' });
+    expect(response?.status).toBe(403);
+    expect(rows()).toEqual([]);
+  });
+
+  test('slows down a visitor past the limit', async () => {
+    const { deps } = setup({ limit: 1 });
+    expect((await subscribe(deps, { email: 'ana@example.com' }))?.status).toBe(303);
+    expect((await subscribe(deps, { email: 'ben@example.com' }))?.status).toBe(429);
+  });
+
+  test('is closed until the secret is set', async () => {
+    const { deps } = setup({ secret: null });
+    expect((await subscribe(deps, { email: 'ana@example.com' }))?.status).toBe(503);
+  });
+
+  test('refuses a body too large to be a subscription', async () => {
+    const { deps } = setup();
+    expect((await subscribe(deps, { email: 'ana@example.com', note: 'x'.repeat(5000) }))?.status).toBe(413);
+  });
+
+  test('only takes POST', async () => {
+    const { deps } = setup();
+    expect((await get(deps, '/api/subscribe'))?.status).toBe(405);
+  });
+});
+
+describe('confirming', () => {
+  test('confirms the address and shows the page in its language', async () => {
+    const { deps, mailbox, rows } = setup();
+    await subscribe(deps, { email: 'ana@example.com', lang: 'es' });
+    const response = await get(deps, confirmPath(mailbox[0]!.confirmUrl));
+    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/newsletter/confirmed`);
+    expect(rows()).toMatchObject([{ confirmed_at: deps.now(), confirm_hash: null }]);
+  });
+
+  test('works once: the same link afterwards says it expired', async () => {
+    const { deps, mailbox } = setup();
+    await subscribe(deps, { email: 'ana@example.com' });
+    await get(deps, confirmPath(mailbox[0]!.confirmUrl));
+    const again = await get(deps, confirmPath(mailbox[0]!.confirmUrl));
+    expect(again?.headers.get('location')).toBe(`${ORIGIN}/newsletter/expired`);
+  });
+
+  test('refuses an expired link, and the next subscription deletes the stale address', async () => {
+    const { deps, mailbox, clock, rows } = setup();
+    await subscribe(deps, { email: 'ana@example.com', lang: 'es' });
+    clock.now += CONFIRM_TTL_MS;
+    const response = await get(deps, confirmPath(mailbox[0]!.confirmUrl));
+    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/newsletter/expired`);
+    expect(rows()).toMatchObject([{ confirmed_at: null }]);
+    await subscribe(deps, { email: 'ben@example.com' });
+    expect(rows()).toMatchObject([{ email: 'ben@example.com' }]);
+  });
+
+  test('ignores an older link once a newer one was mailed', async () => {
+    const { deps, mailbox, clock } = setup();
+    await subscribe(deps, { email: 'ana@example.com' });
+    clock.now += RESEND_GAP_MS;
+    await subscribe(deps, { email: 'ana@example.com' });
+    const first = await get(deps, confirmPath(mailbox[0]!.confirmUrl));
+    expect(first?.headers.get('location')).toBe(`${ORIGIN}/newsletter/expired`);
+    const second = await get(deps, confirmPath(mailbox[1]!.confirmUrl));
+    expect(second?.headers.get('location')).toBe(`${ORIGIN}/newsletter/confirmed`);
+  });
+
+  test('says expired without a token', async () => {
+    const { deps } = setup();
+    expect((await get(deps, '/api/confirm'))?.headers.get('location')).toBe(`${ORIGIN}/newsletter/expired`);
+  });
+});
+
+describe('leaving', () => {
+  const subscribed = async () => {
+    const context = setup();
+    await subscribe(context.deps, { email: 'ana@example.com', lang: 'es' });
+    await get(context.deps, confirmPath(context.mailbox[0]!.confirmUrl));
+    const token = await unsubscribeToken(SECRET, 'ana@example.com');
+    return { ...context, token };
+  };
+
+  test('a link opened by a mail scanner only leads to the page that asks first', async () => {
+    const { deps, rows, token } = await subscribed();
+    const response = await get(deps, `/api/unsubscribe?token=${token}&lang=es`);
+    expect(response?.status).toBe(303);
+    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/newsletter/leave?token=${token}&lang=es`);
+    expect(rows()).toHaveLength(1);
+  });
+
+  test('the form on that page deletes the address entirely', async () => {
+    const { deps, rows, token } = await subscribed();
+    const response = await handleNewsletter(
+      post('/api/unsubscribe?lang=es', new URLSearchParams({ token }).toString()),
+      deps,
+    );
+    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/newsletter/left`);
+    expect(rows()).toEqual([]);
+  });
+
+  test("a mail app's one-click POST works from another site and answers 200", async () => {
+    const { deps, rows, token } = await subscribed();
+    const response = await handleNewsletter(
+      post(`/api/unsubscribe?token=${token}`, 'List-Unsubscribe=One-Click', {
+        'Sec-Fetch-Site': 'cross-site',
+      }),
+      deps,
+    );
+    expect(response?.status).toBe(200);
+    expect(rows()).toEqual([]);
+  });
+
+  test('a wrong or missing token deletes nothing and still says goodbye', async () => {
+    const { deps, rows } = await subscribed();
+    const response = await handleNewsletter(post('/api/unsubscribe', 'token=wrong'), deps);
+    expect(response?.headers.get('location')).toBe(`${ORIGIN}/newsletter/left`);
+    expect(rows()).toHaveLength(1);
+  });
+});
+
+describe('everything else', () => {
+  test('is left to the next handler', async () => {
+    const { deps } = setup();
+    expect(await get(deps, '/api/stats/a-post')).toBeNull();
+  });
+
+  test('an address is trimmed and lowercased before it is stored', () => {
+    expect(toEmail(' Ana@Example.COM ')).toBe('ana@example.com');
+  });
+
+  test('the unsubscribe token is the same every time for an address, and differs between them', async () => {
+    const ana = await unsubscribeToken(SECRET, 'ana@example.com');
+    expect(await unsubscribeToken(SECRET, 'ana@example.com')).toBe(ana);
+    expect(await unsubscribeToken(SECRET, 'ben@example.com')).not.toBe(ana);
+    expect(await unsubscribeToken('another-secret', 'ana@example.com')).not.toBe(ana);
+  });
+});

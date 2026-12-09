@@ -2,21 +2,18 @@
  * The site's Worker. Everything is static (dist/) and served as assets; this code runs first only
  * for pages and /api/*, never for the hashed files beside them (wrangler.jsonc,
  * assets.run_worker_first). It moves the former workers.dev host to the domain
- * (worker/canonical.ts) and answers the reader counts of Precrease posts (worker/stats.ts). No npm dependencies on purpose: the deploy job bundles this
- * file on its own, next to the Cloudflare token, without installing anything.
+ * (worker/canonical.ts), answers the reader counts of Precrease posts (worker/stats.ts) and the
+ * newsletter's subscribe, confirm and leave (worker/newsletter.ts). No npm dependencies on
+ * purpose: the deploy job bundles this file on its own, next to the Cloudflare token, without
+ * installing anything.
  */
 import { redirectToCanonical } from './canonical';
-import { COLUMN, handleStats, type CountStore, type Limiter } from './stats';
+import { d1Counts, d1Subscribers, type D1Database } from './d1';
+import type { Limiter } from './http';
+import { handleNewsletter, type Mailer } from './newsletter';
+import { handleStats } from './stats';
 
 /** The parts of Cloudflare's bindings this Worker uses, typed here to avoid a types package. */
-interface D1Statement {
-  bind(...values: unknown[]): D1Statement;
-  first<T>(): Promise<T | null>;
-  run(): Promise<unknown>;
-}
-interface D1Database {
-  prepare(query: string): D1Statement;
-}
 interface RateLimit {
   limit(options: { key: string }): Promise<{ success: boolean }>;
 }
@@ -27,27 +24,11 @@ interface Env {
   ASSETS: Fetcher;
   READERS: D1Database;
   READER_LIMIT: RateLimit;
+  NEWSLETTER_SECRET?: string;
 }
 
-const d1Store = (db: D1Database): CountStore => ({
-  async get(slug) {
-    const row = await db
-      .prepare('SELECT views, reads, helped FROM post_stats WHERE slug = ?')
-      .bind(slug)
-      .first<{ views: number; reads: number; helped: number }>();
-    return row ?? { views: 0, reads: 0, helped: 0 };
-  },
-  async add(slug, event) {
-    const column = COLUMN[event];
-    await db
-      .prepare(
-        `INSERT INTO post_stats (slug, ${column}) VALUES (?, 1)
-         ON CONFLICT (slug) DO UPDATE SET ${column} = ${column} + 1, updated_at = CURRENT_TIMESTAMP`,
-      )
-      .bind(slug)
-      .run();
-  },
-});
+/** Until sending lands (Resend, on the domain), a confirmation is prepared and not sent. */
+const noMail: Mailer = { sendConfirmation: async () => undefined };
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -60,7 +41,15 @@ export default {
       );
       return page.ok;
     };
-    const response = await handleStats(request, { store: d1Store(env.READERS), limiter, postExists });
+    const response =
+      (await handleStats(request, { store: d1Counts(env.READERS), limiter, postExists })) ??
+      (await handleNewsletter(request, {
+        store: d1Subscribers(env.READERS),
+        limiter,
+        mailer: noMail,
+        secret: env.NEWSLETTER_SECRET,
+        now: Date.now,
+      }));
     return response ?? env.ASSETS.fetch(request);
   },
 };

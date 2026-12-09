@@ -21,8 +21,9 @@
       "!/topo/*",
     ],
   },
-  // Totals per post only (worker/migrations). Created once with `wrangler d1 create`; see
-  // docs/decisions/0007-reader-counts.md for the setup steps.
+  // Reader totals per post and newsletter subscribers (worker/migrations). Created once with
+  // `wrangler d1 create`; see docs/decisions/0007-reader-counts.md and 0010-newsletter.md for the
+  // setup steps.
   "d1_databases": [
     {
       "binding": "READERS",
