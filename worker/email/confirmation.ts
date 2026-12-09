@@ -1,5 +1,5 @@
 /** The confirmation email: the one message an address gets before it's confirmed (ADR 0010). */
-import { fill } from '../../src/i18n/template.ts';
+import { fill } from '../template.ts';
 import type { Lang } from '../newsletter';
 import {
   SERIF,
