@@ -556,6 +556,16 @@
           "title": "Este enlace venció",
           "body": "Los enlaces de confirmación sirven una vez y solo durante dos días. Deja tu correo otra vez para recibir uno nuevo."
         },
+        "switch": {
+          "title": "¿Recibir Precrease en español?",
+          "body": "Desde el próximo ensayo, Precrease te llega en español en vez de en inglés.",
+          "button": "Cambiar a español",
+          "noscript": "Este botón necesita JavaScript."
+        },
+        "switched": {
+          "title": "Listo, ahora te llega en español",
+          "body": "El próximo ensayo te llega en español. Cada correo trae un enlace para volver a cambiarlo."
+        },
         "leave": {
           "title": "¿Dejar de recibir los correos?",
           "body": "Precrease deja de llegarte y tu dirección se borra. Puedes volver a suscribirte cuando quieras.",
