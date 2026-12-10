@@ -111,9 +111,9 @@ const strings = JSON.stringify({ sending: t.sending, sent: t.sent, errors: t.err
 )}
 
 <style>
+  /* The sheet takes the width of the column it closes: the post's, the index's, the page's. */
   .newsletter {
     position: relative;
-    max-width: 40rem;
     container-type: inline-size;
   }
 
@@ -326,6 +326,45 @@ const strings = JSON.stringify({ sending: t.sending, sent: t.sent, errors: t.err
   @media (prefers-reduced-motion: reduce) {
     .sent:not([hidden]) {
       animation: none;
+    }
+  }
+  /* Wide, as at the end of the index: a postcard. The message on the left; the stamp, the address
+     and the fine print on the right. */
+  @container (width >= 48rem) {
+    .paper {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+      grid-template-areas:
+        'words stamp'
+        'words label'
+        'words field'
+        'words fine'
+        'status status';
+      column-gap: var(--space-16);
+      align-items: start;
+    }
+    .head {
+      display: contents;
+    }
+    .words {
+      grid-area: words;
+      align-self: center;
+    }
+    .stamp {
+      grid-area: stamp;
+      justify-self: end;
+      margin-bottom: var(--space-2);
+    }
+    .k {
+      grid-area: label;
+    }
+    .field {
+      grid-area: field;
+    }
+    .fine {
+      grid-area: fine;
+    }
+    .status {
+      grid-area: status;
     }
   }
   /* Narrow: the button drops under the field, and the stamp gets out of the title's way. */
