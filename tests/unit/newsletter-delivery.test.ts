@@ -85,6 +85,14 @@ describe('sending a new edition', () => {
     expect(email.html).toContain(`${ORIGIN}/precrease/og/one-unit-thirty-shapes.png`);
   });
 
+  test('offers each reader the other language, with the same token', async () => {
+    const { deps, subscribe, outbox } = setup([edition()]);
+    await subscribe('ana@example.com', 'en');
+    await deliverDueEditions(deps);
+    const token = await unsubscribeToken(SECRET, 'ana@example.com');
+    expect(outbox[0]!.emails[0]!.text).toContain(`${ORIGIN}/api/language?token=${token}&lang=es`);
+  });
+
   test("a mail app's one-click unsubscribe, from those headers, removes the reader", async () => {
     const { db, deps, subscribe, outbox } = setup([edition()]);
     await subscribe('ana@example.com', 'en');

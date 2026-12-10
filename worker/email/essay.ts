@@ -3,8 +3,9 @@
  * description, a link to read it on the site, and a way out. The post itself stays on the site,
  * where its figures, folds and code run; email can't hold them.
  *
- * Nothing sends it yet: the step that mails each new post to every confirmed address comes next
- * (ADR 0010). That step also adds the one-click unsubscribe headers (RFC 8058) next to this body.
+ * worker/delivery.ts mails it to each confirmed address in the post's language, with this reader's
+ * own links (leave, or get it in the other language) and the one-click unsubscribe headers
+ * (RFC 8058) next to this body.
  */
 import { fill } from '../template.ts';
 import type { Lang } from '../newsletter';
@@ -27,6 +28,7 @@ const COPY = {
     read: 'Read it on the site',
     why: 'You get Precrease because you confirmed this address at pablomadrigal.dev. One email per post, nothing else.',
     leave: 'Unsubscribe',
+    other: 'Recibirlo en español',
     privacy: "What's kept, and why",
   },
   es: {
@@ -34,6 +36,7 @@ const COPY = {
     read: 'Leer en el sitio',
     why: 'Recibes Precrease porque confirmaste esta dirección en pablomadrigal.dev. Un correo por entrada, nada más.',
     leave: 'Darme de baja',
+    other: 'Get it in English',
     privacy: 'Qué se guarda y por qué',
   },
 } satisfies Record<Lang, Record<string, string>>;
@@ -52,6 +55,8 @@ export interface EssayMessage {
   image: string;
   /** This reader's own unsubscribe link, absolute. */
   unsubscribeUrl: string;
+  /** This reader's link to get Precrease in the other language, absolute. */
+  languageUrl: string;
 }
 
 export const essayEmail = (post: EssayMessage) => {
@@ -69,7 +74,11 @@ export const essayEmail = (post: EssayMessage) => {
   ].join('\n');
   const footer = [
     smallPrint(escapeHtml(t.why)),
-    smallPrint(`${link(post.unsubscribeUrl, t.leave)} &nbsp;·&nbsp; ${link(privacy, t.privacy)}`),
+    smallPrint(
+      [link(post.unsubscribeUrl, t.leave), link(post.languageUrl, t.other), link(privacy, t.privacy)].join(
+        ' &nbsp;·&nbsp; ',
+      ),
+    ),
   ].join('\n');
   const text = [
     eyebrow,
@@ -79,6 +88,7 @@ export const essayEmail = (post: EssayMessage) => {
     textSignature(post.lang),
     t.why,
     `${t.leave}: ${post.unsubscribeUrl}`,
+    `${t.other}: ${post.languageUrl}`,
   ].join('\n\n');
   return {
     subject: post.title,

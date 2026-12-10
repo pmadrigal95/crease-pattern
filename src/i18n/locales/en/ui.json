@@ -556,6 +556,16 @@
           "title": "This link has expired",
           "body": "Confirmation links work once, and only for two days. Leave your address again for a new one."
         },
+        "switch": {
+          "title": "Get Precrease in English?",
+          "body": "From the next essay on, Precrease reaches you in English instead of Spanish.",
+          "button": "Switch to English",
+          "noscript": "This button needs JavaScript."
+        },
+        "switched": {
+          "title": "Precrease now comes in English",
+          "body": "The next essay reaches you in English. Every email has a link to switch back."
+        },
         "leave": {
           "title": "Stop the emails?",
           "body": "Precrease stops arriving and your address is deleted. You can subscribe again any time.",

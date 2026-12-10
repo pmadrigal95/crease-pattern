@@ -89,11 +89,12 @@ const emailFor = async (
   to: string,
   deps: DeliveryDeps,
 ): Promise<OutgoingEmail> => {
+  const token = await unsubscribeToken(deps.secret, to);
   const unsubscribe = new URL('/api/unsubscribe', deps.origin);
-  unsubscribe.search = new URLSearchParams({
-    token: await unsubscribeToken(deps.secret, to),
-    lang,
-  }).toString();
+  unsubscribe.search = new URLSearchParams({ token, lang }).toString();
+  // The same token, offering the other language.
+  const language = new URL('/api/language', deps.origin);
+  language.search = new URLSearchParams({ token, lang: lang === 'es' ? 'en' : 'es' }).toString();
   const email = essayEmail({
     lang,
     number: edition.number,
@@ -103,6 +104,7 @@ const emailFor = async (
     url: new URL(edition.path, deps.origin).toString(),
     image: new URL(edition.image, deps.origin).toString(),
     unsubscribeUrl: unsubscribe.toString(),
+    languageUrl: language.toString(),
   });
   return {
     to,

@@ -18,6 +18,7 @@ const post: EssayMessage = {
   url: `${SITE}/precrease/one-unit-thirty-shapes`,
   image: `${SITE}/precrease/og/one-unit-thirty-shapes.png`,
   unsubscribeUrl: `${SITE}/api/unsubscribe?token=xyz&lang=en`,
+  languageUrl: `${SITE}/api/language?token=xyz&lang=es`,
 };
 const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -80,5 +81,18 @@ describe('a post', () => {
     expect(email.html).toContain('Thirty &lt;units&gt; &amp; one star.');
     expect(email.html).toContain(`href="${SITE}/api/unsubscribe?token=xyz&amp;lang=en"`);
     expect(email.text).toContain(post.unsubscribeUrl);
+  });
+
+  test('offers the other language, in that language', () => {
+    const english = essayEmail(post);
+    expect(english.html).toContain(`href="${SITE}/api/language?token=xyz&amp;lang=es"`);
+    expect(english.html).toContain('Recibirlo en español');
+    expect(english.text).toContain(`Recibirlo en español: ${post.languageUrl}`);
+    const spanish = essayEmail({
+      ...post,
+      lang: 'es',
+      languageUrl: `${SITE}/api/language?token=xyz&lang=en`,
+    });
+    expect(spanish.html).toContain('Get it in English');
   });
 });

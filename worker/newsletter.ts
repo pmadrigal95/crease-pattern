@@ -1,5 +1,5 @@
 /**
- * Precrease by email (M8): subscribe, confirm, leave. Double opt-in: an address gets posts only
+ * Precrease by email (M8): subscribe, confirm, switch language, leave. Double opt-in: an address gets posts only
  * once its owner opens the link mailed to it. Kept per address: the address, its language, whether
  * it's confirmed, and two token hashes (worker/tokens.ts). No IP, no user agent. Leaving deletes
  * the row, and an address never confirmed is deleted once its link expires.
@@ -9,6 +9,8 @@
  *   GET  /api/unsubscribe?token    → 303 to the page that asks first, so a mail scanner opening
  *                                    the link unsubscribes no one
  *   POST /api/unsubscribe          token → 303 to "you left"; 200 for a mail app's one-click POST
+ *   GET  /api/language?token&lang  → 303 to the page that asks first, in the language offered
+ *   POST /api/language?lang        token → 303 to "now in this language"
  *
  * Written against a store, a limiter and a mailer, like worker/stats.ts, so unit tests run it
  * without Cloudflare. worker/index.ts wires it to D1, the rate limiter and Resend (worker/mail.ts).
@@ -27,7 +29,15 @@ export const RESEND_GAP_MS = 5 * 60 * 1000;
  * The site's page for each step, before the language prefix (/es). The site builds one per step
  * (src/pages/[...locale]/precrease/subscribe/[step].astro, from this same list).
  */
-export const NEWSLETTER_STEPS = ['check', 'confirmed', 'expired', 'leave', 'left'] as const;
+export const NEWSLETTER_STEPS = [
+  'check',
+  'confirmed',
+  'expired',
+  'switch',
+  'switched',
+  'leave',
+  'left',
+] as const;
 export type NewsletterStep = (typeof NEWSLETTER_STEPS)[number];
 export const stepPath = (step: NewsletterStep) => `/precrease/subscribe/${step}`;
 
@@ -56,6 +66,8 @@ export interface SubscriberStore {
   confirm(confirmHash: string, now: number): Promise<Lang | null>;
   /** Deletes the address this unsubscribe link belongs to; returns its language. */
   remove(unsubscribeHash: string): Promise<Lang | null>;
+  /** Moves the confirmed address this unsubscribe link belongs to into another language. */
+  setLang(unsubscribeHash: string, lang: Lang): Promise<void>;
   /** Deletes addresses whose link expired without being confirmed. */
   purgeExpired(now: number): Promise<void>;
 }
@@ -135,10 +147,29 @@ const unsubscribe: Route = async (request, url, deps) => {
   return redirect(url, lang, 'left');
 };
 
+/**
+ * Each essay email offers the other language (worker/email/essay.ts). The link carries the same
+ * token as leaving does, and, like leaving, opening it only reaches a page that asks first.
+ */
+const language: Route = async (request, url, deps) => {
+  const lang = toLang(url.searchParams.get('lang'));
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    const ask = new URL(page(url, lang, 'switch'));
+    ask.search = url.search;
+    return Response.redirect(ask.toString(), 303);
+  }
+  if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405, { Allow: 'GET, HEAD, POST' });
+  if (!fromThisSite(request, url)) return json({ error: 'Not allowed.' }, 403);
+  const token = (await readFields(request))?.get('token');
+  if (token) await deps.store.setLang(await sha256(token), lang);
+  return redirect(url, lang, 'switched');
+};
+
 const ROUTES = new Map<string, Route>([
   ['/api/subscribe', subscribe],
   ['/api/confirm', confirm],
   ['/api/unsubscribe', unsubscribe],
+  ['/api/language', language],
 ]);
 
 const mailConfirmation = async (
