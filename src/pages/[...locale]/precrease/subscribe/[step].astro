@@ -1,9 +1,10 @@
 ---
 /**
  * Where each step of Precrease by email lands (ADR 0010): the Worker answers subscribing,
- * confirming and leaving with a redirect to one of these pages, in the reader's language. Kept out
- * of search engines and the sitemap. "Stop the emails?" holds the only form that unsubscribes: a
- * mail scanner opening the link in an email reaches this page and nothing more.
+ * confirming, switching language and leaving with a redirect to one of these pages, in the reader's
+ * language. Kept out of search engines and the sitemap. "Stop the emails?" and "Get Precrease in
+ * English?" hold the only forms that change a subscription: a mail scanner opening a link in an
+ * email reaches the page and nothing more.
  */
 import PrecreaseLayout from '../../../../layouts/PrecreaseLayout.astro';
 import NewsletterSheet from '../../../../components/precrease/NewsletterSheet.astro';
@@ -21,6 +22,12 @@ const lang = langOf(Astro.currentLocale);
 const copy = copyFor(Astro.currentLocale);
 const t = copy.precrease.newsletter;
 const words = t.steps[step];
+// The two steps that ask first, and where their button sends the token from the email's link.
+const asks = {
+  leave: { action: `/api/unsubscribe?lang=${lang}`, ...t.steps.leave },
+  switch: { action: `/api/language?lang=${lang}`, ...t.steps.switch },
+};
+const ask = step === 'leave' || step === 'switch' ? asks[step] : undefined;
 ---
 
 <PrecreaseLayout title={`${words.title} · ${copy.precrease.name}`} description={words.body} noindex>
@@ -28,14 +35,14 @@ const words = t.steps[step];
     <div class="page">
       <h1>{words.title}</h1>
       <p class="body">{words.body}</p>
-      {step === 'leave' && (
-        <form class="leave" method="post" action={`/api/unsubscribe?lang=${lang}`} data-leave>
+      {ask && (
+        <form class="ask" method="post" action={ask.action} data-ask={step}>
           <input type="hidden" name="token" value="" />
           <button class="btn-primary" type="submit" disabled>
-            {t.steps.leave.button}
+            {ask.button}
           </button>
           <noscript>
-            <p class="note">{t.steps.leave.noscript}</p>
+            <p class="note">{ask.noscript}</p>
           </noscript>
         </form>
       )}
@@ -48,11 +55,11 @@ const words = t.steps[step];
 </PrecreaseLayout>
 
 <script>
-  // The unsubscribe token arrives in this page's address (from the link in an email); the form
+  // The token arrives in this page's address (from the link in an email); the form
   // sends it only when the reader presses the button. It leaves the address bar at once, so it
   // stays out of the history and of the analytics report, which is sent after the page loads.
   // Without a token the button stays off.
-  const form = document.querySelector<HTMLFormElement>('[data-leave]');
+  const form = document.querySelector<HTMLFormElement>('[data-ask]');
   const query = new URLSearchParams(location.search);
   const token = query.get('token');
   const field = form?.querySelector<HTMLInputElement>('input[name="token"]');
@@ -84,7 +91,7 @@ const words = t.steps[step];
     font-size: var(--size-lg);
     color: var(--color-mute);
   }
-  .leave {
+  .ask {
     display: grid;
     justify-items: start;
     gap: var(--space-3);

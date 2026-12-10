@@ -274,6 +274,59 @@ describe('leaving', () => {
   });
 });
 
+describe('switching language', () => {
+  const subscribed = async (confirmed = true) => {
+    const context = setup();
+    await subscribe(context.deps, { email: 'ana@example.com', lang: 'en' });
+    if (confirmed) await get(context.deps, confirmPath(context.mailbox[0]!.confirmUrl));
+    const token = await unsubscribeToken(SECRET, 'ana@example.com');
+    const switchTo = (lang: Lang, headers = {}) =>
+      handleNewsletter(
+        post(`/api/language?lang=${lang}`, new URLSearchParams({ token }).toString(), headers),
+        context.deps,
+      );
+    return { ...context, token, switchTo };
+  };
+  const langs = (rows: unknown[]) => rows.map((row) => (row as { lang: Lang }).lang);
+
+  test('a link opened by a mail scanner only leads to the page that asks first, in the language offered', async () => {
+    const { deps, rows, token } = await subscribed();
+    const response = await get(deps, `/api/language?token=${token}&lang=es`);
+    expect(response?.status).toBe(303);
+    expect(response?.headers.get('location')).toBe(
+      `${ORIGIN}/es/precrease/subscribe/switch?token=${token}&lang=es`,
+    );
+    expect(langs(rows())).toEqual(['en']);
+  });
+
+  test('the form on that page moves the address to that language, and says so in it', async () => {
+    const { rows, switchTo } = await subscribed();
+    const response = await switchTo('es');
+    expect(response?.headers.get('location')).toBe(`${ORIGIN}/es/precrease/subscribe/switched`);
+    expect(langs(rows())).toEqual(['es']);
+    await switchTo('en');
+    expect(langs(rows())).toEqual(['en']);
+  });
+
+  test('an address not confirmed yet keeps its language', async () => {
+    const { rows, switchTo } = await subscribed(false);
+    await switchTo('es');
+    expect(langs(rows())).toEqual(['en']);
+  });
+
+  test('a wrong token changes nothing', async () => {
+    const { deps, rows } = await subscribed();
+    await handleNewsletter(post('/api/language?lang=es', 'token=wrong'), deps);
+    expect(langs(rows())).toEqual(['en']);
+  });
+
+  test('refuses another site posting the form', async () => {
+    const { rows, switchTo } = await subscribed();
+    expect((await switchTo('es', { 'Sec-Fetch-Site': 'cross-site' }))?.status).toBe(403);
+    expect(langs(rows())).toEqual(['en']);
+  });
+});
+
 describe('everything else', () => {
   test('is left to the next handler', async () => {
     const { deps } = setup();

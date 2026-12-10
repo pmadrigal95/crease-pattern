@@ -87,6 +87,12 @@ export const d1Subscribers = (db: D1Database): SubscriberStore => ({
       .first<{ lang: Lang }>();
     return row?.lang ?? null;
   },
+  async setLang(unsubscribeHash, lang) {
+    await db
+      .prepare('UPDATE subscribers SET lang = ? WHERE unsubscribe_hash = ? AND confirmed_at IS NOT NULL')
+      .bind(lang, unsubscribeHash)
+      .run();
+  },
   async purgeExpired(now) {
     await db
       .prepare('DELETE FROM subscribers WHERE confirmed_at IS NULL AND confirm_expires <= ?')

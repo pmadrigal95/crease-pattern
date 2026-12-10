@@ -38,6 +38,7 @@ const samples = {
     url: `${site}/precrease/one-unit-thirty-shapes`,
     image: shareImage('one-unit-thirty-shapes'),
     unsubscribeUrl: `${site}/api/unsubscribe?token=sample&lang=en`,
+    languageUrl: `${site}/api/language?token=sample&lang=es`,
   }),
   'essay-es': essayEmail({
     lang: 'es',
@@ -49,6 +50,7 @@ const samples = {
     url: `${site}/es/precrease/una-unidad-treinta-formas`,
     image: shareImage('una-unidad-treinta-formas'),
     unsubscribeUrl: `${site}/api/unsubscribe?token=sample&lang=es`,
+    languageUrl: `${site}/api/language?token=sample&lang=en`,
   }),
 };
 

@@ -26,6 +26,10 @@ This record covers who subscribes, and how the confirmation email is sent.
   removed once its link expires. Nothing stays behind. The link in a mail (`GET`) only opens a page
   that asks first, so a mail scanner opening it can't unsubscribe anyone. A mail app's one-click
   `POST` (RFC 8058, `List-Unsubscribe=One-Click`) works directly, from any site.
+- **One language, switched from any email.** Each address gets the language of the page it
+  subscribed on. Every essay email offers the other one; the link carries the reader's unsubscribe
+  token and, like leaving, only opens a page that asks first (`/precrease/subscribe/switch`). Its
+  button posts to `POST /api/language`, same-site only, which moves a confirmed address.
 - **Nobody learns who subscribed.** Subscribing answers the same for a new, pending or confirmed
   address. A confirmed address is never changed or mailed again by subscribing. A pending one gets a
   new link at most every five minutes.
