@@ -1,11 +1,12 @@
 /**
- * The Worker's stores on D1: reader counts (worker/stats.ts), subscribers (worker/newsletter.ts)
- * and what has been mailed (worker/delivery.ts). Cloudflare's types are written out here, only the parts used, to avoid
- * a types package. tests/unit/newsletter-d1.test.ts runs this SQL against SQLite.
+ * The Worker's stores on D1: reader counts (worker/stats.ts), subscribers (worker/newsletter.ts),
+ * what has been mailed (worker/delivery.ts) and the monthly report (worker/report.ts).
+ * Cloudflare's types are written out here, only the parts used, to avoid a types package. tests/unit/newsletter-d1.test.ts runs this SQL against SQLite.
  */
 import type { DeliveryStore } from './delivery';
 import type { Lang, SubscriberStore } from './newsletter';
-import { COLUMN, type CountStore } from './stats';
+import type { PostTotals, ReportStore } from './report';
+import { COLUMN, type CountStore, type Counts } from './stats';
 
 export interface D1Statement {
   bind(...values: unknown[]): D1Statement;
@@ -20,10 +21,10 @@ export interface D1Database {
 export const d1Counts = (db: D1Database): CountStore => ({
   async get(slug) {
     const row = await db
-      .prepare('SELECT views, reads, helped FROM post_stats WHERE slug = ?')
+      .prepare('SELECT views, reads, helped, shared FROM post_stats WHERE slug = ?')
       .bind(slug)
-      .first<{ views: number; reads: number; helped: number }>();
-    return row ?? { views: 0, reads: 0, helped: 0 };
+      .first<Counts>();
+    return row ?? { views: 0, reads: 0, helped: 0, shared: 0 };
   },
   async add(slug, event) {
     const column = COLUMN[event];
@@ -85,6 +86,14 @@ export const d1Subscribers = (db: D1Database): SubscriberStore => ({
       .prepare('DELETE FROM subscribers WHERE unsubscribe_hash = ? RETURNING lang')
       .bind(unsubscribeHash)
       .first<{ lang: Lang }>();
+    // The monthly report's count of who left (ADR 0011): a number per month, no address.
+    if (row)
+      await db
+        .prepare(
+          `INSERT INTO newsletter_months (month, left_count) VALUES (strftime('%Y-%m', 'now'), 1)
+           ON CONFLICT (month) DO UPDATE SET left_count = left_count + 1`,
+        )
+        .run();
     return row?.lang ?? null;
   },
   async setLang(unsubscribeHash, lang) {
@@ -132,6 +141,80 @@ export const d1Deliveries = (db: D1Database): DeliveryStore => ({
     await db
       .prepare('UPDATE newsletter_sends SET finished_at = ? WHERE edition = ?')
       .bind(now, edition)
+      .run();
+  },
+});
+
+/** The monthly report's reads and writes (worker/report.ts). */
+export const d1Report = (db: D1Database): ReportStore => ({
+  async postTotals() {
+    const { results } = await db
+      .prepare('SELECT slug, views, reads, helped, shared FROM post_stats ORDER BY slug')
+      .all<PostTotals>();
+    return results;
+  },
+  async snapshot(month) {
+    const taken = await db.prepare('SELECT month FROM snapshot_months WHERE month = ?').bind(month).first();
+    if (!taken) return null;
+    const { results } = await db
+      .prepare('SELECT slug, views, reads, helped, shared FROM stats_snapshots WHERE month = ? ORDER BY slug')
+      .bind(month)
+      .all<PostTotals>();
+    return results;
+  },
+  async saveSnapshot(month, rows, now) {
+    for (const row of rows)
+      await db
+        .prepare(
+          `INSERT INTO stats_snapshots (month, slug, views, reads, helped, shared) VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT (month, slug) DO NOTHING`,
+        )
+        .bind(month, row.slug, row.views, row.reads, row.helped, row.shared)
+        .run();
+    await db
+      .prepare('INSERT INTO snapshot_months (month, taken_at) VALUES (?, ?) ON CONFLICT (month) DO NOTHING')
+      .bind(month, now)
+      .run();
+  },
+  async newsletterNow() {
+    const { results } = await db
+      .prepare('SELECT lang, COUNT(*) AS n FROM subscribers WHERE confirmed_at IS NOT NULL GROUP BY lang')
+      .all<{ lang: Lang; n: number }>();
+    const pending = await db
+      .prepare('SELECT COUNT(*) AS n FROM subscribers WHERE confirmed_at IS NULL')
+      .first<{ n: number }>();
+    const confirmed = { en: 0, es: 0 };
+    for (const row of results) confirmed[row.lang] = row.n;
+    return { confirmed, pending: pending?.n ?? 0 };
+  },
+  async joined(from, to) {
+    const row = await db
+      .prepare('SELECT COUNT(*) AS n FROM subscribers WHERE confirmed_at >= ? AND confirmed_at < ?')
+      .bind(from, to)
+      .first<{ n: number }>();
+    return row?.n ?? 0;
+  },
+  async left(month) {
+    const row = await db
+      .prepare('SELECT left_count AS n FROM newsletter_months WHERE month = ?')
+      .bind(month)
+      .first<{ n: number }>();
+    return row?.n ?? 0;
+  },
+  async editionsSent(from, to) {
+    const row = await db
+      .prepare('SELECT COUNT(*) AS n FROM newsletter_sends WHERE finished_at >= ? AND finished_at < ?')
+      .bind(from, to)
+      .first<{ n: number }>();
+    return row?.n ?? 0;
+  },
+  async wasSent(month) {
+    return (await db.prepare('SELECT month FROM reports_sent WHERE month = ?').bind(month).first()) !== null;
+  },
+  async markSent(month, now) {
+    await db
+      .prepare('INSERT INTO reports_sent (month, sent_at) VALUES (?, ?) ON CONFLICT (month) DO NOTHING')
+      .bind(month, now)
       .run();
   },
 });

@@ -120,9 +120,20 @@ interface Shell {
   body: string;
   /** Small print under the sheet, already HTML. */
   footer: string;
+  /** Ends with Pablo's signature; off for the monthly report, which Pablo sends himself. */
+  signed?: boolean;
 }
 
-export const emailShell = ({ lang, origin, title, preheader, home, body, footer }: Shell) => `<!doctype html>
+export const emailShell = ({
+  lang,
+  origin,
+  title,
+  preheader,
+  home,
+  body,
+  footer,
+  signed = true,
+}: Shell) => `<!doctype html>
 <html lang="${lang}" xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="utf-8">
@@ -141,7 +152,7 @@ export const emailShell = ({ lang, origin, title, preheader, home, body, footer 
 <tr><td class="pc-sheet pc-pad" style="padding:36px 48px 40px;background:${light.surface};border:1px solid ${light.rule};border-top:0;border-radius:0 0 10px 10px">
 ${masthead(origin, home)}
 ${body}
-${signature(lang, origin)}
+${signed ? signature(lang, origin) : ''}
 </td></tr>
 <tr><td class="pc-pad" style="padding:24px 48px 0">${footer}</td></tr>
 </table>

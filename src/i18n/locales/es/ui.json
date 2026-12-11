@@ -351,7 +351,7 @@
       "site": ["Este sitio", "páginas, fuentes, scripts"],
       "analytics": ["Web Analytics", "cloudflareinsights.com"],
       "off": "no se cargó: tu navegador envió una señal de privacidad",
-      "stats": ["/api/stats", "3 totales por entrada"],
+      "stats": ["/api/stats", "4 totales por entrada"],
       "comments": ["giscus · GitHub", "solo si abres los comentarios"],
       "share": ["LinkedIn · X · Bluesky", "solo si compartes"],
       "never": ["Cookies · rastreadores", "nunca"],

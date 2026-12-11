@@ -23,7 +23,8 @@ This record covers who subscribes, and how the confirmation email is sent.
   The unsubscribe token is an HMAC of the address under `NEWSLETTER_SECRET`, so every post can carry
   the link without it being stored; only its hash is kept, to find the row.
 - **Leaving deletes.** `POST /api/unsubscribe` removes the row; an address never confirmed is
-  removed once its link expires. Nothing stays behind. The link in a mail (`GET`) only opens a page
+  removed once its link expires. Nothing stays behind but a count of who left each month, for
+  the monthly report (ADR 0011). The link in a mail (`GET`) only opens a page
   that asks first, so a mail scanner opening it can't unsubscribe anyone. A mail app's one-click
   `POST` (RFC 8058, `List-Unsubscribe=One-Click`) works directly, from any site.
 - **One language, switched from any email.** Each address gets the language of the page it

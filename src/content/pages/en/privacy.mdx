@@ -28,10 +28,10 @@ accounts, and has one form: the Precrease subscription. If you have a question a
 person.
 
 </Stamp>
-<Stamp big="3" label="numbers per post">
+<Stamp big="4" label="numbers per post">
 
-**Post counts are totals.** Each Precrease post shows how many times it was opened, read to the end and
-marked as helpful. Only those three numbers are stored.
+**Post counts are totals.** Each Precrease post counts how many times it was opened, read to the end,
+marked as helpful and shared. Only those four numbers are stored.
 
 </Stamp>
 <Stamp big="0" label="trackers">
@@ -70,11 +70,12 @@ Cloudflare is a U.S. company and may process this data outside your country, as 
 policy.
 
 <RouteTag kind="posts" /> **Post counts.** On a Precrease post, the page tells this site's own server
-(`/api/stats`) three things, each as a bare event with no identifier:
+(`/api/stats`) up to four things, each as a bare event with no identifier:
 
 - that the post was opened;
 - that you reached the end after spending some time on it;
-- that you pressed "This helped", if you do.
+- that you pressed "This helped", if you do;
+- that you shared it from the share sheet, if you do (not where to).
 
 The server adds one to that post's total and keeps nothing else: no IP address, no time of the event, no
 browser details. To stop one person from inflating the numbers, Cloudflare's rate limiter looks at your IP
@@ -120,7 +121,8 @@ record of whether you open an email or click a link.
 - **Sending.** The emails are sent by [Resend](https://resend.com/), from `mail.pablomadrigal.dev`, under the
   [Resend Privacy Policy](https://resend.com/legal/privacy-policy). Resend receives your address and the email
   it sends, only to deliver it; its open and click tracking are off. Resend is a U.S. company.
-- **Leaving.** Every email has a link to leave. Leaving deletes the row at once; nothing stays behind.
+- **Leaving.** Every email has a link to leave. Leaving deletes the row at once. All that stays is one more
+  in the count of how many left that month, with no address.
 
 <RouteTag kind="always" /> **Fonts and everything else** are served from this site itself. No other third
 party is contacted unless you open the comments or follow a share link.
