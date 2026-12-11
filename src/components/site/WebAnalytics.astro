@@ -2,7 +2,9 @@
 /**
  * Cloudflare Web Analytics, loaded after the page and only where it should count visits:
  * on the configured hosts, and never when the browser asks not to be tracked. The beacon
- * origins are allowed in the CSP from astro.config.ts; /privacy describes what it sends.
+ * origins are allowed in the CSP from astro.config.ts; /privacy describes what it sends. The
+ * beacon's URL reaches the page through the "analytics" Trusted Types policy, which accepts that
+ * one URL and nothing else (the CSP's `require-trusted-types-for 'script'`).
  */
 import site from '../../../site.config';
 ---
@@ -19,10 +21,24 @@ import site from '../../../site.config';
     (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true ||
     navigator.doNotTrack === '1';
 
+  const BEACON = 'https://static.cloudflareinsights.com/beacon.min.js';
+  type ScriptUrlPolicy = { createScriptURL: (url: string) => string };
+  const factory = (
+    globalThis as {
+      trustedTypes?: { createPolicy: (name: string, rules: ScriptUrlPolicy) => ScriptUrlPolicy };
+    }
+  ).trustedTypes;
+
   const load = () => {
+    const policy = factory?.createPolicy('analytics', {
+      createScriptURL: (url) => {
+        if (url !== BEACON) throw new TypeError(`Trusted Types: only the analytics beacon, not ${url}`);
+        return url;
+      },
+    });
     const beacon = document.createElement('script');
     beacon.defer = true;
-    beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    beacon.src = policy ? policy.createScriptURL(BEACON) : BEACON;
     beacon.dataset.cfBeacon = JSON.stringify({ token });
     document.head.append(beacon);
   };

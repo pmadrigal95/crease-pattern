@@ -524,6 +524,9 @@
       "topics": "Every topic has its own feed. Open a topic from the {map} and use its RSS feed link.",
       "mapLink": "topic map",
       "email": "Prefer email? Precrease by email is on its way.",
+      "socialTitle": "In video",
+      "social": "A short video of each essay, the day it comes out, on",
+      "socialAnd": "and",
       "rssTitle": "With RSS",
       "introBoth": "You don't need an account to follow Precrease. Get each essay by email, or let a feed reader bring it with RSS."
     },

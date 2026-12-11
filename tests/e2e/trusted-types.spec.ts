@@ -39,3 +39,28 @@ test('the search starts its worker through the policy', async ({ page }) => {
   await expect(page.locator('[data-results] li, .results li').first()).toBeVisible({ timeout: 10_000 });
   expect(found).toEqual([]);
 });
+
+// The analytics loader (WebAnalytics.astro) runs on every page, but only on the configured host:
+// here the page is served as if this host were it, and the beacon is answered locally. The page
+// must log no error at all, and the beacon must be asked for through the "analytics" policy.
+test('About loads the analytics beacon with no console errors', async ({ page, baseURL }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  const host = new URL(baseURL!).hostname;
+  await page.route('**/about', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/pablomadrigal\.dev(?=&quot;\])/, host);
+    await route.fulfill({ response, body });
+  });
+  const beacon = page.waitForRequest('https://static.cloudflareinsights.com/beacon.min.js');
+  await page.route('https://static.cloudflareinsights.com/**', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: '' }),
+  );
+  await page.goto('/about');
+  await beacon;
+  await page.waitForLoadState('load');
+  expect(errors).toEqual([]);
+});
