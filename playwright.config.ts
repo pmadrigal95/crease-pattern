@@ -28,6 +28,8 @@ export default defineConfig({
   webServer: {
     // npm, not pnpm: npm ships with Node, so the suite starts on any machine (pnpm may only exist via corepack).
     command: `npm run build && npm run preview -- --port ${port}`,
+    // Scheduled posts count as out, so the suite keeps the essays it reads before their date.
+    env: { PRECREASE_SCHEDULED: '1' },
     url: origin,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

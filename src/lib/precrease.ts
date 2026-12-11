@@ -44,8 +44,18 @@ export interface PostSummary {
  */
 export const PREVIEW = process.env.PRECREASE_PREVIEW === '1';
 
+/**
+ * The end-to-end suite builds with `PRECREASE_SCHEDULED=1`: every scheduled post counts as out
+ * (drafts still don't), so the essays it walks through are there whatever their date, and without
+ * the preview's `noindex`. The production deploy never sets this.
+ */
+const SCHEDULED_OUT = process.env.PRECREASE_SCHEDULED === '1';
+
+/** The latest moment a Date can hold: past every scheduled post. */
+const END_OF_TIME = new Date(8.64e15);
+
 /** One clock per build, so every page agrees on what is out. */
-const buildTime = new Date();
+const buildTime = SCHEDULED_OUT ? END_OF_TIME : new Date();
 
 const editionPath = (slug: string, lang: Lang) => localize(`/precrease/${slug}`, lang);
 
