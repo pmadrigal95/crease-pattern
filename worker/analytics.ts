@@ -69,6 +69,10 @@ interface Group {
   dimensions?: { name: string };
 }
 
+/** Web Analytics gives LCP and INP in microseconds. */
+const microsToMs = (value: number | null | undefined) =>
+  value === null || value === undefined ? null : value / 1000;
+
 const tops = (groups: Group[] = []): Top[] =>
   groups.map((group) => ({ name: group.dimensions?.name ?? '', count: group.count }));
 
@@ -107,8 +111,8 @@ export const cloudflareTraffic =
     // Vitals come from their own dataset; without them the rest of the report still stands.
     const vitals = await ask<{ vitals: { quantiles: Record<string, number | null> }[] }>(VITALS)
       .then(({ vitals: [row] }) => ({
-        lcpMs: row?.quantiles.largestContentfulPaintP75 ?? null,
-        inpMs: row?.quantiles.interactionToNextPaintP75 ?? null,
+        lcpMs: microsToMs(row?.quantiles.largestContentfulPaintP75),
+        inpMs: microsToMs(row?.quantiles.interactionToNextPaintP75),
         cls: row?.quantiles.cumulativeLayoutShiftP75 ?? null,
       }))
       .catch(() => ({ lcpMs: null, inpMs: null, cls: null }));
