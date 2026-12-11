@@ -85,6 +85,20 @@ test('subscribe: the feed as a ticket, what arrives, and each topic’s own feed
   await expect(page.locator('.xml')).toContainText(titles[0] ?? '');
 });
 
+test('subscribe names Precrease’s own accounts, in each language', async ({ page }) => {
+  await page.goto('/precrease/subscribe');
+  const social = page.locator('.social');
+  await expect(social).toContainText('A short video of each essay');
+  await expect(social.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
+    'href',
+    'https://www.instagram.com/readprecrease/',
+  );
+  await expect(social.getByRole('link')).toHaveText([/^Instagram/, /^Facebook/, /^TikTok/]);
+  await page.goto('/es/precrease/subscribe');
+  await expect(page.locator('.social')).toContainText('Un video corto de cada ensayo');
+  await expect(page.locator('.social')).toContainText(/Facebook.* y TikTok/);
+});
+
 test('on a phone the topic list stands alone and the posts keep their branches', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/precrease/map');
