@@ -46,6 +46,18 @@ export const getStaticPaths = localeStaticPaths;
       </ol>
 
       {!email && <p class="note">{t.email}</p>}
+
+      <h2>{t.socialTitle}</h2>
+      <p class="social">
+        {t.social}{' '}
+        {site.precreaseSocial.map((s, i) => (
+          <>
+            {i > 0 && (i === site.precreaseSocial.length - 1 ? ` ${t.socialAnd} ` : ', ')}
+            <a href={s.href}>{s.name}</a>
+          </>
+        ))}
+        .
+      </p>
     </div>
     <div class="more">
       <FeedPreview />
@@ -96,6 +108,9 @@ export const getStaticPaths = localeStaticPaths;
     .more {
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+  .social {
+    margin: 0;
   }
   .note {
     margin: var(--space-12) 0 0;

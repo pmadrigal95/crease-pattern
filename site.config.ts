@@ -35,6 +35,11 @@ export interface SiteConfig {
    * (worker/mail.ts).
    */
   newsletter: { open: boolean };
+  /**
+   * Precrease's own accounts, where a short video of each essay goes out the day it does. Shown
+   * on the subscribe page; they are Precrease's, not the owner's (those live in profile.json).
+   */
+  precreaseSocial: { name: string; href: string }[];
 }
 
 const siteConfig: SiteConfig = {
@@ -53,6 +58,11 @@ const siteConfig: SiteConfig = {
     categoryId: 'DIC_kwDOVVicps4DLAZ6',
   },
   newsletter: { open: true },
+  precreaseSocial: [
+    { name: 'Instagram', href: 'https://www.instagram.com/readprecrease/' },
+    { name: 'Facebook', href: 'https://www.facebook.com/readprecrease/' },
+    { name: 'TikTok', href: 'https://www.tiktok.com/@precrease.by.pablo' },
+  ],
 };
 
 export default siteConfig;
