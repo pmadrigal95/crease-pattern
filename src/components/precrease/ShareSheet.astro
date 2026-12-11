@@ -240,11 +240,22 @@ const display = url.replace(/^https?:\/\//, '');
 
 <script>
   // Self-contained (ENGINEERING.md, "Browser scripts"): Copy and the system share menu, shown only
-  // where they work. Copying reports through the post's status line (PostReaders).
+  // where they work. Copying reports through the post's status line (PostReaders). Using the sheet
+  // adds one to the post's "shared" total (worker/stats.ts), once per page: no who, no where to.
   const root = document.querySelector<HTMLElement>('[data-readers]');
   if (root) {
     const status = root.querySelector<HTMLElement>('[data-status]')!;
     const sheet = root.querySelector<HTMLElement>('.sheet')!;
+    let counted = false;
+    const countShare = () => {
+      if (counted) return;
+      counted = true;
+      void fetch(`/api/stats/${root.dataset.slug ?? ''}/share`, { method: 'POST', keepalive: true }).catch(
+        () => undefined,
+      );
+    };
+    for (const link of root.querySelectorAll<HTMLAnchorElement>('.sheet a.tile'))
+      link.addEventListener('click', countShare);
     const closeSheet = () => {
       try {
         sheet.hidePopover();
@@ -259,6 +270,7 @@ const display = url.replace(/^https?:\/\//, '');
           void navigator.clipboard.writeText(button.dataset.copy ?? location.href).then(() => {
             closeSheet();
             status.textContent = root.dataset.copied ?? '';
+            countShare();
           });
         });
       }
@@ -273,6 +285,7 @@ const display = url.replace(/^https?:\/\//, '');
             title: more.dataset.title ?? document.title,
             url: more.dataset.nativeShare ?? location.href,
           })
+          .then(countShare)
           .catch(() => undefined);
       });
     }

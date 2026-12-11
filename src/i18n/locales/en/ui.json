@@ -351,7 +351,7 @@
       "site": ["This site", "pages, fonts, scripts"],
       "analytics": ["Web Analytics", "cloudflareinsights.com"],
       "off": "not loaded: your browser sent a privacy signal",
-      "stats": ["/api/stats", "3 totals per post"],
+      "stats": ["/api/stats", "4 totals per post"],
       "comments": ["giscus · GitHub", "only if you open comments"],
       "share": ["LinkedIn · X · Bluesky", "only if you click to share"],
       "never": ["Cookies · trackers", "never"],

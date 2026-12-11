@@ -29,10 +29,10 @@ página.
 persona.
 
 </Stamp>
-<Stamp big="3" label="números por entrada">
+<Stamp big="4" label="números por entrada">
 
-**Los contadores de las entradas son totales.** Cada entrada de Precrease muestra cuántas veces se abrió, se
-leyó hasta el final y se marcó como útil. Solo se guardan esos tres números.
+**Los contadores de las entradas son totales.** Cada entrada de Precrease cuenta cuántas veces se abrió, se
+leyó hasta el final, se marcó como útil y se compartió. Solo se guardan esos cuatro números.
 
 </Stamp>
 <Stamp big="0" label="rastreadores">
@@ -72,11 +72,13 @@ Cloudflare es una empresa de Estados Unidos y puede procesar estos datos fuera d
 política de privacidad.
 
 <RouteTag kind="posts" /> **Contadores de las entradas.** En una entrada de Precrease, la página le avisa al
-servidor de este sitio (`/api/stats`) tres cosas, cada una como un evento suelto sin ningún identificador:
+servidor de este sitio (`/api/stats`) hasta cuatro cosas, cada una como un evento suelto sin ningún
+identificador:
 
 - que se abrió la entrada;
 - que llegaste al final después de pasar un rato en ella;
-- que pulsaste "Me sirvió", si lo haces.
+- que pulsaste "Me sirvió", si lo haces;
+- que la compartiste desde el menú de compartir, si lo haces (no dónde).
 
 El servidor le suma uno al total de esa entrada y no guarda nada más: ni dirección IP, ni la hora del evento,
 ni datos del navegador. Para evitar que una sola persona infle los números, el limitador de solicitudes de
@@ -125,8 +127,8 @@ datos del navegador, ni registro de si abres un correo o haces clic en un enlace
   [política de privacidad de Resend](https://resend.com/legal/privacy-policy). Resend recibe tu dirección y el
   correo que envía, solo para entregarlo; su seguimiento de aperturas y clics está apagado. Resend es una
   empresa de Estados Unidos.
-- **Salir.** Cada correo trae un enlace para darte de baja. Darte de baja borra la fila enseguida; no queda
-  nada.
+- **Salir.** Cada correo trae un enlace para darte de baja. Darte de baja borra la fila enseguida. Solo queda
+  uno más en la cuenta de cuántas personas se fueron ese mes, sin ninguna dirección.
 
 <RouteTag kind="always" /> **Las fuentes y todo lo demás** se sirven desde este mismo sitio. No se contacta a
 ningún otro tercero a menos que abras los comentarios o sigas un enlace para compartir.

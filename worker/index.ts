@@ -4,16 +4,20 @@
  * assets.run_worker_first). It moves the former workers.dev host to the domain
  * (worker/canonical.ts), answers the reader counts of Precrease posts (worker/stats.ts) and the
  * newsletter's subscribe, confirm and leave (worker/newsletter.ts). Once an hour it mails new
- * Precrease editions to their confirmed readers (worker/delivery.ts). No npm dependencies on
+ * Precrease editions to their confirmed readers (worker/delivery.ts), and on the 1st of each month
+ * it mails Pablo last month's report (worker/report.ts). No npm dependencies on
  * purpose: the deploy job bundles this file on its own, next to the Cloudflare token, without
  * installing anything.
  */
+import { cloudflareTraffic, type TrafficSource } from './analytics';
 import { CANONICAL_ORIGIN, redirectToCanonical } from './canonical';
-import { d1Counts, d1Deliveries, d1Subscribers, type D1Database } from './d1';
+import { d1Counts, d1Deliveries, d1Report, d1Subscribers, type D1Database } from './d1';
 import { deliverDueEditions, type Edition } from './delivery';
+import { reportEmail } from './email/report';
 import type { Limiter } from './http';
-import { resendBatchMailer, resendMailer } from './mail';
+import { resendBatchMailer, resendMailer, resendSingleMailer } from './mail';
 import { handleNewsletter, type Mailer } from './newsletter';
+import { handleReport, runMonthlyReport, type BuildDeps, type PostName } from './report';
 import { handleStats } from './stats';
 
 /** The parts of Cloudflare's bindings this Worker uses, typed here to avoid a types package. */
@@ -29,6 +33,13 @@ interface Env {
   READER_LIMIT: RateLimit;
   NEWSLETTER_SECRET?: string;
   RESEND_API_KEY?: string;
+  /** The monthly report (ADR 0011): where it goes, and the key for its test route. */
+  REPORT_TO?: string;
+  REPORT_KEY?: string;
+  /** Cloudflare Web Analytics, read-only, for the report's traffic. */
+  CF_ANALYTICS_TOKEN?: string;
+  CF_ACCOUNT_ID?: string;
+  CF_WEB_ANALYTICS_SITE_TAG?: string;
 }
 
 /** Without RESEND_API_KEY nothing can be mailed, so the newsletter stays closed (503). */
@@ -59,9 +70,38 @@ const deliver = async (env: Env) => {
   if (sent > 0) console.log(`Precrease by email: ${sent} sent.`);
 };
 
+/** What the monthly report reads: D1, the site's traffic, and the posts' titles. */
+const reportDeps = (env: Env): BuildDeps => {
+  const traffic: TrafficSource | null =
+    env.CF_ANALYTICS_TOKEN && env.CF_ACCOUNT_ID && env.CF_WEB_ANALYTICS_SITE_TAG
+      ? cloudflareTraffic({
+          token: env.CF_ANALYTICS_TOKEN,
+          accountTag: env.CF_ACCOUNT_ID,
+          siteTag: env.CF_WEB_ANALYTICS_SITE_TAG,
+          ownHost: new URL(CANONICAL_ORIGIN).host,
+        })
+      : null;
+  const names = async (): Promise<PostName[]> =>
+    (await publishedEditions(env.ASSETS)()).map(({ slug, number, title }) => ({ slug, number, title }));
+  return { store: d1Report(env.READERS), traffic, names, now: Date.now };
+};
+
+/** The hourly run's other half: the 1st's snapshot, and last month's report once it's due. */
+const report = async (env: Env) => {
+  if (!env.RESEND_API_KEY || !env.REPORT_TO) return;
+  const mailer = resendSingleMailer(env.RESEND_API_KEY);
+  const to = env.REPORT_TO;
+  const sent = await runMonthlyReport({
+    ...reportDeps(env),
+    send: (built) => mailer.send({ to, ...reportEmail(built, CANONICAL_ORIGIN) }, `report-${built.month}`),
+  });
+  if (sent) console.log(`Monthly report for ${sent} sent.`);
+};
+
 export default {
   async scheduled(_controller: unknown, env: Env, ctx: { waitUntil(promise: Promise<unknown>): void }) {
     ctx.waitUntil(deliver(env));
+    ctx.waitUntil(report(env));
   },
 
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -76,6 +116,15 @@ export default {
     };
     const response =
       (await handleStats(request, { store: d1Counts(env.READERS), limiter, postExists })) ??
+      (await handleReport(request, {
+        ...reportDeps(env),
+        key: env.RESEND_API_KEY && env.REPORT_TO ? env.REPORT_KEY : undefined,
+        render: (built, test) => reportEmail(built, CANONICAL_ORIGIN, test),
+        sendTest: async (email) => {
+          const key = `report-test-${Date.now()}`;
+          await resendSingleMailer(env.RESEND_API_KEY!).send({ to: env.REPORT_TO!, ...email }, key);
+        },
+      })) ??
       (await handleNewsletter(request, {
         store: d1Subscribers(env.READERS),
         limiter,

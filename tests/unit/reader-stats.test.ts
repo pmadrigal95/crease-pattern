@@ -7,11 +7,11 @@ const setup = (limit = 100) => {
   const rows = new Map<string, Counts>();
   const store: CountStore = {
     async get(slug) {
-      return rows.get(slug) ?? { views: 0, reads: 0, helped: 0 };
+      return rows.get(slug) ?? { views: 0, reads: 0, helped: 0, shared: 0 };
     },
     async add(slug, event) {
-      const row = rows.get(slug) ?? { views: 0, reads: 0, helped: 0 };
-      row[({ view: 'views', read: 'reads', helped: 'helped' } as const)[event]] += 1;
+      const row = rows.get(slug) ?? { views: 0, reads: 0, helped: 0, shared: 0 };
+      row[({ view: 'views', read: 'reads', helped: 'helped', share: 'shared' } as const)[event]] += 1;
       rows.set(slug, row);
     },
   };
@@ -38,26 +38,26 @@ const post = (path: string, headers: Record<string, string> = {}) =>
 const slug = 'the-work-before-the-shape';
 
 describe('reader stats API', () => {
-  test('counts a view, a read and a "this helped", and returns the totals', async () => {
+  test('counts a view, a read, a "this helped" and a share, and returns the totals', async () => {
     const { deps } = setup();
-    for (const event of ['view', 'view', 'read', 'helped'])
+    for (const event of ['view', 'view', 'read', 'helped', 'share'])
       expect((await handleStats(post(`/api/stats/${slug}/${event}`), deps))!.status).toBe(204);
     const res = (await handleStats(new Request(`${site}/api/stats/${slug}`), deps))!;
     expect(res.status).toBe(200);
     expect(res.headers.get('Cache-Control')).toBe('public, max-age=60');
-    expect(await res.json()).toEqual({ views: 2, reads: 1, helped: 1 });
+    expect(await res.json()).toEqual({ views: 2, reads: 1, helped: 1, shared: 1 });
   });
 
   test('a post nobody has read yet answers zeros', async () => {
     const { deps } = setup();
     const res = (await handleStats(new Request(`${site}/api/stats/${slug}`), deps))!;
-    expect(await res.json()).toEqual({ views: 0, reads: 0, helped: 0 });
+    expect(await res.json()).toEqual({ views: 0, reads: 0, helped: 0, shared: 0 });
   });
 
   test('refuses unknown posts, unknown events and malformed slugs without storing anything', async () => {
     const { deps, rows } = setup();
     expect((await handleStats(post('/api/stats/not-a-post/view'), deps))!.status).toBe(404);
-    expect((await handleStats(post(`/api/stats/${slug}/share`), deps))!.status).toBe(404);
+    expect((await handleStats(post(`/api/stats/${slug}/like`), deps))!.status).toBe(404);
     expect((await handleStats(post('/api/stats/..%2Fadmin/view'), deps))!.status).toBe(404);
     expect((await handleStats(post("/api/stats/x';DROP TABLE post_stats;--/view"), deps))!.status).toBe(404);
     expect(rows.size).toBe(0);
