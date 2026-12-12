@@ -161,6 +161,28 @@ describe('the hourly run', () => {
   });
 });
 
+describe('traffic in the report', () => {
+  test('a month before with no page views is not compared against', async () => {
+    const clock = { now: at('2026-12-11T15:00:00Z') };
+    const quietBefore: TrafficSource = async (from) =>
+      from.getTime() < at('2026-12-01T00:00:00Z') ? { ...traffic(0), pageViews: 0 } : traffic(50);
+    const { deps } = setup(clock, quietBefore);
+    const report = await buildReport('2026-12', deps);
+    expect(report.traffic?.visits).toBe(50);
+    expect(report.previousTraffic).toBeNull();
+    expect(reportEmail(report, ORIGIN).html).not.toContain('desde 0');
+  });
+
+  test('says in Spanish what is missing when analytics is not set up, ending in one period', async () => {
+    const clock = { now: at('2027-01-01T14:15:00Z') };
+    const { deps, outbox } = setup(clock, null);
+    await runMonthlyReport(deps);
+    const html = reportEmail(outbox[0]!, ORIGIN).html;
+    expect(html).toContain('faltan los secretos CF_ANALYTICS_TOKEN');
+    expect(html).not.toContain('..');
+  });
+});
+
 describe('the newsletter in the report', () => {
   test('counts confirmed readers per language, who joined in the month, and who left', async () => {
     const clock = { now: at('2027-01-20T10:00:00Z') };

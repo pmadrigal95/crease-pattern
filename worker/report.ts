@@ -163,12 +163,18 @@ export const buildReport = async (month: Month, deps: BuildDeps): Promise<Report
     .sort((a, b) => b.reads - a.reads || b.views - a.views);
 
   let traffic: SiteTraffic | null = null;
-  let trafficError: string | null = deps.traffic ? null : 'Analytics is not set up yet.';
+  let trafficError: string | null = deps.traffic
+    ? null
+    : 'faltan los secretos CF_ANALYTICS_TOKEN, CF_ACCOUNT_ID o CF_WEB_ANALYTICS_SITE_TAG';
   let previousTraffic: SiteTraffic | null = null;
   if (deps.traffic) {
     try {
       traffic = await deps.traffic(from, to);
-      previousTraffic = await deps.traffic(monthStart(previous), from).catch(() => null);
+      // A month with no page views at all is a month before analytics, not a month to beat.
+      previousTraffic = await deps
+        .traffic(monthStart(previous), from)
+        .then((month) => (month.pageViews > 0 ? month : null))
+        .catch(() => null);
     } catch (error) {
       trafficError = error instanceof Error ? error.message : String(error);
     }
