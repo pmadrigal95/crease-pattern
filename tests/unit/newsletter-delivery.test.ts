@@ -33,7 +33,12 @@ const edition = (over: Partial<Edition> = {}): Edition => ({
 });
 
 const setup = (editions: Edition[]) => {
-  const db = migratedDb('0002_subscribers.sql', '0003_newsletter_sends.sql');
+  const db = migratedDb(
+    '0001_post_stats.sql',
+    '0002_subscribers.sql',
+    '0003_newsletter_sends.sql',
+    '0004_monthly_report.sql',
+  );
   const outbox: { emails: OutgoingEmail[]; key: string }[] = [];
   const failOn = new Set<number>();
   const deps: DeliveryDeps = {

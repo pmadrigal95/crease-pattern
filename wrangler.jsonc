@@ -35,6 +35,8 @@
   // Precrease by email: once an hour, at a quarter past, the Worker mails editions that came out
   // and haven't gone out yet (worker/delivery.ts). The daily deploy lands at 12:00 UTC, so a post
   // published that morning goes out by 12:15.
+  // The same run keeps a snapshot of the reader counts on the 1st and, from 14:00 UTC that day,
+  // mails Pablo last month's report, retrying hourly until it goes (worker/report.ts, ADR 0011).
   "triggers": { "crons": ["15 * * * *"] },
   // At most 30 counted events per visitor and post per minute. The key holds the IP only inside
   // the rate limiter, in memory; it is never written anywhere.

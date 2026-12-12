@@ -1,6 +1,6 @@
 /**
- * Reader counts for Precrease posts (M3a.3, decision 37): views, reads to the end, and "this
- * helped". Public from day one, counted per post and nothing else: no cookies, no IDs, no IPs
+ * Reader counts for Precrease posts (M3a.3, decision 37): views, reads to the end, "this
+ * helped", and shares (the share sheet used, ADR 0011). Public from day one, counted per post and nothing else: no cookies, no IDs, no IPs
  * stored. The IP is used only by the rate limiter, in memory, for a minute, so one visitor can't
  * inflate a post's numbers.
  *
@@ -8,21 +8,22 @@
  * unit tests can run it without Cloudflare. worker/index.ts wires it to D1 and the rate-limiting
  * binding.
  *
- *   GET  /api/stats/<slug>          → { views, reads, helped }, cached for a minute
- *   POST /api/stats/<slug>/<event>  → 204; event is view, read or helped
+ *   GET  /api/stats/<slug>          → { views, reads, helped, shared }, cached for a minute
+ *   POST /api/stats/<slug>/<event>  → 204; event is view, read, helped or share
  */
 
 import { fromThisSite, json, visitor, type Limiter } from './http';
 
 export type { Limiter } from './http';
 
-export const EVENTS = ['view', 'read', 'helped'] as const;
+export const EVENTS = ['view', 'read', 'helped', 'share'] as const;
 export type ReaderEvent = (typeof EVENTS)[number];
 
 export interface Counts {
   views: number;
   reads: number;
   helped: number;
+  shared: number;
 }
 
 /** Where counts live. D1 in production, a Map in tests. */
@@ -59,7 +60,7 @@ const readCounts = async (request: Request, slug: string, deps: Deps): Promise<R
   return json(await deps.store.get(slug), 200, { 'Cache-Control': 'public, max-age=60' });
 };
 
-/** POST one event: a view, a read or a "this helped". */
+/** POST one event: a view, a read, a "this helped" or a share. */
 const countEvent = async (request: Request, slug: string, event: string, deps: Deps): Promise<Response> => {
   if (!isEvent(event)) return json({ error: 'Unknown event.' }, 404);
   if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405, { Allow: 'POST' });
@@ -74,4 +75,9 @@ const countEvent = async (request: Request, slug: string, event: string, deps: D
 const isEvent = (value: string): value is ReaderEvent => (EVENTS as readonly string[]).includes(value);
 
 /** Column per event, so a request can never name a column itself. */
-export const COLUMN: Record<ReaderEvent, keyof Counts> = { view: 'views', read: 'reads', helped: 'helped' };
+export const COLUMN: Record<ReaderEvent, keyof Counts> = {
+  view: 'views',
+  read: 'reads',
+  helped: 'helped',
+  share: 'shared',
+};

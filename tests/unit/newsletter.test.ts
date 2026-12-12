@@ -19,7 +19,7 @@ const SECRET = 'test-secret';
 
 /** `secret: null` runs it before NEWSLETTER_SECRET is set. */
 const setup = ({ limit = 100, secret = SECRET as string | null } = {}) => {
-  const db = migratedDb('0002_subscribers.sql');
+  const db = migratedDb('0001_post_stats.sql', '0002_subscribers.sql', '0004_monthly_report.sql');
   const mailbox: { to: string; lang: Lang; confirmUrl: string }[] = [];
   const clock = { now: 1_800_000_000_000 };
   let tokens = 0;
