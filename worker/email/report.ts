@@ -18,6 +18,9 @@ const monthName = (month: string, withYear = true) =>
     timeZone: 'UTC',
   }).format(new Date(`${month}-01T00:00:00Z`));
 
+/** An error as the end of a sentence: one period, never two. */
+const sentence = (text: string | null) => `${(text ?? 'sin datos').replace(/\.+$/, '')}.`;
+
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "▲ 12 %", "▼ 3 %", "▲ desde 0", or nothing when there's no earlier month to compare with. */
@@ -158,7 +161,7 @@ const devices = (traffic: SiteTraffic) => {
 const siteSection = (report: Report) => {
   const { traffic, previousTraffic } = report;
   if (!traffic)
-    return `${heading('El sitio')}${paragraph(escapeHtml(`No se pudo leer la analítica de Cloudflare: ${report.trafficError ?? 'sin datos'}.`), 'mute', 15)}`;
+    return `${heading('El sitio')}${paragraph(escapeHtml(`No se pudo leer la analítica de Cloudflare: ${sentence(report.trafficError)}`), 'mute', 15)}`;
   const vitals = vitalsRows(traffic.vitals);
   return [
     heading('El sitio'),
@@ -284,7 +287,7 @@ export const reportEmail = (report: Report, origin: string, test = false): Repor
     'EL SITIO',
     traffic
       ? `Visitas ${n(traffic.visits)} ${change(traffic.visits, report.previousTraffic?.visits)}\nPáginas vistas ${n(traffic.pageViews)} ${change(traffic.pageViews, report.previousTraffic?.pageViews)}\nDe dónde llegan: ${traffic.referrers.map((row) => `${sourceName(row.name)} ${n(row.count)}`).join(', ')}`
-      : `No se pudo leer la analítica: ${report.trafficError ?? 'sin datos'}.`,
+      : `No se pudo leer la analítica de Cloudflare: ${sentence(report.trafficError)}`,
     '',
     'PRECREASE',
     ...report.posts.map(
