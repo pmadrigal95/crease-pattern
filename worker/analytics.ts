@@ -82,7 +82,12 @@ export const cloudflareTraffic =
     const ask = async <T>(query: string): Promise<T> => {
       const response = await send(GRAPHQL, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${config.token}`, 'Content-Type': 'application/json' },
+        headers: {
+          // A secret pasted with a stray space or line break makes Cloudflare answer 400.
+          Authorization: `Bearer ${config.token.trim()}`,
+          'Content-Type': 'application/json',
+          'User-Agent': 'crease-pattern-monthly-report',
+        },
         body: JSON.stringify({
           query,
           variables: {
@@ -95,14 +100,21 @@ export const cloudflareTraffic =
           },
         }),
       });
-      if (!response.ok) throw new Error(`Cloudflare analytics answered ${response.status}.`);
+      if (!response.ok) {
+        // Cloudflare says why in the body ("Invalid format for Authorization header"); keep it.
+        const why = await response
+          .json()
+          .then((body) => (body as { errors?: { message: string }[] }).errors?.[0]?.message)
+          .catch(() => undefined);
+        throw new Error(`Cloudflare analytics answered ${response.status}${why ? `: ${why}` : ''}`);
+      }
       const body = (await response.json()) as {
         data?: { viewer: { accounts: T[] } };
         errors?: { message: string }[] | null;
       };
       const account = body.data?.viewer.accounts[0];
       if (body.errors?.length || !account)
-        throw new Error(`Cloudflare analytics: ${body.errors?.[0]?.message ?? 'no account in the answer'}.`);
+        throw new Error(`Cloudflare analytics: ${body.errors?.[0]?.message ?? 'no account in the answer'}`);
       return account;
     };
 

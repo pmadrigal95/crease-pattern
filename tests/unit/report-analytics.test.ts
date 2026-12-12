@@ -74,3 +74,18 @@ test('fails on an API error, but missing vitals only leave them empty', async ()
   const traffic = await cloudflareTraffic(config, partial.send)(new Date(0), new Date(1));
   expect(traffic.vitals).toEqual({ lcpMs: null, inpMs: null, cls: null });
 });
+
+test("trims the token, and keeps Cloudflare's reason when it refuses", async () => {
+  const seen: (string | null)[] = [];
+  const send = (async (_url: string, init: RequestInit) => {
+    seen.push(new Headers(init.headers).get('Authorization'));
+    return Response.json(
+      { errors: [{ message: 'Invalid format for Authorization header' }] },
+      { status: 400 },
+    );
+  }) as typeof fetch;
+  await expect(
+    cloudflareTraffic({ ...config, token: ' t0k\r\n' }, send)(new Date(0), new Date(1)),
+  ).rejects.toThrow('Cloudflare analytics answered 400: Invalid format for Authorization header');
+  expect(seen[0]).toBe('Bearer t0k');
+});
