@@ -151,12 +151,12 @@ describe('the hourly run', () => {
   test('without traffic the report still goes, and says why', async () => {
     const clock = { now: at('2027-01-01T14:15:00Z') };
     const failing: TrafficSource = async () => {
-      throw new Error('Cloudflare analytics answered 403.');
+      throw new Error('Cloudflare analytics answered 403');
     };
     const { deps, outbox } = setup(clock, failing);
     await runMonthlyReport(deps);
     expect(outbox[0]!.traffic).toBeNull();
-    expect(outbox[0]!.trafficError).toBe('Cloudflare analytics answered 403.');
+    expect(outbox[0]!.trafficError).toBe('Cloudflare analytics answered 403');
     expect(reportEmail(outbox[0]!, ORIGIN).html).toContain('Cloudflare analytics answered 403.');
   });
 });
@@ -236,7 +236,7 @@ describe('the email', () => {
   test('describes change against the month before', () => {
     expect(change(120, 100)).toBe('▲ 20 %');
     expect(change(80, 100)).toBe('▼ 20 %');
-    expect(change(5, 0)).toBe('nuevo');
+    expect(change(5, 0)).toBe('▲ desde 0');
     expect(change(5, null)).toBe('');
   });
 });

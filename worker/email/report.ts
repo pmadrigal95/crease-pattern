@@ -20,10 +20,10 @@ const monthName = (month: string, withYear = true) =>
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** "▲ 12 %", "▼ 3 %", "nuevo", or nothing when there's no earlier month to compare with. */
+/** "▲ 12 %", "▼ 3 %", "▲ desde 0", or nothing when there's no earlier month to compare with. */
 export const change = (now: number, before: number | null | undefined): string => {
   if (before === null || before === undefined) return '';
-  if (before === 0) return now > 0 ? 'nuevo' : '';
+  if (before === 0) return now > 0 ? '▲ desde 0' : '';
   const percent = Math.round(((now - before) / before) * 100);
   if (percent === 0) return '= igual';
   return `${percent > 0 ? '▲' : '▼'} ${Math.abs(percent)} %`;
