@@ -26,6 +26,13 @@ references:
     url: https://github.com/joelparkerhenderson/architecture-decision-record
     note: Templates and examples collected from many teams.
     kind: further
+  - title: Registro de decisiones de arquitectura (ADRs)
+    author: Carlos Marin
+    year: 2026
+    url: https://runnablepatterns.com/soft_skills/leadership/adr/
+    note: An introduction in Spanish, with a team example.
+    kind: further
+    lang: es
 ---
 
 In October I wrote a rule for this repository: everything specific to the site's concept (the Inspector, the
@@ -43,7 +50,7 @@ before you build. This post is how.
 ## What a decision record is
 
 A decision record is one page in the repository, next to the code it explains. It has a number, a date and a
-status, and it's never deleted.<MarginNote>The usual name is **ADR**, for _architecture decision record_. Michael Nygard proposed the format in 2011, in a blog post that still reads well.</MarginNote>
+status, and it's never deleted.<MarginNote>The usual name is **ADR**, for _architecture decision record_: the record of one architecture decision. Michael Nygard proposed the format in 2011, in a blog post that still reads well.</MarginNote>
 This site keeps its records in `docs/decisions`, from `0001-stack.md` to `0011-monthly-report.md`.
 
 Not every choice needs one. I write one when a decision is expensive to undo, when someone is likely to question
@@ -67,8 +74,8 @@ see whether that's still true.
 
 **Alternatives.** What was turned down, and why. Decision 0001 names Next.js, Nuxt and SvelteKit, each with its
 reason; Next.js, for example, ships the React runtime on every page, and here the 3D is a layer, not the product.
-Decision 0006 turned down Keystatic, a CMS that would have needed a login and write access to the repository. This
-is the part that saves the most time later, because it's the first thing anyone new suggests.
+Decision 0006 turned down Keystatic, a CMS that would have needed a login and write access to the repository. It's
+the part that saves the most time: when someone new suggests the same thing, the discussion is already written.
 
 **Consequences, including the bad ones.** What the decision costs. Decision 0006 admits that writing on a phone is
 plainer than a CMS form, and adds when to look again: if that slows down the writing, this is the decision to
@@ -81,13 +88,14 @@ the first needs reviewed apps and expiring tokens, the second needs tracking pix
 
 ## Replace a decision, don't edit it
 
-When 0008 replaced 0004, I didn't rewrite 0004. It's still in the folder, marked as superseded, and 0008 says what
+A record that isn't edited isn't frozen either: the original text stays as it was, and anything added goes at the
+end, with a date. When 0008 replaced 0004, I didn't rewrite 0004. It's still in the folder, marked as superseded, and 0008 says what
 it replaces and why. Together they tell the whole story: what I expected, what happened and what I learned. Had I
 edited 0004, the repository would look like it always knew.
 
 Small changes go at the end, with a date. Decision 0006 has an update from December about a faster CI lane for
-posts; decision 0007 has a note about the redesigned end of each post. The decision stays the same, and the record
-stays honest about when it changed.
+posts; decision 0007 has a note about the redesigned end of each post. The decision doesn't change, and the record
+stays honest about when something was added.
 
 ## A decision you can check
 
@@ -105,9 +113,18 @@ An AI assistant reads your code fast, but it reads it the way a new teammate wou
 of the reasons. Ask it for a way to write posts from a phone and a CMS is a reasonable first suggestion. It can't
 know you already weighed one and said no.
 
-A folder of decisions is context you can hand it. The alternatives tell it what not to propose again; the
+A folder of decisions gives it that context. The alternatives tell it what not to propose again; the
 consequences tell it what to protect. It works the other way too: once you've decided, an assistant can help you
 write the record, from your notes, without making the decision for you.
+
+## Before you write one
+
+- **Is it expensive to undo, or will someone question it?** If neither, a commit message is enough.
+- **Does the context make sense without the answer?** If it only makes sense once you know the decision, it's a
+  justification, not context.
+- **Did you write why each alternative lost?** "We considered X" without a reason gets you the same discussion
+  again.
+- **Which consequence would change your mind?** Write it down. That's how you'll know when to replace the record.
 
 ## A template to copy
 
@@ -131,16 +148,11 @@ What we do now, in the present tense, specific enough to check.
 ## Consequences
 
 What this costs, including the bad parts, and what would make us revisit it.
+
+## References (optional)
+
+Other decisions, issues or documents that help explain this one.
 ```
-
-## Before you write one
-
-- **Is it expensive to undo, or will someone question it?** If neither, a commit message is enough.
-- **Does the context make sense without the answer?** If it only makes sense once you know the decision, it's a
-  justification, not context.
-- **Did you write why each alternative lost?** "We considered X" without a reason gets you the same discussion
-  again.
-- **Which consequence would change your mind?** Write it down. That's how you'll know when to replace the record.
 
 The eleven records behind this site, including the one that didn't survive, are in the
 [repository](https://github.com/pmadrigal95/crease-pattern/tree/main/docs/decisions).
