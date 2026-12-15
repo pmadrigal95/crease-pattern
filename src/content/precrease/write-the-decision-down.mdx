@@ -1,0 +1,146 @@
+---
+number: 4
+title: Write the decision down
+description: A decision record fits on one page and keeps the reason behind the code. How to write one, with the eleven this site keeps.
+date: 2027-02-02
+format: basic-folds
+topics: [architecture, craft, ai]
+lang: en
+draft: false
+reel:
+  hook: A rule that nothing follows is worse than no rule.
+  beats:
+    - Code shows what was decided. It doesn't show why.
+    - A decision record keeps the why on one page, next to the code.
+    - This site keeps eleven of them, and one already replaced another.
+  close: The parts, the template and four questions are in Precrease No. 004.
+references:
+  - title: Documenting Architecture Decisions
+    author: Michael Nygard
+    year: 2011
+    url: https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+    note: The short post that proposed the format.
+    kind: source
+  - title: Architecture decision record (ADR)
+    author: Joel Parker Henderson
+    url: https://github.com/joelparkerhenderson/architecture-decision-record
+    note: Templates and examples collected from many teams.
+    kind: further
+---
+
+In October I wrote a rule for this repository: everything specific to the site's concept (the Inspector, the
+origami figures, the three identities) would live on its own branch and in its own folders, so the concept could
+be replaced without touching the foundations. It was written down as decision 0004.
+
+I never followed it. The concept became the site, the branch was retired, and the folders stayed
+empty. In December I replaced 0004 with decision 0008, which says why in one line: a rule that nothing follows is
+worse than no rule, because it tells the next reader something false about where the code lives.
+
+I only noticed the gap because the rule was written down. Code shows what was decided. It doesn't show why, or
+what was turned down along the way. [No. 001](/precrease/the-work-before-the-shape) suggested writing the decision
+before you build. This post is how.
+
+## What a decision record is
+
+A decision record is one page in the repository, next to the code it explains. It has a number, a date and a
+status, and it's never deleted.<MarginNote>The usual name is **ADR**, for _architecture decision record_. Michael Nygard proposed the format in 2011, in a blog post that still reads well.</MarginNote>
+This site keeps its records in `docs/decisions`, from `0001-stack.md` to `0011-monthly-report.md`.
+
+Not every choice needs one. I write one when a decision is expensive to undo, when someone is likely to question
+it later, or when I turned down something that looked like the obvious answer.
+
+## The parts
+
+Every record on this site has the same parts. Here is each one, with an example from the eleven.
+
+**Title, status and date.** The title says what was decided, not what was discussed: "Production deploy bound to
+main", not "Deploy options". The status says whether it still holds. Decision 0004's status line now reads
+"superseded by 0008".
+
+**Context.** What forced the decision, written before the answer. Decision 0005 opens with a security review that
+found the rule "main is what deploys" wasn't enforced: a deploy could be started by hand from any branch, and the
+job holding the Cloudflare token also ran third-party code. Someone reading that context understands the decision before they reach it.
+
+**Decision.** Concrete, in the present tense, specific enough to check. Decision 0006 says there is no CMS: a post
+is an MDX file in the repository, written in an editor or, from a phone, in GitHub. Anyone can open the folder and
+see whether that's still true.
+
+**Alternatives.** What was turned down, and why. Decision 0001 names Next.js, Nuxt and SvelteKit, each with its
+reason; Next.js, for example, ships the React runtime on every page, and here the 3D is a layer, not the product.
+Decision 0006 turned down Keystatic, a CMS that would have needed a login and write access to the repository. This
+is the part that saves the most time later, because it's the first thing anyone new suggests.
+
+**Consequences, including the bad ones.** What the decision costs. Decision 0006 admits that writing on a phone is
+plainer than a CMS form, and adds when to look again: if that slows down the writing, this is the decision to
+revisit. A cost written down in advance, with the condition for changing course, turns a future argument into a
+quick check.
+
+**What it doesn't cover.** Optional, and useful when the same questions are bound to come up. Decision 0011, the
+monthly report, says it doesn't read each social network's numbers or the newsletter's opens, and explains why:
+the first needs reviewed apps and expiring tokens, the second needs tracking pixels the newsletter doesn't use.
+
+## Replace a decision, don't edit it
+
+When 0008 replaced 0004, I didn't rewrite 0004. It's still in the folder, marked as superseded, and 0008 says what
+it replaces and why. Together they tell the whole story: what I expected, what happened and what I learned. Had I
+edited 0004, the repository would look like it always knew.
+
+Small changes go at the end, with a date. Decision 0006 has an update from December about a faster CI lane for
+posts; decision 0007 has a note about the redesigned end of each post. The decision stays the same, and the record
+stays honest about when it changed.
+
+## A decision you can check
+
+Decision 0004 failed quietly because nothing checked it. Where a rule can be checked, this site checks it in CI:
+
+- **0005, deploys.** `scripts/check-workflows.ts` fails the build if any workflow stops following the deploy
+  rules.
+- **0003, identities.** A contrast test fails if a palette change breaks WCAG AA in any of the six combinations of
+  identity and theme.
+- **0009, the domain.** A test fails if the Worker and the site's configuration disagree about the domain.
+
+## Before you prompt
+
+An AI assistant reads your code fast, but it reads it the way a new teammate would: it sees what's there and none
+of the reasons. Ask it for a way to write posts from a phone and a CMS is a reasonable first suggestion. It can't
+know you already weighed one and said no.
+
+A folder of decisions is context you can hand it. The alternatives tell it what not to propose again; the
+consequences tell it what to protect. It works the other way too: once you've decided, an assistant can help you
+write the record, from your notes, without making the decision for you.
+
+## A template to copy
+
+```markdown
+# 0012 · What was decided, in a few words
+
+Status: accepted · 2027-02-02
+
+## Context
+
+What forced this decision. The problem, not the answer.
+
+## Decision
+
+What we do now, in the present tense, specific enough to check.
+
+## Alternatives considered
+
+- **Option:** what it offered, and why it lost.
+
+## Consequences
+
+What this costs, including the bad parts, and what would make us revisit it.
+```
+
+## Before you write one
+
+- **Is it expensive to undo, or will someone question it?** If neither, a commit message is enough.
+- **Does the context make sense without the answer?** If it only makes sense once you know the decision, it's a
+  justification, not context.
+- **Did you write why each alternative lost?** "We considered X" without a reason gets you the same discussion
+  again.
+- **Which consequence would change your mind?** Write it down. That's how you'll know when to replace the record.
+
+The eleven records behind this site, including the one that didn't survive, are in the
+[repository](https://github.com/pmadrigal95/crease-pattern/tree/main/docs/decisions).
