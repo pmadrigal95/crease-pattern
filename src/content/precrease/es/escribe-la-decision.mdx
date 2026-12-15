@@ -1,0 +1,165 @@
+---
+number: 4
+title: Escribe la decisión
+description: Un registro de decisión cabe en una página y conserva las razones detrás del código. Cómo escribir uno, con los once de este sitio como ejemplo.
+date: 2027-02-02
+format: basic-folds
+topics: [architecture, craft, ai]
+lang: es
+translationOf: write-the-decision-down
+draft: false
+reel:
+  hook: Una regla que nadie sigue es peor que no tener regla.
+  beats:
+    - El código muestra qué se decidió. No muestra por qué.
+    - Un registro de decisión guarda el porqué en una página, junto al código.
+    - Este sitio tiene once, y uno ya reemplazó a otro.
+  close: Las partes, la plantilla y cuatro preguntas están en Precrease No. 004.
+references:
+  - title: Documenting Architecture Decisions
+    author: Michael Nygard
+    year: 2011
+    url: https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+    note: La entrada corta que propuso el formato.
+    kind: source
+    lang: en
+  - title: Architecture decision record (ADR)
+    author: Joel Parker Henderson
+    url: https://github.com/joelparkerhenderson/architecture-decision-record
+    note: Plantillas y ejemplos reunidos de muchos equipos.
+    kind: further
+    lang: en
+  - title: Registro de decisiones de arquitectura (ADRs)
+    author: Carlos Marin
+    year: 2026
+    url: https://runnablepatterns.com/soft_skills/leadership/adr/
+    note: Una introducción en español, con un ejemplo de equipo.
+    kind: further
+---
+
+En octubre escribí una regla para este repositorio: todo lo propio del concepto del sitio (el Inspector, las
+figuras de origami, las tres identidades) viviría en su propia rama y en sus propias carpetas, para poder
+cambiar el concepto sin tocar la base. Quedó escrita como la decisión 0004.
+
+Nunca la seguí. El concepto se volvió el sitio, la rama se retiró y las carpetas se quedaron vacías. En
+diciembre reemplacé la 0004 con la decisión 0008, que explica el porqué en una línea: una regla que nadie sigue
+es peor que no tener regla, porque le dice algo falso a quien llega después sobre dónde vive el código.
+
+Solo noté el desfase porque la regla estaba escrita. El código muestra qué se decidió. No muestra por qué, ni
+qué se descartó en el camino. El [No. 001](/es/precrease/el-trabajo-antes-de-la-forma) proponía escribir la
+decisión antes de construir. Esta entrada explica cómo.
+
+## Qué es un registro de decisión
+
+Un registro de decisión es una página en el repositorio, junto al código que explica. Tiene un número, una
+fecha y un estado, y nunca se borra.<MarginNote>El nombre usual es **ADR**, siglas de _architecture decision record_: el registro de una sola decisión de arquitectura. Michael Nygard propuso el formato en 2011, en una entrada de blog que todavía se lee bien.</MarginNote>
+Este sitio guarda los suyos en `docs/decisions`, de `0001-stack.md` a `0011-monthly-report.md`.
+
+No toda elección necesita uno. Escribo uno cuando la decisión es cara de revertir, cuando es probable que
+alguien la cuestione más adelante o cuando descarté algo que parecía la respuesta obvia.
+
+## Las partes
+
+Todos los registros de este sitio tienen las mismas partes. Aquí va cada una, con un ejemplo de los once.
+
+**Título, estado y fecha.** El título dice qué se decidió, no qué se discutió: "Publicación a producción solo
+desde main", no "Opciones de publicación". El estado dice si sigue en pie. La línea de estado de la decisión
+0004 ahora dice "reemplazada por 0008".<MarginNote>Los registros de este sitio están en inglés, así que los títulos y las citas de esta entrada van traducidos. Los nombres de archivo se quedan como están.</MarginNote>
+
+**Contexto.** Qué hizo necesaria la decisión, escrito antes de la respuesta. La decisión 0005 empieza con una revisión
+de seguridad que encontró que la regla "main es lo que se publica" no se cumplía: cualquier rama podía
+publicarse a mano, y el trabajo que tenía el token de Cloudflare también corría código de terceros. Quien lee
+ese contexto entiende la decisión antes de llegar a ella.
+
+**Decisión.** Concreta, en presente y lo bastante precisa para comprobarla. La decisión 0006 dice que no hay
+CMS: una entrada es un archivo MDX en el repositorio, escrito en un editor o, desde el teléfono, en GitHub.
+Cualquiera puede abrir la carpeta y ver si eso sigue siendo cierto.
+
+**Alternativas.** Lo que se descartó y por qué. La decisión 0001 nombra Next.js, Nuxt y SvelteKit, cada uno
+con su razón; Next.js, por ejemplo, manda el runtime de React en cada página, y aquí el 3D es una capa, no el
+producto. La decisión 0006 descartó Keystatic, un CMS que habría necesitado un login y permisos de escritura
+sobre el repositorio. Es la parte que más tiempo ahorra: cuando alguien nuevo propone lo mismo, la discusión
+ya está escrita.
+
+**Consecuencias, incluidas las malas.** Lo que cuesta la decisión. La decisión 0006 admite que escribir desde
+el teléfono es más incómodo que un formulario de CMS, y agrega cuándo volver a mirarla: si eso frena la
+escritura, esa es la decisión que hay que revisar. Un costo escrito de antemano, con la condición para cambiar
+de rumbo, convierte una discusión futura en una revisión rápida.
+
+**Lo que no cubre.** Es opcional, y sirve cuando las mismas preguntas van a llegar sí o sí. La decisión 0011,
+la del informe mensual, dice que no lee los números de cada red social ni las aperturas del newsletter, y
+explica por qué: lo primero necesita apps revisadas y tokens que vencen, y lo segundo, píxeles de rastreo que
+el newsletter no usa.
+
+## Una decisión no se edita: se reemplaza
+
+Que un registro no se edite no quiere decir que quede congelado: el texto original no se toca, y lo que se
+agrega va al final, con fecha. Cuando la 0008 reemplazó a la 0004, no reescribí la 0004. Sigue en la carpeta, marcada como reemplazada, y la
+0008 dice qué reemplaza y por qué. Juntas cuentan la historia completa: qué esperaba, qué pasó y qué aprendí.
+Si hubiera editado la 0004, el repositorio parecería haberlo sabido siempre.
+
+Los cambios pequeños van al final, con fecha. La decisión 0006 tiene una actualización de diciembre sobre un
+carril de CI más rápido para las entradas; la 0007 tiene una nota sobre el nuevo cierre de cada entrada. La
+decisión no cambia, y el registro dice con honestidad cuándo se le agregó algo.
+
+## Una decisión que se puede comprobar
+
+La decisión 0004 falló sin que nadie lo notara porque nada la comprobaba. Donde una regla se puede comprobar,
+este sitio la comprueba en CI:
+
+- **0005, la publicación.** `scripts/check-workflows.ts` hace fallar el build si algún workflow deja de cumplir
+  las reglas de publicación.
+- **0003, las identidades.** Una prueba de contraste falla si un cambio de paleta rompe WCAG AA en alguna de
+  las seis combinaciones de identidad y tema.
+- **0009, el dominio.** Una prueba falla si el Worker y la configuración del sitio no coinciden en el dominio.
+
+## Antes del prompt
+
+Un asistente de IA lee tu código rápido, pero lo lee como lo leería alguien nuevo en el equipo: ve lo que hay y
+ninguna de las razones. Pídele una forma de escribir entradas desde el teléfono y un CMS es una primera
+sugerencia razonable. No puede saber que ya lo pensaste y dijiste que no.
+
+Una carpeta de decisiones le da ese contexto. Las alternativas le dicen qué no volver a proponer; las
+consecuencias, qué cuidar. También funciona al revés: una vez que decidiste, un asistente te puede ayudar a
+redactar el registro a partir de tus notas, sin tomar la decisión por ti.
+
+## Antes de escribir uno
+
+- **¿Es cara de revertir, o alguien la va a cuestionar?** Si no es ninguna de las dos, basta con el mensaje del
+  commit.
+- **¿El contexto se entiende sin la respuesta?** Si solo tiene sentido cuando ya conoces la decisión, es una
+  justificación, no un contexto.
+- **¿Escribiste por qué perdió cada alternativa?** "Consideramos X" sin una razón te devuelve a la misma
+  discusión.
+- **¿Qué consecuencia te haría cambiar de opinión?** Escríbela. Así vas a saber cuándo reemplazar el registro.
+
+## Una plantilla para copiar
+
+```markdown
+# 0012 · Qué se decidió, en pocas palabras
+
+Estado: aceptada · 2027-02-02
+
+## Contexto
+
+Qué hizo necesaria esta decisión. El problema, no la respuesta.
+
+## Decisión
+
+Lo que hacemos ahora, en presente y lo bastante preciso para comprobarlo.
+
+## Alternativas consideradas
+
+- **Opción:** lo que ofrecía, y por qué perdió.
+
+## Consecuencias
+
+Lo que cuesta, incluidas las partes malas, y qué nos haría revisarla.
+
+## Referencias (opcional)
+
+Otras decisiones, issues o documentos que ayudan a entender esta.
+```
+
+Los once registros detrás de este sitio, incluido el que no sobrevivió, están en el
+[repositorio](https://github.com/pmadrigal95/crease-pattern/tree/main/docs/decisions).

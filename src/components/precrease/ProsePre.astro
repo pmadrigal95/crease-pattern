@@ -1,0 +1,23 @@
+---
+/**
+ * A code block in a Precrease post: the post page maps MDX's <pre> here (src/pages/[...locale]/
+ * precrease/[slug].astro), as it does tables with ProseTable. A line longer than the column makes
+ * the block scroll sideways (`.prose pre` in base.css), and a region that scrolls must be reachable
+ * by keyboard. So while the block actually scrolls, it takes focus; on a wide screen it adds no
+ * empty tab stop. base.css draws the focus ring.
+ */
+---
+
+<pre data-scrolls {...Astro.props}><slot /></pre>
+
+<script>
+  const blocks = document.querySelectorAll<HTMLElement>('pre[data-scrolls]');
+  const reach = (block: HTMLElement) => {
+    if (block.scrollWidth > block.clientWidth) block.tabIndex = 0;
+    else block.removeAttribute('tabindex');
+  };
+  const observer = new ResizeObserver((entries) => {
+    for (const entry of entries) reach(entry.target as HTMLElement);
+  });
+  for (const block of blocks) observer.observe(block);
+</script>
