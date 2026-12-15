@@ -15,6 +15,10 @@ overrides:
   # that this project never fetches) has a denial-of-service advisory fixed in 6.2.4; get-uri still
   # asks for ^5, so Dependabot can't lift it. Pin it here.
   'basic-ftp@<6.2.4': ^6.2.4
+  # css-what 7.x (svgo and css-select 6, through astro) has three moderate advisories fixed in
+  # 8.1.0; svgo still asks for ^7, so Dependabot can't lift it. 8.x keeps the same API and only
+  # drops the CommonJS build, which Node 24 loads through require(esm). Pin it here.
+  'css-what@<8.1.0': ^8.1.0
   # ws 8.x before 8.23.0 (wrangler → miniflare, and Lighthouse CI → puppeteer-core; development only)
   # has a memory-exhaustion advisory fixed in 8.23.0; their ranges lag behind, so pin it here.
   'ws@>=8 <8.23.0': ^8.23.0
