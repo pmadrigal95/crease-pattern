@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { topicIds } from '../../src/config/precrease';
 import { expectNoAxeViolations } from '../support/axe';
 import { quietFor } from '../support/time';
 
@@ -209,7 +210,12 @@ test('the sitemap pairs each post with its edition and leaves out noindex pages'
     xml.match(/<url><loc>[^<]*\/es\/precrease\/el-trabajo-antes-de-la-forma<\/loc>.*?<\/url>/)?.[0] ?? '';
   expect(entry).toContain('hreflang="en" href="https://');
   expect(entry).toContain('/precrease/the-work-before-the-shape"');
-  expect(xml).not.toContain('/precrease/topics/');
+  // A topic page is listed once it gathers three posts (decision 47); a thinner one is noindex and left out.
+  for (const id of topicIds) {
+    const html = await (await request.get(`/precrease/topics/${id}`)).text();
+    const listed = xml.includes(`/precrease/topics/${id}</loc>`);
+    expect(listed, id).toBe(!html.includes('noindex'));
+  }
   expect(await (await request.get('/robots.txt')).text()).toMatch(/^Sitemap: https:\/\/.+\/sitemap\.xml$/m);
 });
 
