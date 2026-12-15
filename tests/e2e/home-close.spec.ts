@@ -12,7 +12,8 @@ test('the home page shows the latest Crease as a cover, the two before it as car
   await expect(cover.locator('h3 a')).toHaveAttribute('href', /^\/precrease\/.+/);
   // The number only with its label, on the cover's sheet; the rest say what each post is in words.
   await expect(cover.locator('.stamp')).toHaveText(/^Crease No\. \d{3}$/);
-  await expect(cover.locator('.kind')).toHaveText(/^Essay · .+$/);
+  // Format · topic, in words, whatever the latest post is (an essay, a note, a Basic Folds…).
+  await expect(cover.locator('.kind')).toHaveText(/^[^·\d]+ · [^·\d]+$/);
   await expect(cover.locator('.meta')).toHaveText(/\d{4} · \d+ min read/);
   const cards = section.locator('.card');
   expect(await cards.count()).toBeLessThanOrEqual(2);
