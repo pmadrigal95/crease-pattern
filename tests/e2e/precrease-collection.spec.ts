@@ -24,18 +24,26 @@ test('inspecting shows where each pattern comes from, fold for fold', async ({ p
   await page.goto('/precrease');
   await inspect(page);
   await expect(page.locator('.origin-note')).toBeVisible();
-  const matches = await page.locator('.collection > li').evaluateAll((pieces) =>
-    pieces.map((piece) => {
-      const drawn = [...piece.querySelectorAll('.post-thumb svg path')].slice(0, 16).map((path) => {
-        const [x1, , x2] = (path.getAttribute('d') ?? '').match(/[\d.]+/g)?.map(Number) ?? [];
-        return `${path.hasAttribute('stroke-dasharray') ? 'v' : 'm'}${(x2 ?? 0) > (x1 ?? 0) ? '╲' : '╱'}`;
-      });
-      const listed = [...piece.querySelectorAll('.origin .cells span')].map(
-        (cell) => `${cell.classList.contains('valley') ? 'v' : 'm'}${cell.textContent?.trim()}`,
-      );
-      return listed.length === 16 && drawn.join() === listed.join();
-    }),
+  // Every piece names its seed; only crease thumbnails (essays) list their 16 folds, since the other
+  // families draw arcs, corners or dots, not folds.
+  const pieces = page.locator('.collection > li');
+  for (const piece of await pieces.all())
+    await expect(piece.locator('.origin b', { hasText: /^0x/ })).toHaveText(/^0x[0-9a-f]{8}$/);
+  const matches = await pieces.evaluateAll((all) =>
+    all
+      .filter((piece) => piece.querySelector('.origin .cells'))
+      .map((piece) => {
+        const drawn = [...piece.querySelectorAll('.post-thumb svg path')].slice(0, 16).map((path) => {
+          const [x1, , x2] = (path.getAttribute('d') ?? '').match(/[\d.]+/g)?.map(Number) ?? [];
+          return `${path.hasAttribute('stroke-dasharray') ? 'v' : 'm'}${(x2 ?? 0) > (x1 ?? 0) ? '╲' : '╱'}`;
+        });
+        const listed = [...piece.querySelectorAll('.origin .cells span')].map(
+          (cell) => `${cell.classList.contains('valley') ? 'v' : 'm'}${cell.textContent?.trim()}`,
+        );
+        return listed.length === 16 && drawn.join() === listed.join();
+      }),
   );
+  expect(matches.length).toBeGreaterThan(0);
   expect(matches.every(Boolean)).toBe(true);
 });
 
