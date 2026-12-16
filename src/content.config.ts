@@ -59,9 +59,15 @@ const precrease = defineCollection({
           }),
         )
         .optional(),
-      /** Script for the vertical video made from this post (M9): hook, three beats, close. */
+      /**
+       * The words of this post's two videos (M9), and the only place they're written: `pnpm reel
+       * <slug>` turns them into the recording prompt. The summary, out the morning the post is,
+       * reads hook, three beats and close. The teaser, out the night before in Spanish only, reads
+       * its one or two lines, so it lives in the Spanish edition.
+       */
       reel: z
         .strictObject({
+          teaser: z.array(z.string().max(120)).min(1).max(2).optional(),
           hook: z.string().max(120),
           beats: z.array(z.string().max(160)).length(3),
           close: z.string().max(120),
