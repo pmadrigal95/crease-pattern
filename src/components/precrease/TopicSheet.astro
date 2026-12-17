@@ -34,26 +34,33 @@ const H = 520;
 const weight = (topic: SheetTopic) => (topic.count ? topic.count * 2 + 1.5 : 1);
 const sized = (list: SheetTopic[]) =>
   list.map((topic) => ({ ...topic, weight: weight(topic) })).toSorted((a, b) => b.weight - a.weight);
-/** A name on one line, or two when it doesn't fit its region (17px serif, about 8.6px a letter). */
-const lines = (label: string, width: number): string[] => {
-  if (label.length * 8.6 <= width - 24) return [label];
-  const words = label.split(' ');
-  const half = Math.ceil(words.length / 2);
-  return [words.slice(0, half).join(' '), words.slice(half).join(' ')];
-};
-/** A smaller topic's name, wrapped the same way (11px sans, about 5.6px a letter). */
-const subLines = (label: string, width: number): string[] => {
-  if (label.length * 5.6 <= width - 18) return [label];
-  const words = label.split(' ');
-  const half = Math.ceil(words.length / 2);
-  return [words.slice(0, half).join(' '), words.slice(half).join(' ')];
-};
+/**
+ * A name broken into lines that fit `room` px, word by word, at about `perLetter` px a letter.
+ * A narrow region gets more lines instead of a line that runs past its edge.
+ */
+const wrap = (label: string, room: number, perLetter: number): string[] =>
+  label.split(' ').reduce<string[]>((lines, word) => {
+    const last = lines.at(-1);
+    if (last !== undefined && `${last} ${word}`.length * perLetter <= room) {
+      lines[lines.length - 1] = `${last} ${word}`;
+    } else {
+      lines.push(word);
+    }
+    return lines;
+  }, []);
+/** A word longer than its whole line is pressed to fit, so it never runs past its region. */
+const squeeze = (line: string, room: number, perLetter: number) =>
+  line.length * perLetter > room ? { textLength: room, lengthAdjust: 'spacingAndGlyphs' } : {};
+/** A topic's name (17px serif, about 8.6px a letter). */
+const lines = (label: string, width: number): string[] => wrap(label, width - 24, 8.6);
+/** A smaller topic's name (11px sans, about 5.6px a letter). */
+const subLines = (label: string, width: number): string[] => wrap(label, width - 18, 5.6);
 const posted = (n: number) =>
   n ? formatCount(n, { one: copy.map.countOne, many: copy.map.count }, lang) : t.toFold;
 
 const regions = treemap(sized(topics), { x: 0, y: 0, w: W, h: H }).map((r) => {
   const name = lines(r.item.label, r.w);
-  const top = name.length > 1 ? 72 : 52;
+  const top = 32 + name.length * 20;
   const pad = 10;
   const subs = treemap(sized(r.item.children), {
     x: r.x + pad,
@@ -82,7 +89,7 @@ const empty = topics.filter((topic) => !topic.count).length;
             </>
           )}
           {r.name.map((line, i) => (
-            <text class="t" x={r.x + 12} y={r.y + 24 + i * 20}>
+            <text class="t" x={r.x + 12} y={r.y + 24 + i * 20} {...squeeze(line, r.w - 24, 8.6)}>
               {line}
             </text>
           ))}
@@ -98,7 +105,7 @@ const empty = topics.filter((topic) => !topic.count).length;
           >
             <rect x={s.x + 2} y={s.y + 2} width={Math.max(0, s.w - 4)} height={Math.max(0, s.h - 4)} rx="3" />
             {subLines(s.item.label, s.w).map((line, i) => (
-              <text class="s" x={s.x + 10} y={s.y + 20 + i * 14}>
+              <text class="s" x={s.x + 10} y={s.y + 20 + i * 14} {...squeeze(line, s.w - 18, 5.6)}>
                 {line}
               </text>
             ))}
