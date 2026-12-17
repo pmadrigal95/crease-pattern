@@ -41,7 +41,7 @@ references:
 ---
 
 En octubre escribí una regla para este repositorio: todo lo propio del concepto del sitio (el Inspector, las
-figuras de origami, las tres identidades) viviría en su propia rama y en sus propias carpetas, para poder
+figuras de origami, las tres identidades) viviría en su propia rama<MarginNote>Una rama es una línea de trabajo separada dentro del repositorio, que se une al resto cuando está lista.</MarginNote> y en sus propias carpetas, para poder
 cambiar el concepto sin tocar la base. Quedó escrita como la decisión 0004.
 
 Nunca la seguí. El concepto se volvió el sitio, la rama se retiró y las carpetas se quedaron vacías. En
@@ -75,7 +75,7 @@ publicarse a mano, y el trabajo que tenía el token de Cloudflare también corr�
 ese contexto entiende la decisión antes de llegar a ella.
 
 **Decisión.** Concreta, en presente y lo bastante precisa para comprobarla. La decisión 0006 dice que no hay
-CMS: una entrada es un archivo MDX en el repositorio, escrito en un editor o, desde el teléfono, en GitHub.
+CMS<MarginNote>Un CMS (sistema de gestión de contenidos) es una aplicación con formularios para escribir y publicar sin tocar código, como WordPress.</MarginNote>: una entrada es un archivo MDX en el repositorio, escrito en un editor o, desde el teléfono, en GitHub.
 Cualquiera puede abrir la carpeta y ver si eso sigue siendo cierto.
 
 **Alternativas.** Lo que se descartó y por qué. La decisión 0001 nombra Next.js, Nuxt y SvelteKit, cada uno
@@ -108,11 +108,11 @@ decisión no cambia, y el registro dice con honestidad cuándo se le agregó alg
 ## Una decisión que se puede comprobar
 
 La decisión 0004 falló sin que nadie lo notara porque nada la comprobaba. Donde una regla se puede comprobar,
-este sitio la comprueba en CI:
+este sitio la comprueba en CI<MarginNote>La integración continua (CI) corre las pruebas y el build en cada cambio, antes de que llegue al sitio.</MarginNote>:
 
 - **0005, la publicación.** `scripts/check-workflows.ts` hace fallar el build si algún workflow deja de cumplir
   las reglas de publicación.
-- **0003, las identidades.** Una prueba de contraste falla si un cambio de paleta rompe WCAG AA en alguna de
+- **0003, las identidades.** Una prueba de contraste falla si un cambio de paleta rompe WCAG AA<MarginNote>WCAG son las pautas de accesibilidad web del W3C. El nivel AA fija, entre otras cosas, el contraste mínimo entre el texto y el fondo.</MarginNote> en alguna de
   las seis combinaciones de identidad y tema.
 - **0009, el dominio.** Una prueba falla si el Worker y la configuración del sitio no coinciden en el dominio.
 
