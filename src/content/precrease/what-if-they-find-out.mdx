@@ -22,7 +22,7 @@ references:
     author: Dena M. Bravata and colleagues
     year: 2020
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7174434/
-    note: A review of 62 studies on how many people experience impostor syndrome, what predicts it and what has been tried to treat it.
+    note: A review of 62 studies on how many people experience impostor syndrome and what predicts it. It found no published studies that evaluated treatments.
     kind: source
   - title: Find A Helpline
     author: ThroughLine
@@ -31,35 +31,41 @@ references:
     kind: further
 ---
 
-You open a PR, the tests pass, and a teammate leaves a comment: "Great work."<MarginNote>A PR (pull request) is a proposed change to the code that someone else reviews before it goes in. That review is called a code review.</MarginNote> Much of that code was suggested by the assistant. You picked the approach, threw out two suggestions that didn't work and fixed a case it missed. But the first thing you think when you read the comment is that you don't deserve it, and that sooner or later someone will find out.
+You open a PR, the tests pass, and a teammate leaves a comment: "Great work."<MarginNote>A PR (pull request) is a proposed change to the code that someone else reviews before it goes in. That review is called a code review.</MarginNote> Much of that code was suggested by the assistant. You picked the approach, threw out two suggestions that didn't work and fixed a case it missed. Even so, the first thing you think is that the praise isn't really yours, and that if someone looks closely, they'll notice you don't know as much as they think.
 
 If that has happened to you, it has a name, and it's more common than it looks.
 
 ## What it is
 
-Impostor syndrome is the feeling that your achievements aren't really yours: that you got here by luck, by someone's mistake, or because no one has looked closely yet. A review by Dena Bravata and colleagues brought together 62 studies with more than 14,000 participants. Depending on the scale each study used, between 9% and 82% of people experience it. It shows up in men and women, from adolescence to late in a career.
+Impostor syndrome shows up when, despite what you've achieved, you feel you don't deserve it: that you got here by luck, that someone overestimated what you know, or that sooner or later they'll find out. A review by Dena Bravata and colleagues brought together 62 studies with more than 14,000 participants. The figures vary a lot, from 9% to 82%, because each study used a different questionnaire and a different cutoff to decide who had it. What does repeat is that it shows up in men and women, from adolescence to late in a career, and that it often comes with anxiety, depression and burnout.
 
-Software is fertile ground for it. Many people got here on their own, without a degree or from another field, and compare themselves with people from a well-known university or a big company. The stack changes every year, so every so often you're a beginner at something again, and that feels like not knowing. And some moments push it harder: a promotion to lead or architect, a tough code review, a technical interview.
+The review doesn't measure whether it's more common in software than in other professions. But this industry has several things that feed it. Many people got here on their own, without a degree or from another field, and compare themselves with people from a well-known university or a big company. The stack changes every year, so every so often you're a beginner at something again, and that feels like not knowing. And some moments push it harder: a promotion to lead or architect, a tough code review, a technical interview.
 
 ## What AI added
 
-With an assistant, the shape of the work changed. Something that used to take an afternoon now takes minutes, and it's easy to conclude the credit belongs to the tool: "I only wrote the prompt."
+With an assistant, something that used to take an afternoon now takes minutes. It's easy to conclude the credit belongs to the tool: "I only wrote the prompt."
 
-Then there are the demos on social media. Every week someone shows an app built "in an hour with AI." They're polished versions, recorded when everything went right, and they look nothing like a normal workday, with requirements that change and code that already exists. But they become the bar you measure your own work against.
+It also changed how you measure yourself. What you knew how to do used to be measured, in large part, by what you could build from scratch. Now you can reach a result that works well without having written most of it yourself. And an uncomfortable question shows up: if I produce more with less effort, am I better at what I do, or am I leaning too hard on the tool?
+
+Sometimes the discomfort has a concrete reason: code went into the PR that you didn't read closely or don't fully understand. Then the feeling is telling you there's reviewing left to do, and that can be fixed. That's what [No. 009](/precrease/without-the-assistant) is about.
+
+Then there's social media. You watch someone build an app in an hour, show a flawless result and say how easy it was. You don't see the attempts they threw out, the bugs they fixed or what they already knew before they started. And you end up comparing your normal day, with requirements that change and code that already exists, to someone else's best moment.
 
 ## What helps
 
-**Separate judgment from typing.** Writing every line was never the whole job. Choosing the approach, reading what the assistant proposes, noticing the missing case and saying no to a suggestion is programming too, and it's the part the tool doesn't do for you. When the assistant types, that work is still yours, even if it shows less.
+No studies have tested treatments for impostor syndrome: Bravata's review didn't find any. What follows are practices that many people in the industry find useful for handling the feeling.
 
-**Keep a record.** Write down the decisions you make, the problems you solved and what you contributed to each project, with dates. When the feeling that you know nothing shows up, the evidence is there in your own words. It also helps at your next performance review. In [No. 004](/precrease/write-the-decision-down) I wrote about recording decisions in a repository, and it works the same way for yourself.
+**Knowing what to accept counts too.** The assistant writing part of the code doesn't mean you stopped taking part. Someone has to decide which solution makes sense, read what it generated, notice when something doesn't work and say no to a suggestion. That work shows less than the code, but without it there would be no PR.
 
-**Say "I don't know."** Asking in public, in a meeting or in the team channel, is scary the first time. Almost always, someone else had the same question. And when you talk about it with colleagues, you often find that someone you admire feels the same way.
+**Keep a record.** Write down the decisions you make, the problems you solved and what you contributed to each project, with dates. When you feel you haven't moved forward or haven't contributed enough, you can go back to that record and see what you solved, what you learned and what you decided. It also helps at your next performance review. In [No. 004](/precrease/write-the-decision-down) I wrote about recording decisions in a repository, and it works the same way for yourself.
+
+**Say "I don't know."** In software, admitting you don't understand part of the system, asking for context or questioning a decision is part of the job, and doing it early prevents expensive mistakes. Asking in public, in a meeting or in the team channel, is scary the first time. Almost always, someone else had the same question. And when you talk about it with colleagues, you often find that someone you admire feels the same way.
 
 ## What's yours
 
-Next time someone says "great work" on something the assistant helped with, think about what you decided. There was something: an approach, a suggestion you threw out, a test you added.
+Next time someone says "great work" on something the assistant helped with, think about what you decided: an approach, a suggestion you threw out, a test you added.
 
-What decision did you make this week that the assistant wouldn't have made for you?
+What part of your work this week needed judgment you still wouldn't know how to delegate?
 
 This is the second part of _What doesn't show_, a series of five notes on mental health in the age of AI. The first, [_Always one model behind_](/precrease/always-one-model-behind), is about FOMO. The third, on burnout, comes out March 2.
 
