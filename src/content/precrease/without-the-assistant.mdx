@@ -1,7 +1,7 @@
 ---
 number: 9
 title: Without the assistant
-description: One day without the assistant, the first line is hard to write, and you wonder whether you can still code. What the studies say, why it depends on how you use AI, and how to get back what got rusty.
+description: One day without the assistant is enough to make you wonder whether you can still code. What the studies say, what they don't, and how to keep learning without giving up AI.
 date: 2027-03-09
 format: note
 topics: [craft, ai]
@@ -13,10 +13,10 @@ draft: false
 reel:
   hook: 'One day without the assistant, you struggle with the first line of something that used to come easily.'
   beats:
-    - 'In an Anthropic experiment, people who handed everything to AI did worse; people who asked questions did better.'
-    - "What you don't use gets rusty, and you can get it back without giving up AI."
+    - 'In an Anthropic experiment, people who handed everything to AI did worse; people who tried to understand the code did better.'
+    - 'How much you learn depends a lot on how you use the assistant, and you can keep learning without giving it up.'
     - 'It helps to explain code before you accept it, and to read the error before asking for the fix.'
-  close: 'How to get back what got rusty is in No. 009.'
+  close: 'How to keep understanding what you build is in No. 009.'
 references:
   - title: How AI assistance impacts the formation of coding skills
     author: Anthropic
@@ -43,19 +43,21 @@ That question shows up at other times too. In an interview with a whiteboard exe
 
 ## What the studies say
 
-The question has a basis. In 2026, Anthropic ran an experiment with 52 people, mostly junior, who had to learn a new library. Those who used AI averaged 50% on a comprehension quiz; those who coded by hand, 67%. I cited it in [No. 005](/precrease/the-career-that-chose-me), and one detail matters here: the average hides very different groups. People who generated code and then asked the assistant follow-up questions to understand it, or asked for code along with an explanation, or only asked conceptual questions, did well, at 65% or more. People who handed everything over, or debugged by asking the AI to fix the error again and again, scored below 40%.
+The worry doesn't come from nowhere. In January 2026, Anthropic published an experiment with 52 people, mostly junior, who had to learn Trio, a Python library they didn't know. On a comprehension quiz taken right after the task, those who used AI averaged 50%; those who coded by hand, 67%. I cited it in [No. 005](/precrease/the-career-that-chose-me), and one detail matters here: the average hides very different groups. People who generated code and then asked the assistant follow-up questions to understand it, or asked for code along with an explanation, or only asked conceptual questions, did well, at 65% or more. People who handed everything over, or debugged by asking the AI to fix the error again and again, scored below 40%.
 
-Another study, by Hao-Ping Lee and colleagues at Microsoft Research, surveyed 319 knowledge workers. They found that more confidence in AI is associated with less critical thinking, and more confidence in yourself with more.
+The study also states its limits. The quiz came minutes after the task, so it doesn't say whether the gap holds over time. And the link between how people used AI and how they scored is an association: it doesn't prove that one way of asking causes a better score.
 
-What you don't use gets rusty. But both studies point the same way: how you use AI counts for more than whether you use it.
+The other work is a survey by Hao-Ping Lee and colleagues at Microsoft Research of 319 knowledge workers. They found that more confidence in AI is associated with less critical thinking, and more confidence in yourself with more. It's what each person reports about their own work, not an experiment.
+
+Neither says you should give up AI, or that using it makes you forget how to code. What they suggest is that finishing a task with help doesn't always mean you learned it, and that the way you use the tool changes how much you learn while you work with it.
 
 ## If you learned with AI
 
-Some people started coding with the assistant at their side and never went through writing everything by hand. That's not their fault: they learned with the tools there were. And the way to fill those gaps is the same as the way to get back what got rusty.
+Some people also started coding with an assistant at their side. For them, asking it for help isn't a habit that came later: it was always part of how they learned. That doesn't keep them from building their own fundamentals, but it takes time set aside on purpose, and the habits below work for that as well as for getting back what you forgot.
 
 ## What helps
 
-**Explain before you accept.** Before accepting a change from the assistant, explain it out loud, or in a comment, as if you were telling a teammate. If you can't, it's not ready to commit yet.<MarginNote>A commit is a change saved to the repository's history, with a message that says what was done.</MarginNote> Ask the assistant about whatever you don't understand, which is exactly what the groups that did best were doing.
+**Explain before you accept.** Before accepting a change from the assistant, explain it out loud, or in a comment, as if you were telling a teammate. If there's a part you can't justify, find out what's going on before you commit.<MarginNote>A commit is a change saved to the repository's history, with a message that says what was done.</MarginNote> Ask the assistant about whatever you don't understand, which is exactly what the groups that did best were doing.
 
 **Read the error first.** When something fails, give the error message a few minutes before passing it to the assistant. Read what it says, where it happened and what you expected. Often the answer is right there, and if it isn't, your question to the assistant will be better. In the study, debugging only with AI was one of the patterns with the worst results.
 
@@ -63,7 +65,9 @@ Some people started coding with the assistant at their side and never went throu
 
 ## An exercise for this week
 
-Pick a function you accepted from the assistant in the last few days and explain it without looking: what it does, why it's written that way and what would happen with an odd input. If you can, good. If not, now you know where to start.
+Pick a function you accepted from the assistant these past few days and, without looking, try to explain what it does, why it's solved that way and what would happen with an unexpected input. You don't need to know it all by heart: the exercise shows you what you understand and what you're missing.
+
+The question at the start was whether you can still code without the assistant. The one that helps more day to day is another: when you use it, do you still understand what you're building?
 
 This is the fourth part of _What doesn't show_, a series of five notes on mental health in the age of AI. The fifth and last, on isolation in remote work, comes out March 16.
 
