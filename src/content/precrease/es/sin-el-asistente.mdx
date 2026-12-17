@@ -1,0 +1,82 @@
+---
+number: 9
+title: Sin el asistente
+description: Un día sin el asistente basta para preguntarte si todavía sabes programar. Qué dicen los estudios, qué no dicen y cómo seguir aprendiendo sin dejar la IA.
+date: 2027-03-09
+format: note
+topics: [craft, ai]
+series:
+  id: lo-que-no-se-ve
+  part: 4
+lang: es
+translationOf: without-the-assistant
+draft: false
+reel:
+  teaser:
+    - 'Un día sin el asistente, y te cuesta escribir la primera línea.'
+    - 'Mañana, en el No. 009: si todavía sabes programar sin IA.'
+  hook: 'Un día sin el asistente, te cuesta escribir la primera línea de algo que antes te salía solo.'
+  beats:
+    - 'En un experimento de Anthropic, a quienes delegaron todo en la IA les fue peor; a quienes buscaron entender el código, mejor.'
+    - 'Cuánto aprendes depende mucho de cómo usas el asistente, y puedes seguir aprendiendo sin dejarlo.'
+    - 'Ayuda explicar el código antes de aceptarlo, y leer el error antes de pedir el arreglo.'
+  close: 'Cómo seguir entendiendo lo que construyes está en el No. 009.'
+references:
+  - title: How AI assistance impacts the formation of coding skills
+    author: Anthropic
+    year: 2026
+    url: https://www.anthropic.com/research/AI-assistance-coding-skills
+    note: Un experimento con 52 personas que aprendían una librería nueva, con y sin asistente de IA, y cómo influyó la forma de usarlo.
+    kind: source
+    lang: en
+  - title: 'The Impact of Generative AI on Critical Thinking: Self-Reported Reductions in Cognitive Effort and Confidence Effects From a Survey of Knowledge Workers'
+    author: Hao-Ping Lee y colegas (Microsoft Research)
+    year: 2025
+    url: https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/
+    note: Una encuesta a 319 personas que trabajan con conocimiento sobre cuánto piensan de forma crítica cuando usan IA.
+    kind: source
+    lang: en
+  - title: Línea Aquí Estoy
+    author: Colegio de Profesionales en Psicología de Costa Rica
+    url: https://aquiestoy.cr
+    note: Línea gratuita de atención psicológica y emocional en Costa Rica.
+    kind: further
+---
+
+Una mañana el asistente no responde: se cayó el servicio, o no hay internet. Tienes que escribir una función que en otra época habrías escrito sin pensar, y te quedas viendo el archivo vacío más tiempo del que te gustaría admitir. Cuando por fin arrancas, te sale, pero la duda se queda: ¿todavía sé programar sin el asistente?
+
+Esa duda aparece en otros momentos también. En una entrevista con un ejercicio en papel o en pizarra. Cuando aprobaste un código que funciona y alguien te pregunta por qué funciona, y no sabes bien qué contestar. O cuando le explicas un fundamento a alguien junior y notas que lo tienes oxidado.
+
+## Lo que dicen los estudios
+
+La duda no sale de la nada. En enero de 2026, Anthropic publicó un experimento con 52 personas, casi todas junior, que tenían que aprender Trio, una librería de Python que no conocían.<MarginNote>Una librería es código que alguien más escribió y publicó para que otras personas lo reutilicen.</MarginNote> En una prueba de comprensión hecha justo después de la tarea, las que usaron IA sacaron en promedio 50 %; las que programaron a mano, 67 %. Lo cité en el [No. 005](/es/precrease/esta-carrera-me-escogio), y hay un detalle que importa aquí: el promedio esconde grupos muy distintos. A quienes generaban código y después le hacían preguntas al asistente para entenderlo, o le pedían el código junto con una explicación, o solo le hacían preguntas de conceptos, les fue bien, con 65 % o más. A quienes delegaron todo, o depuraron pidiéndole a la IA que arreglara el error una y otra vez, les fue por debajo del 40 %.
+
+El mismo estudio marca sus límites. La prueba se hizo minutos después de la tarea, así que no dice si esa diferencia se mantiene con el tiempo. Y la relación entre la forma de usar la IA y el resultado es una asociación: no prueba que una forma de preguntar cause un mejor puntaje.
+
+El otro trabajo es una encuesta de Hao-Ping Lee y su equipo en Microsoft Research a 319 personas que trabajan con conocimiento. Encontraron que más confianza en la IA se asocia con menos pensamiento crítico, y más confianza en uno mismo, con más. Es lo que cada persona reporta de su propio trabajo, no un experimento.
+
+Ninguno de los dos dice que tengas que dejar la IA, ni que usarla te haga olvidar cómo programar. Lo que sugieren es que terminar una tarea con ayuda no siempre significa haberla aprendido, y que la forma en que usas la herramienta cambia cuánto aprendes mientras trabajas con ella.
+
+## Quien aprendió con IA
+
+También hay gente que empezó a programar con un asistente al lado. Para esas personas, pedirle ayuda no es una costumbre que llegó después: siempre fue parte de cómo aprendieron. Eso no les impide tener fundamentos propios, pero construirlos pide tiempo a propósito, y los hábitos que siguen sirven igual para eso que para recuperar lo que se te olvidó.
+
+## Lo que ayuda
+
+**Explicar antes de aceptar.** Antes de aceptar un cambio del asistente, explícalo en voz alta, o en un comentario, como si se lo contaras a alguien del equipo. Si hay una parte que no puedes justificar, averigua qué pasa antes de hacer el commit.<MarginNote>Un commit es un cambio guardado en el historial del repositorio, con un mensaje que dice qué se hizo.</MarginNote> Pregúntale al asistente lo que no entiendas, que es justo lo que hacían los grupos a los que mejor les fue.
+
+**Leer el error primero.** Cuando algo falla, dale unos minutos al mensaje de error antes de pasárselo al asistente. Lee qué dice, dónde pasó y qué esperabas. Muchas veces la respuesta está ahí, y si no, tu pregunta al asistente va a ser mejor. En el estudio, depurar solo con la IA fue uno de los patrones con peor resultado.
+
+**Volver a fundamentos.** Repasar con calma lo que aprendiste rápido: estructuras de datos, cómo funciona el navegador, cómo leer un stack trace.<MarginNote>Un stack trace es lo que muestra un error: la cadena de funciones que se estaban ejecutando cuando falló, hasta la línea exacta.</MarginNote> Ayuda escoger un tema por semana y leerlo en la documentación oficial, por ejemplo en MDN para todo lo del navegador, sin pedirle al asistente que te lo resuma.<MarginNote>MDN es la documentación de Mozilla sobre HTML, CSS, JavaScript y lo que ofrece el navegador. Es gratuita, y buena parte está traducida al español.</MarginNote>
+
+## Un ejercicio para esta semana
+
+Escoge una función que hayas aceptado del asistente estos días y, sin mirarla, intenta explicar qué hace, por qué está resuelta así y qué pasaría con una entrada inesperada. No tienes que saberlo todo de memoria: el ejercicio sirve para ver qué entiendes y qué te falta.
+
+La pregunta del principio era si todavía sabes programar sin el asistente. La que más sirve en el día a día es otra: cuando lo usas, ¿sigues entendiendo lo que construyes?
+
+Esta es la cuarta parte de _Lo que no se ve_, una serie de cinco notas sobre la salud mental en tiempos de IA. La quinta y última, sobre el aislamiento en el trabajo remoto, sale el 16 de marzo.
+
+---
+
+_No soy profesional de salud mental: esto es lo que veo en la industria y lo que me ha servido. Si la ansiedad no te deja dormir o trabajar, busca ayuda profesional. En Costa Rica, la [Línea Aquí Estoy](https://aquiestoy.cr) del Colegio de Profesionales en Psicología es gratuita: 800-2737869, de lunes a viernes de 2:00 p. m. a 10:00 p. m. y los sábados de 9:00 a. m. a 4:00 p. m. Si vives en otro país, [Find A Helpline](https://findahelpline.com/es-419) reúne las líneas de ayuda de cada país. En una emergencia, llama al 911._
