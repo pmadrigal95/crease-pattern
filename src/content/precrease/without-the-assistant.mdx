@@ -1,0 +1,72 @@
+---
+number: 9
+title: Without the assistant
+description: One day without the assistant, the first line is hard to write, and you wonder whether you can still code. What the studies say, why it depends on how you use AI, and how to get back what got rusty.
+date: 2027-03-09
+format: note
+topics: [craft, ai]
+series:
+  id: lo-que-no-se-ve
+  part: 4
+lang: en
+draft: false
+reel:
+  hook: 'One day without the assistant, you struggle with the first line of something that used to come easily.'
+  beats:
+    - 'In an Anthropic experiment, people who handed everything to AI did worse; people who asked questions did better.'
+    - "What you don't use gets rusty, and you can get it back without giving up AI."
+    - 'It helps to explain code before you accept it, and to read the error before asking for the fix.'
+  close: 'How to get back what got rusty is in No. 009.'
+references:
+  - title: How AI assistance impacts the formation of coding skills
+    author: Anthropic
+    year: 2026
+    url: https://www.anthropic.com/research/AI-assistance-coding-skills
+    note: An experiment with 52 people learning a new library, with and without an AI assistant, and how the way they used it mattered.
+    kind: source
+  - title: 'The Impact of Generative AI on Critical Thinking: Self-Reported Reductions in Cognitive Effort and Confidence Effects From a Survey of Knowledge Workers'
+    author: Hao-Ping Lee and colleagues (Microsoft Research)
+    year: 2025
+    url: https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/
+    note: A survey of 319 knowledge workers on how much they think critically when they use AI.
+    kind: source
+  - title: Find A Helpline
+    author: ThroughLine
+    url: https://findahelpline.com
+    note: More than 1,700 free, confidential helplines in over 175 countries, by phone, text or chat.
+    kind: further
+---
+
+One morning the assistant doesn't answer: the service is down, or there's no internet. You need to write a function you once would have written without thinking, and you stare at the empty file longer than you'd like to admit. When you finally start, it comes, but the question stays: can I still code without the assistant?
+
+That question shows up at other times too. In an interview with a whiteboard exercise. When you approved code that works and someone asks why it works, and you're not sure what to say. Or when you explain a fundamental to someone junior and notice it's gotten rusty.
+
+## What the studies say
+
+The question has a basis. In 2026, Anthropic ran an experiment with 52 people, mostly junior, who had to learn a new library. Those who used AI averaged 50% on a comprehension quiz; those who coded by hand, 67%. I cited it in [No. 005](/precrease/the-career-that-chose-me), and one detail matters here: the average hides very different groups. People who generated code and then asked the assistant follow-up questions to understand it, or asked for code along with an explanation, or only asked conceptual questions, did well, at 65% or more. People who handed everything over, or debugged by asking the AI to fix the error again and again, scored below 40%.
+
+Another study, by Hao-Ping Lee and colleagues at Microsoft Research, surveyed 319 knowledge workers. They found that more confidence in AI is associated with less critical thinking, and more confidence in yourself with more.
+
+What you don't use gets rusty. But both studies point the same way: how you use AI counts for more than whether you use it.
+
+## If you learned with AI
+
+Some people started coding with the assistant at their side and never went through writing everything by hand. That's not their fault: they learned with the tools there were. And the way to fill those gaps is the same as the way to get back what got rusty.
+
+## What helps
+
+**Explain before you accept.** Before accepting a change from the assistant, explain it out loud, or in a comment, as if you were telling a teammate. If you can't, it's not ready to commit yet.<MarginNote>A commit is a change saved to the repository's history, with a message that says what was done.</MarginNote> Ask the assistant about whatever you don't understand, which is exactly what the groups that did best were doing.
+
+**Read the error first.** When something fails, give the error message a few minutes before passing it to the assistant. Read what it says, where it happened and what you expected. Often the answer is right there, and if it isn't, your question to the assistant will be better. In the study, debugging only with AI was one of the patterns with the worst results.
+
+**Go back to fundamentals.** Calmly review what you learned in a hurry: data structures, how the browser works, how to read a stack trace. That's what _Basic Folds_ is for, a series on this blog about engineering fundamentals for people who build with AI.
+
+## An exercise for this week
+
+Pick a function you accepted from the assistant in the last few days and explain it without looking: what it does, why it's written that way and what would happen with an odd input. If you can, good. If not, now you know where to start.
+
+This is the fourth part of _What doesn't show_, a series of five notes on mental health in the age of AI. The fifth and last, on isolation in remote work, comes out March 16.
+
+---
+
+_I'm not a mental health professional: this is what I see in the industry and what has worked for me. If anxiety is keeping you from sleeping or working, reach out for professional help. [Find A Helpline](https://findahelpline.com) lists free, confidential helplines in each country. In Costa Rica, the [Línea Aquí Estoy](https://aquiestoy.cr) is free and answers in Spanish at 800-2737869. In an emergency, call your local emergency number._
