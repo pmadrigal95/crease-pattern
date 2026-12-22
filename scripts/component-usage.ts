@@ -45,6 +45,13 @@ const literalProps = (name: string, source: string): Record<string, string[]> =>
   return Object.fromEntries(Object.entries(props).map(([k, v]) => [k, [...v].sort()]));
 };
 
+/** The repository path an import points to: relative, or from src with the `@/` alias (tsconfig.json). */
+const resolveImport = (from: string, spec: string): string | undefined => {
+  if (spec.startsWith('@/')) return posix.join('src', spec.slice(2));
+  if (spec.startsWith('.')) return posix.join(posix.dirname(from), spec);
+  return undefined;
+};
+
 interface Use {
   count: number;
   props: Record<string, string[]>;
@@ -77,8 +84,8 @@ export const componentUsage = (files: { path: string; source: string }[], compon
       [...source.matchAll(CONTENT_MAP)].flatMap((m) => (m[1] ?? '').split(',').map((n) => n.trim())),
     );
     for (const [, name = '', spec = ''] of source.matchAll(IMPORT)) {
-      if (!spec.startsWith('.')) continue;
-      const target = posix.normalize(posix.join(posix.dirname(path), spec));
+      const target = resolveImport(path, spec);
+      if (!target) continue;
       if (!uses.has(target) || target === path) continue;
       if (handedToContent.has(name)) countInPosts(name, target);
       else add(target, path, Math.max(tagsOf(name, source), 1), literalProps(name, source));

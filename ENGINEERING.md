@@ -44,6 +44,10 @@ src/pages       routes: fetch, compose, nothing clever                        (i
 ESLint enforces the direction (`eslint.config.ts`, `no-restricted-imports`), `src/i18n` included. Content (`src/content`)
 and tokens (`tokens/`) are data, read through `lib` and generated CSS.
 
+Posts and pages in MDX import components from `@/components/…` (`@/` is `src/`, in `tsconfig.json`), so
+the line is the same in every language's folder. Code in `src` keeps relative imports: Node runs the
+build scripts directly, and it doesn't read that alias.
+
 ## Naming
 
 - Files say what they hold: `PostCard.astro`, `precrease-tree.ts`, `format.ts`. Components are
