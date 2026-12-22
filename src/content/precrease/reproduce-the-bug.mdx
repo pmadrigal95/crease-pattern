@@ -46,11 +46,11 @@ TypeError: Cannot read properties of undefined (reading 'toFixed')
     at renderCart (cart.js:38:16)
 ```
 
-Someone pastes the message into the assistant and gets back a one-character change: `price?.toFixed(2)` instead of `price.toFixed(2)`. The error goes away and the cart loads again. A week later another report comes in: a product costs "$undefined".
+Someone pastes the message into the assistant and gets back a fix that adds a single character: `price?.toFixed(2)` instead of `price.toFixed(2)`. The error goes away and the cart loads again. A week later another report comes in: a product costs "$undefined".
 
-It's the same bug.<MarginNote>A bug is a mistake in a program that makes it behave differently from what was expected.</MarginNote> The change removed the message, but the product still arrives without a price and nobody found out why.
+It's the same bug.<MarginNote>A bug is a mistake in a program that makes it behave differently from what was expected.</MarginNote> The change removed the message, but the product still arrives without a price and nobody found out why. `?.` is useful when a value can be missing and you've already decided what to do in that case. Here nobody had.
 
-This happens to a lot of people. In Stack Overflow's 2025 survey, 66% said they were frustrated by AI solutions that are "almost right, but not quite", and 45.2% said debugging generated code takes more time. There are four steps worth taking before you ask for the fix.
+It's an easy trap, because once the console is clean you want to close the report and move on. In Stack Overflow's 2025 survey, 66% said they were frustrated by AI solutions that are "almost right, but not quite", and 45.2% said debugging generated code takes more time. There are four steps worth taking before you ask for the fix.
 
 ## 1. Read the whole error
 
@@ -76,35 +76,43 @@ Now remove everything you can while it still fails: the other products, the styl
 renderRow({ name: 'Sticker' });
 ```
 
-A product with no `price`. That's enough to see the question nobody had asked: why does it arrive without one? Because the server only sends `price` when there's something to charge, and the sticker is free.
+A product with no `price`. That's enough to see the question nobody had asked: why does it arrive without one? Because the server only sends `price` when there's something to charge, and the sticker is a gift.
 
-Cutting down takes time, and it often saves you the rest of the work, because the cause shows up while you're removing things.
+It takes a while. Often you don't have to get to the end, because the cause shows up while you're removing things.
 
 ## 4. Keep it as a test
 
-Before fixing it, write a test that fails because of this bug:<MarginNote>A test is code that runs other code and checks that the result is the expected one. It usually runs by itself on every change.</MarginNote>
+Before you write it, there's something to decide: is a product without a price free? In this case it is, but it could also be a product whose price got lost in some error, and showing that one as free would mean giving it away. From the cart, you can't tell them apart.
+
+It's better to separate them at the source: have the server send `price: 0` when something is free, and let a missing price mean only that data is missing. With that settled, write tests that fail today:<MarginNote>A test is code that runs other code and checks that the result is the expected one. It usually runs by itself on every change.</MarginNote>
 
 ```js
-test('a product without a price is shown as free', () => {
-  expect(renderRow({ name: 'Sticker' })).toBe('Sticker · Free');
+test('a price of 0 is shown as free', () => {
+  expect(renderRow({ name: 'Sticker', price: 0 })).toBe('Sticker · Free');
+});
+
+test('a product without a price is not shown as free', () => {
+  expect(renderRow({ name: 'Sticker' })).toBe('Sticker · Price unavailable');
 });
 ```
 
-To write it, you had to decide what the shopper should see. It could have been "Free", "$0.00" or no product at all. The error doesn't carry that answer and the assistant can't know it, so it picks one for you.
+To fit the example here, `renderRow` returns text; in your project it may return HTML or a component.
 
-Then comes the fix, with AI or without it. Once the test passes, it stays in the project. If someone breaks this again six months from now, they'll find out before their customers do.
+The error message said nothing about this. If you ask the assistant for the fix without telling it, it will pick one of the options, and you may never find out there was another.
+
+Then comes the fix, with AI or without it. Once the tests pass, they stay in the project. If someone breaks this again six months from now, they'll find out before their customers do.
 
 ## Now, the prompt
 
-Compare what the assistant gets. Before, it was a loose error message. Now it's the whole error, one line that triggers it, the cause, a failing test and the result you expect. There's very little left to guess, and you have a way to check whatever it answers.
+Compare what the assistant gets. Before, it was a loose error message. Now it's the whole error, one line that triggers it, the cause and two tests that say what you expect. There's much less to guess, and to check its answer you run the tests.
 
 The assistant can help with the earlier steps too. Ask it to explain the stack trace, to suggest what to remove when you're cutting the case down, or to list possible causes for you to rule out. Ask for the fix last.
 
-Not every error deserves all four steps. If a comma is missing, add it and move on. Start taking them when you can't explain why a fix worked.
+If a comma is missing, add it and move on. The four steps are for the errors you can't explain.
 
 ## A template to copy
 
-It works for reporting a bug to your team, asking for help on a forum or starting a prompt.
+It works for reporting a bug to your team, asking for help on a forum or starting a prompt. If the minimal case fails anywhere, you can drop the environment; keep it when the bug depends on the browser, the account or the version.
 
 ```markdown
 **What I expected:** the cart, with the sticker shown as "Free".
@@ -114,6 +122,8 @@ It works for reporting a bug to your team, asking for help on a forum or startin
 **Minimal case:** `renderRow({ name: 'Sticker' })`
 ```
 
-This week, try it with the next error you run into: before you paste it into the assistant, write the shortest line that triggers it. Can you remember a bug you fixed without ever finding out why it happened?
+This week, try it with the next error you run into: before you paste it into the assistant, write the shortest line that triggers it. And once you have the fix, try to explain in one sentence why it happened. If you can't, you haven't finished debugging it.
+
+Can you remember a bug you fixed without ever finding out why it happened?
 
 This is the first of five _Basic Folds_ posts in a row, on fundamentals for people who build with AI. The second, about a button that wasn't a button, comes out March 30.
