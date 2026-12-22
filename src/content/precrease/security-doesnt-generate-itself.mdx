@@ -1,0 +1,119 @@
+---
+number: 15
+title: Security doesn't generate itself
+description: Code that works can still be unsafe. Three failures worth looking for in generated code, with examples and a list to review it before you accept it.
+date: 2027-04-20
+format: basic-folds
+topics: [backend, ai]
+series:
+  id: pliegues-basicos
+  part: 5
+lang: en
+draft: false
+reel:
+  hook: "The code worked on the first try. It also let you read other people's invoices."
+  beats:
+    - 'Veracode tested code from more than 100 models. 45% of the tests introduced security flaws.'
+    - 'Look for three things: keys in the code, permissions nobody checks and packages nobody reviewed.'
+    - 'Models sometimes make up package names, and someone else can publish one under that name.'
+  close: 'The list to review it before you accept it is in No. 015.'
+references:
+  - title: 2025 GenAI Code Security Report
+    author: Veracode
+    year: 2025
+    url: https://www.veracode.com/resources/analyst-reports/2025-genai-code-security-report/
+    note: Security tests on code from more than 100 models, by a company that sells security analysis.
+    kind: source
+  - title: The State of Secrets Sprawl 2025
+    author: GitGuardian
+    year: 2025
+    url: https://www.gitguardian.com/state-of-secrets-sprawl-report-2025
+    note: Leaked keys in public repositories, from a company that sells tools to detect them.
+    kind: source
+  - title: We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs
+    author: Joseph Spracklen and colleagues
+    year: 2025
+    url: https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen
+    note: The study on made-up packages, presented at USENIX Security 2025.
+    kind: source
+  - title: OWASP Top 10:2025
+    author: OWASP
+    year: 2025
+    url: https://owasp.org/Top10/2025/
+    note: The most important risks in web applications.
+    kind: source
+---
+
+Someone asks the assistant for a route to view an invoice. It works on the first try:
+
+```js
+app.get('/api/invoices/:id', requireLogin, async (req, res) => {
+  const invoice = await db.invoices.findOne({ id: req.params.id });
+  res.json(invoice);
+});
+```
+
+The route requires you to sign in, so it looks protected. But it never checks whose invoice it is. Anyone with an account can change the number in the address and read everyone else's. You don't see it in the demo, because there everyone opens their own.
+
+Veracode tested code from more than 100 models in Java, JavaScript, Python and C#, and found security flaws in 45% of the tests. Larger, newer models didn't do better. The company sells security analysis, so it has a stake in this, but the advice that follows is cheap to take: check that it works and check that it's safe, separately.
+
+To start, there are three failures you can look for without being a specialist.
+
+## 1. Keys inside the code
+
+You ask it to connect a service, and the example comes with a gap for the API key.<MarginNote>An API key is a password a program uses to identify itself to a service. Whoever has it can use the service in your name and at your expense.</MarginNote> The quickest thing is to paste it right there:
+
+```js
+const payments = new PaymentsClient({ apiKey: 'the-actual-key' });
+```
+
+If that goes into a commit, the key stays in the history even if you delete it later. GitGuardian scanned 69.6 million public repositories in 2024 and found at least one key or password in 4.61% of them. Among those using Copilot it was 6.4%, 40% above the average. The figure doesn't say Copilot is the cause, and the company sells secret detection, but it's enough to look twice.
+
+The basics:
+
+- Keys go in environment variables or a secrets manager, and the `.env` file goes in `.gitignore`.
+- Everything that reaches the browser is public, including the variables your tooling puts in when it builds the site.
+- If a key leaked, deleting it isn't enough. Revoke it and create another. According to GitGuardian, 70% of the ones leaked in 2022 were still valid.
+
+## 2. Permissions and data nobody checks
+
+The invoice at the start is an example of broken access control, the first risk in the 2025 OWASP Top 10.<MarginNote>OWASP is a nonprofit foundation that works on software security. Its Top 10 gathers the most important risks in web applications.</MarginNote> The fix is short:
+
+```js
+app.get('/api/invoices/:id', requireLogin, async (req, res) => {
+  const invoice = await db.invoices.findOne({ id: req.params.id, ownerId: req.user.id });
+  if (!invoice) return res.sendStatus(404);
+  res.json(invoice);
+});
+```
+
+Signing in answers who you are. The other question is whether you're allowed to see this. It has to be asked on every route, and on the server, because hiding a button on the screen doesn't stop anyone from calling the route directly.
+
+The same goes for data. Validating the form helps people who make a typo, but it can be skipped. The server has to check what it receives again, and never build a query by pasting in text someone else wrote. That opens the door to an injection, which is still among OWASP's ten risks.<MarginNote>In an injection, someone writes code where a piece of data was expected, and the program runs it. The best known is SQL injection, in databases.</MarginNote>
+
+You don't need much to test it. Create two test accounts, sign in with one and try to open something that belongs to the other.
+
+## 3. Packages nobody reviewed
+
+The assistant suggests installing a package you don't know. It may not even exist. A study presented at USENIX Security in 2025 generated 576,000 code samples with 16 models and found that, on average, at least 5.2% of the packages suggested by the commercial models were made up. For the open-source ones it was 21.7%. Today's models may behave differently, but the underlying problem is the same: the name sounds so right that nobody questions it.
+
+If the package doesn't exist, the install fails and that's that. The risk comes when someone publishes a malicious one under that name and waits for someone else to install it. That's why existing isn't enough. Before you install it, look at who maintains it, since when, how many people use it and whether the service's official documentation mentions it. On npm, `npm view package-name` shows a good part of that.
+
+Software supply chain failures, which include these dependencies, are the third risk in the 2025 OWASP Top 10.<MarginNote>A dependency is other people's code that your project needs to work. The supply chain is everything involved until that code reaches your site.</MarginNote> And every package you don't add is one less to watch.
+
+## A list to copy
+
+```markdown
+- [ ] There are no keys, tokens or passwords in the code or the examples.
+- [ ] Every route checks who you are and whether you can see or change this.
+- [ ] The server validates what it receives, even if the form already does.
+- [ ] No query is built by pasting in text someone else wrote.
+- [ ] I reviewed each new package: it exists, it's maintained and it's the official one.
+- [ ] The errors the public sees don't show paths, queries or versions.
+```
+
+You can ask the assistant to review its own code against this list, and it often finds something. Treat it as a first pass. If your app handles payments, health data or other people's information, have someone who does this for a living review it too.
+
+This week, open the last change you accepted and look for the three things. Do you know which packages it added?
+
+This is the last of five _Basic Folds_ posts in a row, on fundamentals for people who build with AI. The four before it cover [reproducing a bug](/precrease/reproduce-the-bug), [using HTML for its meaning](/precrease/the-button-that-wasnt), [writing commits people understand](/precrease/a-commit-that-explains-itself) and [not adding extra layers](/precrease/before-another-layer).

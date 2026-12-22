@@ -1,0 +1,126 @@
+---
+number: 13
+title: A commit that explains itself
+description: An assistant can sum up what changed, because it reads the diff. The why is up to you. How to write commits and PRs people understand months later, with two templates.
+date: 2027-04-06
+format: basic-folds
+topics: [delivery, craft, ai]
+series:
+  id: pliegues-basicos
+  part: 3
+lang: en
+draft: false
+reel:
+  hook: 'You find an odd line, look up why it''s there, and the commit says "update files".'
+  beats:
+    - 'The diff already shows what changed. What gets lost is the why.'
+    - 'An assistant can draft the message, but it only knows what it sees in the code.'
+    - 'Keep changes small, read the whole diff and write down the reason before you commit.'
+  close: 'Two templates, one for commits and one for PRs, in No. 013.'
+references:
+  - title: How to Write a Git Commit Message
+    author: Chris Beams
+    year: 2014
+    url: https://cbea.ms/git-commit/
+    note: The seven rules many teams still follow.
+    kind: source
+  - title: Small CLs
+    author: Google Engineering Practices
+    url: https://google.github.io/eng-practices/review/developer/small-cls.html
+    note: Why Google prefers small changes, and how to split the big ones.
+    kind: source
+  - title: Conventional Commits 1.0.0
+    url: https://www.conventionalcommits.org/en/v1.0.0/
+    note: The specification for feat, fix and the other prefixes.
+    kind: further
+---
+
+A project has a line that waits 8 seconds for a report. It looks like too much, and someone wants to bring it down to 3. Before touching it, they run `git blame` to see where it came from.<MarginNote>`git blame` shows, for each line of a file, the last commit that changed it, with its author and date.</MarginNote> The commit<MarginNote>A commit is a change saved to the project's history, with a message that describes it.</MarginNote> says:
+
+```text
+Update fetchOrders.js
+
+- Increase timeout from 5000 to 8000
+- Update error message
+```
+
+The message is tidy and correct, and it doesn't help them decide. The code already showed that the limit went from 5000 to 8000. What's missing is why, and whether it's still needed.
+
+Assistants write a lot of messages like this one, because they work with what they have: the diff.<MarginNote>A diff is the comparison between two versions of a file: the lines that were added and the ones that were removed.</MarginNote> The reason was in a conversation, a support ticket or your head.
+
+## Write the why
+
+Here's the same change, told to whoever comes next:
+
+```text
+fix: wait 8 s for the orders report
+
+On the last day of the month the report takes up to 6 s, because
+every store closes at once. With the 5 s limit, the page came up empty.
+
+Building it in the background would remove the wait, but it means
+changing two other apps that use this service.
+```
+
+Now the person who wanted to bring the limit down to 3 seconds knows what they'd break, and knows what other solution was considered. It took two more minutes.
+
+In 2014 Chris Beams put together seven rules for writing these messages, and people still cite them. Four make the most difference: a short subject, around 50 characters; in the imperative, like an instruction; a blank line; and a body that explains the what and the why. The how is already in the code.
+
+Not every commit needs a body. "Fix a typo in the footer" says enough. If the decision is big and expensive to undo, a commit falls short and a [decision record](/precrease/write-the-decision-down) is a better place for it, which is what No. 004 is about.
+
+## One change at a time
+
+If your message comes out with an "and also", it's probably two commits. Splitting them helps whoever reviews, and helps you the day you need to undo one without losing the other.
+
+Google's engineering guides recommend small changes because they get reviewed faster and more thoroughly. By their measure, 100 lines is usually a reasonable size and 1,000 is usually too large, though they note there's no fixed rule and it's up to the reviewer.
+
+With an assistant it's easy to go over. You ask for a new button and, while it's there, it sorts your imports, renames two functions and updates a dependency. It may all be fine, but mixed together it's hard to check. `git add -p` lets you choose, piece by piece, what goes into each commit. You can also ask from the start that it touch nothing else.
+
+## Before you commit, read the diff
+
+`git diff --staged` shows what's about to go into the commit. Read all of it as if someone else had written it, which is sometimes exactly what happened.
+
+If you find a part you can't explain, it isn't ready yet. Ask the assistant what it's for, check the answer, and take it out if you don't need it. You get the message along the way: what you just explained to yourself is what you should write down.
+
+The assistant is good for the first draft. Ask it for the subject and a summary, and add the reason yourself. Or give it the reason up front: "The report takes 6 seconds at the end of the month, write the message with that reason."
+
+## The PR is for whoever reviews it
+
+A PR gathers one or more commits and asks someone to read them.<MarginNote>PR is short for pull request: a proposed change that someone else reviews before it's merged into the project.</MarginNote> That person wasn't in your conversation with the assistant, so the description has to tell them what changes, why, and how to try it. If something makes you unsure, say so and point to it. Reviewers appreciate knowing where to start.
+
+Many teams also use prefixes like `feat:` or `fix:`, from the Conventional Commits convention, to tell what kind of change it is at a glance. I use them on this site. They're optional, and the right prefix won't fix an empty message.
+
+## Two templates to copy
+
+For a commit:
+
+```text
+type: what the change does, in the imperative
+
+What the problem was and who ran into it.
+Why it was solved this way and not another.
+```
+
+For a PR:
+
+```markdown
+## What changes
+
+One or two sentences.
+
+## Why
+
+The problem, with a link to the report if there is one.
+
+## How to try it
+
+The steps, and what you should see.
+
+## Where to look closely
+
+The parts you're unsure about, or with the most risk.
+```
+
+This week, open your last ten commits with `git log -10`. For how many could you say why you made them, just from the message?
+
+This is the third of five _Basic Folds_ posts in a row, on fundamentals for people who build with AI. The fourth, on layers your code could do without, comes out April 13.

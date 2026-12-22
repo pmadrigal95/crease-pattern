@@ -1,0 +1,130 @@
+---
+number: 12
+title: El botón que no era botón
+description: Dos botones se ven iguales y solo uno funciona con el teclado. Qué trae un botón de HTML, por qué el código generado a veces lo olvida y cómo revisarlo en cinco minutos.
+date: 2027-03-30
+format: basic-folds
+topics: [accessibility, frontend, ai]
+series:
+  id: pliegues-basicos
+  part: 2
+lang: es
+translationOf: the-button-that-wasnt
+draft: false
+reel:
+  teaser:
+    - 'Dos botones idénticos. Uno de los dos no funciona para todo el mundo.'
+    - 'Mañana, en el No. 012: cómo encontrarlo con una sola tecla.'
+  hook: 'Dos botones idénticos. Con el mouse funcionan los dos. Con el teclado, solo uno.'
+  beats:
+    - 'Uno es un botón de HTML. El otro es un div con estilos y un clic.'
+    - 'El botón ya trae el foco, las teclas y el nombre que anuncia un lector de pantalla. Al div hay que agregárselo a mano.'
+    - 'En 2026, el 95,9 % de un millón de páginas de inicio tenía fallas de accesibilidad detectables.'
+  close: 'Prueba los dos botones y copia la lista de revisión en el No. 012.'
+references:
+  - title: Using ARIA
+    author: W3C
+    url: https://www.w3.org/TR/using-aria/
+    note: 'La primera regla: si hay un elemento de HTML que ya hace lo que necesitas, úsalo.'
+    kind: source
+    lang: en
+  - title: 'ARIA: button role'
+    author: MDN
+    url: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/button_role
+    note: Todo lo que hay que agregar cuando no se usa un botón de HTML.
+    kind: source
+    lang: en
+  - title: The WebAIM Million
+    author: WebAIM
+    year: 2026
+    url: https://webaim.org/projects/million/
+    note: El análisis anual de accesibilidad de un millón de páginas de inicio.
+    kind: source
+    lang: en
+  - title: '<button>: el elemento botón'
+    author: MDN
+    url: https://developer.mozilla.org/es/docs/Web/HTML/Reference/Elements/button
+    note: La referencia en español, con todos sus atributos.
+    kind: further
+---
+
+import TwinButtons from '../../../components/folds/TwinButtons.astro';
+
+Estos dos botones guardan lo mismo y se ven igual. Si tienes un teclado a mano, llega hasta ellos con Tab e intenta usarlos con Enter o con la barra espaciadora.
+
+<TwinButtons />
+
+El primero responde. El foco<MarginNote>El foco indica qué elemento de la página recibe lo que escribes. Con Tab pasas al siguiente, y suele verse como un borde alrededor.</MarginNote> se salta el segundo, como si no estuviera. Con el mouse o con el dedo funcionan los dos, y por eso el segundo puede llegar a producción sin que nadie note nada.
+
+Quien navega con teclado sí lo nota: porque no puede usar un mouse, porque se le acabó la batería o porque va más rápido así. También lo nota quien usa un lector de pantalla.<MarginNote>Un lector de pantalla es un programa que lee en voz alta, o en braille, lo que hay en la pantalla. Lo usan sobre todo personas ciegas o con baja visión.</MarginNote> El primero se anuncia como "Guardar, botón". El segundo, solo como el texto "Guardar".
+
+## Lo que trae un botón
+
+En el código, la diferencia es una palabra:
+
+```html
+<button type="button" class="boton">Guardar</button>
+
+<div class="boton">Guardar</div>
+```
+
+El `button` de HTML recibe el foco, responde a Enter y a la barra espaciadora, le dice al lector de pantalla que es un botón y se puede desactivar con `disabled`. El `div` es una caja sin significado. Con CSS le das la apariencia de un botón, y con un clic en JavaScript, una parte del comportamiento. El resto hay que construirlo:
+
+```js
+const caja = document.querySelector('div.boton');
+
+caja.setAttribute('role', 'button');
+caja.tabIndex = 0;
+caja.addEventListener('click', guardar);
+caja.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  guardar();
+});
+```
+
+Y todavía falta desactivarlo. Además, un botón de verdad responde a la barra espaciadora cuando la sueltas, no cuando la presionas. Son muchos detalles para llegar a donde el `button` ya estaba.
+
+El W3C lo resume en la primera regla para usar ARIA:<MarginNote>ARIA es un conjunto de atributos que le dicen a un lector de pantalla qué es un elemento y en qué estado está. No agrega comportamiento: `role="button"` no hace que algo responda al teclado.</MarginNote> si existe un elemento de HTML con el significado y el comportamiento que necesitas, úsalo.
+
+## Por qué aparece en el código generado
+
+WebAIM analiza cada año la página de inicio de un millón de sitios. En 2026 encontró fallas de WCAG detectables en el 95,9 %, contra el 94,8 % de 2025.<MarginNote>WCAG son las pautas de accesibilidad web del W3C. Una herramienta automática solo detecta una parte de las fallas, así que el número real es más alto.</MarginNote> Venía bajando un poco cada año desde hacía seis. El 51 % tenía campos de formulario sin etiqueta, y el 30,6 %, botones vacíos, sin un texto que anunciar.
+
+El informe menciona como causa probable que las páginas son cada vez más complejas, con más librerías de terceros y más código automático o hecho con IA. Es la lectura de WebAIM; los datos no prueban la causa.
+
+Hay otra explicación que me parece razonable. Un modelo aprende del código que ya existe, y buena parte de ese código tiene estos problemas. Si le pides "una tarjeta que se pueda abrir con un clic", un `div` con un clic cumple exactamente lo que pediste. Que funcione con el teclado lo tienes que pedir tú, o revisarlo después.
+
+## ¿Botón o enlace?
+
+Es la otra confusión frecuente, y se resuelve con una pregunta: ¿qué pasa al activarlo?
+
+- **Te lleva a otra página o a otra parte de esta:** es un enlace, `<a href="…">`.
+- **Hace algo aquí mismo**, como guardar, abrir un menú o borrar: es un botón, `<button>`.
+
+La apariencia no cuenta. Un enlace puede verse como botón, y al revés. Pero quien usa un enlace espera poder abrirlo en otra pestaña o copiar su dirección, y eso solo funciona si es un enlace.
+
+## Cinco minutos sin mouse
+
+La revisión más útil no necesita herramientas. Abre lo último que construiste, aparta el mouse y recórrelo con el teclado:
+
+- **¿Llegas a todo con Tab?** Todo lo que se puede usar con el mouse debería recibir el foco.
+- **¿Ves dónde estás?** Si el foco no se nota, alguien lo quitó con CSS y no puso nada en su lugar.
+- **¿Puedes salir?** De un menú o de una ventana emergente se debería salir con Escape.
+
+## Una lista para copiar
+
+Para revisar el código de una interfaz antes de aceptarlo, lo haya escrito quien lo haya escrito. También puedes pegarla en las instrucciones de tu asistente.
+
+```markdown
+- [ ] Lo que hace algo es un `button`; lo que lleva a otro lugar es un `a` con `href`.
+- [ ] Ningún `div` ni `span` responde a un clic sin responder al teclado.
+- [ ] Cada campo de formulario tiene su `label`.
+- [ ] Cada imagen tiene `alt`, vacío si es decorativa.
+- [ ] Los botones que solo tienen un ícono tienen un nombre accesible.
+- [ ] El foco se ve: no hay `outline: none` sin un reemplazo.
+```
+
+¿Cuándo fue la última vez que usaste algo tuyo sin tocar el mouse?
+
+Esta es la segunda de cinco entradas seguidas de _Pliegues básicos_, sobre fundamentos para quienes construyen con IA. La tercera, sobre commits que se explican solos, sale el 6 de abril.

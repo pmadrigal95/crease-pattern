@@ -1,0 +1,119 @@
+---
+number: 11
+title: Reproduce the bug before you ask for the fix
+description: Pasting the error into the assistant sometimes works, and sometimes only hides the symptom. Four steps before you ask for the fix, and a template for reporting a bug.
+date: 2027-03-23
+format: basic-folds
+topics: [craft, ai]
+series:
+  id: pliegues-basicos
+  part: 1
+lang: en
+draft: false
+reel:
+  hook: 'You pasted the error into the assistant, applied the fix and it went away. A week later it was back.'
+  beats:
+    - 'The patch removed the message. The cause stayed where it was.'
+    - 'Before you ask for the fix, read the whole error and make it fail again, on purpose.'
+    - 'Then cut it down to the smallest case that still fails, and keep that as a test.'
+  close: 'The four steps and a bug report template are in No. 011.'
+references:
+  - title: Stack Overflow Developer Survey 2025, AI
+    author: Stack Overflow
+    year: 2025
+    url: https://survey.stackoverflow.co/2025/ai
+    note: The most common frustrations when coding with AI tools.
+    kind: source
+  - title: How to create a Minimal, Reproducible Example
+    author: Stack Overflow
+    url: https://stackoverflow.com/help/minimal-reproducible-example
+    note: What makes an example minimal, complete and reproducible.
+    kind: source
+  - title: What went wrong? Troubleshooting JavaScript
+    author: MDN
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/What_went_wrong
+    note: How to read JavaScript errors and track them down with the console.
+    kind: further
+---
+
+A shopping cart stops loading. The console shows this:
+
+```text
+TypeError: Cannot read properties of undefined (reading 'toFixed')
+    at formatPrice (format.js:12:16)
+    at renderRow (cart.js:41:20)
+    at Array.map (<anonymous>)
+    at renderCart (cart.js:38:16)
+```
+
+Someone pastes the message into the assistant and gets back a one-character change: `price?.toFixed(2)` instead of `price.toFixed(2)`. The error goes away and the cart loads again. A week later another report comes in: a product costs "$undefined".
+
+It's the same bug.<MarginNote>A bug is a mistake in a program that makes it behave differently from what was expected.</MarginNote> The change removed the message, but the product still arrives without a price and nobody found out why.
+
+This happens to a lot of people. In Stack Overflow's 2025 survey, 66% said they were frustrated by AI solutions that are "almost right, but not quite", and 45.2% said debugging generated code takes more time. There are four steps worth taking before you ask for the fix.
+
+## 1. Read the whole error
+
+The example above says quite a bit. The error type (`TypeError`) and the message tell you what happened: the code tried to use `toFixed` on something that doesn't exist. The stack trace tells you where: on line 12 of `format.js`, reached from line 41 of `cart.js`.<MarginNote>A stack trace is the list of functions that were running when something failed. The one at the top is where the program stopped.</MarginNote>
+
+The first line shows where it failed, which often isn't where the problem started. `formatPrice` did what it could with what it was given. Work down the list and ask who passed it an empty price.
+
+If you don't understand the message, look it up in the official documentation. MDN has pages for the common JavaScript errors, with their causes and examples.
+
+## 2. Make it fail again
+
+Reproducing a bug means making it happen when you want it to. Write down the exact steps, the data you used and the environment: browser, version, type of account. "Sometimes the cart doesn't load" isn't enough yet. "The cart doesn't load when it has a free sticker in it" is.
+
+Without this you can't check the fix. If the error stopped showing up and you never knew how to trigger it, maybe you fixed it, or maybe nobody added a sticker today.
+
+Some bugs resist, especially the ones that depend on timing or on how busy the server is. In those cases, adding logs where it fails and waiting for it to happen again is progress too.
+
+## 3. Cut it down
+
+Now remove everything you can while it still fails: the other products, the styles, the call to the server. What's left is known as a minimal, reproducible example. In this case, the whole cart fits on one line:
+
+```js
+renderRow({ name: 'Sticker' });
+```
+
+A product with no `price`. That's enough to see the question nobody had asked: why does it arrive without one? Because the server only sends `price` when there's something to charge, and the sticker is free.
+
+Cutting down takes time, and it often saves you the rest of the work, because the cause shows up while you're removing things.
+
+## 4. Keep it as a test
+
+Before fixing it, write a test that fails because of this bug:<MarginNote>A test is code that runs other code and checks that the result is the expected one. It usually runs by itself on every change.</MarginNote>
+
+```js
+test('a product without a price is shown as free', () => {
+  expect(renderRow({ name: 'Sticker' })).toBe('Sticker · Free');
+});
+```
+
+To write it, you had to decide what the shopper should see. It could have been "Free", "$0.00" or no product at all. The error doesn't carry that answer and the assistant can't know it, so it picks one for you.
+
+Then comes the fix, with AI or without it. Once the test passes, it stays in the project. If someone breaks this again six months from now, they'll find out before their customers do.
+
+## Now, the prompt
+
+Compare what the assistant gets. Before, it was a loose error message. Now it's the whole error, one line that triggers it, the cause, a failing test and the result you expect. There's very little left to guess, and you have a way to check whatever it answers.
+
+The assistant can help with the earlier steps too. Ask it to explain the stack trace, to suggest what to remove when you're cutting the case down, or to list possible causes for you to rule out. Ask for the fix last.
+
+Not every error deserves all four steps. If a comma is missing, add it and move on. Start taking them when you can't explain why a fix worked.
+
+## A template to copy
+
+It works for reporting a bug to your team, asking for help on a forum or starting a prompt.
+
+```markdown
+**What I expected:** the cart, with the sticker shown as "Free".
+**What happened:** the cart doesn't load. Full error: (paste all of it, with the stack trace).
+**Steps:** 1. Add a free sticker. 2. Open the cart.
+**Environment:** Firefox on Windows, new account, version 2.4.1.
+**Minimal case:** `renderRow({ name: 'Sticker' })`
+```
+
+This week, try it with the next error you run into: before you paste it into the assistant, write the shortest line that triggers it. Can you remember a bug you fixed without ever finding out why it happened?
+
+This is the first of five _Basic Folds_ posts in a row, on fundamentals for people who build with AI. The second, about a button that wasn't a button, comes out March 30.

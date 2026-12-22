@@ -1,0 +1,121 @@
+---
+number: 14
+title: Antes de pedir otra capa
+description: Agregar una interfaz o un archivo más cuesta segundos con un asistente. Mantenerlo cuesta lo de siempre. Tres preguntas para decidir si una capa vale la pena.
+date: 2027-04-13
+format: basic-folds
+topics: [architecture, ai]
+series:
+  id: pliegues-basicos
+  part: 4
+lang: es
+translationOf: before-another-layer
+draft: false
+reel:
+  teaser:
+    - 'Pediste "hazlo más limpio" y una línea se convirtió en tres piezas.'
+    - 'Mañana, en el No. 014: tres preguntas antes de aceptarlas.'
+  hook: 'Le pediste al asistente "hazlo más limpio" y una línea se convirtió en tres piezas.'
+  beats:
+    - 'Escribir otra capa cuesta segundos. Leerla y cambiarla cuesta lo mismo que antes.'
+    - 'Una buena capa esconde algo difícil detrás de algo fácil de usar.'
+    - 'Antes de aceptarla, pregunta qué esconde, quién la usa hoy y qué cambio concreto facilita.'
+  close: 'Las tres preguntas, con ejemplos en código, están en el No. 014.'
+references:
+  - title: Yagni
+    author: Martin Fowler
+    year: 2015
+    url: https://martinfowler.com/bliki/Yagni.html
+    note: Lo que cuesta construir hoy algo que quizá necesites después.
+    kind: source
+    lang: en
+  - title: 'AI Copilot Code Quality: 2025 Data Suggests 4x Growth in Code Clones'
+    author: GitClear
+    year: 2025
+    url: https://www.gitclear.com/ai_assistant_code_quality_2025_research
+    note: Un análisis de 211 millones de líneas cambiadas, de una empresa que vende este tipo de medición.
+    kind: source
+    lang: en
+  - title: A Philosophy of Software Design
+    author: John Ousterhout
+    url: https://web.stanford.edu/~ouster/cgi-bin/aposd.php
+    note: El libro de donde salen los módulos profundos y superficiales.
+    kind: further
+    lang: en
+---
+
+Una función da formato a una fecha y se usa en una sola página:
+
+```ts
+export const formatDate = (date: Date) => new Intl.DateTimeFormat('es-CR').format(date);
+```
+
+Alguien le pide al asistente "haz esto más limpio y escalable" y recibe esto:
+
+```ts
+interface DateFormatter {
+  format(date: Date): string;
+}
+
+class IntlDateFormatter implements DateFormatter {
+  format(date: Date) {
+    return new Intl.DateTimeFormat('es-CR').format(date);
+  }
+}
+
+class DateFormatterFactory {
+  static create(): DateFormatter {
+    return new IntlDateFormatter();
+  }
+}
+```
+
+Funciona, tiene nombres conocidos y parece más profesional. También hace exactamente lo mismo que antes, y ahora hay que leer tres piezas para averiguarlo.
+
+El asistente hizo lo que le pidieron. "Limpio" y "escalable" no dicen qué problema hay que resolver, y una abstracción es una respuesta que casi siempre suena bien.<MarginNote>Una abstracción es una pieza que te deja usar algo sin conocer sus detalles, como una función con un buen nombre.</MarginNote>
+
+## Lo que cuesta una capa
+
+Antes, escribir una capa de más daba pereza, y esa pereza servía de filtro. Hoy toma segundos. Lo que no bajó es el costo que viene después: más archivos que abrir para seguir una idea, más nombres que recordar y más lugares que tocar cuando algo cambia.
+
+Martin Fowler describe este costo al explicar YAGNI, siglas en inglés de "no lo vas a necesitar". Construir hoy algo para una necesidad futura agrega complejidad, y esa complejidad hace más lento todo lo que construyas mientras tanto. Si la necesidad nunca llega, además hay que quitarlo.
+
+Fowler también aclara el límite de la idea. YAGNI habla de funciones que alguien imagina para después. Mantener el código fácil de cambiar sí vale la pena, porque es lo que te permite esperar.
+
+## Cuándo sí vale la pena
+
+John Ousterhout propone en _A Philosophy of Software Design_ una forma de distinguirlas. Un módulo profundo tiene una interfaz pequeña y mucho trabajo detrás.<MarginNote>Aquí un módulo es cualquier pieza con un adentro y un afuera: una función, una clase, un archivo o un servicio. La interfaz es lo que hay que saber para usarla.</MarginNote> Uno superficial te pide aprender casi tanto como lo que esconde.
+
+El ejemplo de la fecha ya tenía un módulo profundo: `Intl.DateTimeFormat`. Con una línea resuelve el orden del día y el mes, los nombres en cada idioma, los calendarios y las zonas horarias. Las tres piezas nuevas lo envuelven sin esconder nada más.
+
+Compáralo con esta función para cobrar un pedido:
+
+```ts
+await chargeOrder(order);
+```
+
+Si adentro se ocupa de la moneda, de los reintentos, de no cobrar dos veces y de traducir los errores del proveedor de pagos, es una gran capa. El resto del código no tiene que saber nada de eso. Y vale la pena aunque se use en un solo lugar.
+
+## El otro extremo: copiar y pegar
+
+Quitar capas tampoco es repetir el mismo código en todas partes. GitClear analizó 211 millones de líneas cambiadas entre 2020 y 2024. De 2021 a 2024, las líneas clasificadas como copiadas y pegadas pasaron del 8,3 % al 12,3 %, y las asociadas a refactorizar bajaron del 25 % a menos del 10 %.<MarginNote>Refactorizar es cambiar cómo está organizado el código sin cambiar lo que hace.</MarginNote>
+
+GitClear vende herramientas para medir código, y sus datos muestran una coincidencia con la llegada de los asistentes, sin probar que sean la causa. Aun así, el patrón es fácil de reconocer: si el asistente no ve que ya existe una función para algo, escribe otra.
+
+Por eso conviene preguntarle primero: "¿ya hay algo en este proyecto que haga esto?". Y cuando encuentres dos partes iguales, fíjate en si cambian por la misma razón. Si es así, júntalas. Si solo se parecen hoy, unirlas te va a estorbar el día que una tenga que cambiar.
+
+## Tres preguntas antes de aceptarla
+
+- **¿Qué esconde?** Termina la frase "gracias a esta capa, el resto del código no tiene que saber que…". Si no se te ocurre nada, la capa solo pasa datos de un lado a otro.
+- **¿Quién la usa hoy?** Cuenta los usos reales. Un solo uso es razón para sospechar, salvo que esconda bastante, como `chargeOrder`.
+- **¿Qué cambio concreto facilita?** "Por si cambiamos de base de datos" vale si hay un plan para hacerlo. Si no, puedes agregar la capa cuando llegue, y vas a saber mejor qué forma darle.
+
+Las tres sirven también al pedir. En lugar de "hazlo más limpio", prueba con "este archivo mezcla el cálculo del precio con la pantalla; sepáralos sin agregar clases ni interfaces nuevas".
+
+## Para esta semana
+
+Busca en tu proyecto una capa que no pase las tres preguntas y quítala en un cambio pequeño, con las pruebas corriendo antes y después. Si trabajas en equipo, pregunta primero: a veces hay una razón que nadie escribió, y ese es buen momento para escribirla.
+
+¿Qué archivo de tu proyecto podrías borrar sin que nadie lo extrañe?
+
+Esta es la cuarta de cinco entradas seguidas de _Pliegues básicos_, sobre fundamentos para quienes construyen con IA. La quinta y última, sobre seguridad, sale el 20 de abril.

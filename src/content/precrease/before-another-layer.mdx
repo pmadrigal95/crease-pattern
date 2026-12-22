@@ -1,0 +1,114 @@
+---
+number: 14
+title: Before you ask for another layer
+description: With an assistant, one more interface or file takes seconds to add. Maintaining it costs what it always did. Three questions to decide whether a layer is worth it.
+date: 2027-04-13
+format: basic-folds
+topics: [architecture, ai]
+series:
+  id: pliegues-basicos
+  part: 4
+lang: en
+draft: false
+reel:
+  hook: 'You asked the assistant to "make it cleaner" and one line turned into three pieces.'
+  beats:
+    - 'Writing another layer takes seconds. Reading it and changing it costs what it always did.'
+    - 'A good layer hides something hard behind something easy to use.'
+    - 'Before you accept it, ask what it hides, who uses it today and what specific change it makes easier.'
+  close: 'The three questions, with code examples, are in No. 014.'
+references:
+  - title: Yagni
+    author: Martin Fowler
+    year: 2015
+    url: https://martinfowler.com/bliki/Yagni.html
+    note: What it costs to build today something you may need later.
+    kind: source
+  - title: 'AI Copilot Code Quality: 2025 Data Suggests 4x Growth in Code Clones'
+    author: GitClear
+    year: 2025
+    url: https://www.gitclear.com/ai_assistant_code_quality_2025_research
+    note: An analysis of 211 million changed lines, from a company that sells this kind of measurement.
+    kind: source
+  - title: A Philosophy of Software Design
+    author: John Ousterhout
+    url: https://web.stanford.edu/~ouster/cgi-bin/aposd.php
+    note: The book behind the idea of deep and shallow modules.
+    kind: further
+---
+
+A function formats a date, and a single page uses it:
+
+```ts
+export const formatDate = (date: Date) => new Intl.DateTimeFormat('es-CR').format(date);
+```
+
+Someone asks the assistant to "make this cleaner and more scalable" and gets this:
+
+```ts
+interface DateFormatter {
+  format(date: Date): string;
+}
+
+class IntlDateFormatter implements DateFormatter {
+  format(date: Date) {
+    return new Intl.DateTimeFormat('es-CR').format(date);
+  }
+}
+
+class DateFormatterFactory {
+  static create(): DateFormatter {
+    return new IntlDateFormatter();
+  }
+}
+```
+
+It works, the names are familiar and it looks more professional. It also does exactly what it did before, and now you have to read three pieces to find that out.
+
+The assistant did what it was asked. "Clean" and "scalable" don't say what problem needs solving, and an abstraction is an answer that almost always sounds good.<MarginNote>An abstraction is a piece that lets you use something without knowing its details, like a well-named function.</MarginNote>
+
+## What a layer costs
+
+Writing an extra layer used to be tedious, and the tedium worked as a filter. Now it takes seconds. What didn't go down is the cost that comes later: more files to open to follow one idea, more names to remember and more places to touch when something changes.
+
+Martin Fowler describes this cost when he explains YAGNI, short for "you aren't gonna need it". Building something today for a future need adds complexity, and that complexity slows down everything you build in the meantime. If the need never comes, you also have to take it out.
+
+Fowler is clear about where the idea stops, too. YAGNI is about features someone imagines for later. Keeping code easy to change is worth the effort, because it's what lets you wait.
+
+## When it's worth it
+
+In _A Philosophy of Software Design_, John Ousterhout offers a way to tell them apart. A deep module has a small interface and a lot of work behind it.<MarginNote>Here a module is any piece with an inside and an outside: a function, a class, a file or a service. The interface is what you need to know to use it.</MarginNote> A shallow one asks you to learn almost as much as it hides.
+
+The date example already had a deep module: `Intl.DateTimeFormat`. In one line it takes care of the order of day and month, the names in each language, the calendars and the time zones. The three new pieces wrap it without hiding anything more.
+
+Compare it with this function for charging an order:
+
+```ts
+await chargeOrder(order);
+```
+
+If the inside deals with the currency, the retries, not charging twice and translating the payment provider's errors, it's a great layer. The rest of the code doesn't have to know any of that. And it's worth it even if it's used in one place.
+
+## The other extreme: copy and paste
+
+Removing layers doesn't mean repeating the same code everywhere, either. GitClear analyzed 211 million changed lines from 2020 to 2024. Between 2021 and 2024, lines classified as copied and pasted went from 8.3% to 12.3%, and lines associated with refactoring dropped from 25% to under 10%.<MarginNote>Refactoring means changing how code is organized without changing what it does.</MarginNote>
+
+GitClear sells tools that measure code, and its data shows a trend that coincides with the arrival of assistants without proving they caused it. Still, the pattern is easy to recognize: if the assistant doesn't see that a function for something already exists, it writes another one.
+
+That's why it helps to ask first: "is there already something in this project that does this?" And when you find two identical parts, check whether they change for the same reason. If they do, merge them. If they only look alike today, merging them will get in your way the day one of them has to change.
+
+## Three questions before you accept it
+
+- **What does it hide?** Finish the sentence "thanks to this layer, the rest of the code doesn't have to know that…". If nothing comes to mind, the layer only passes data from one side to the other.
+- **Who uses it today?** Count the actual uses. A single one is a reason to be suspicious, unless it hides a lot, like `chargeOrder`.
+- **What specific change does it make easier?** "In case we switch databases" counts if there's a plan to do it. If there isn't, you can add the layer when the time comes, and you'll know better what shape to give it.
+
+They also work when you're the one asking. Instead of "make it cleaner", try "this file mixes the price calculation with the screen; separate them without adding new classes or interfaces".
+
+## For this week
+
+Find a layer in your project that doesn't pass the three questions and remove it in a small change, running the tests before and after. If you work on a team, ask first: sometimes there's a reason nobody wrote down, and that's a good moment to write it.
+
+Which file in your project could you delete without anyone missing it?
+
+This is the fourth of five _Basic Folds_ posts in a row, on fundamentals for people who build with AI. The fifth and last, on security, comes out April 20.

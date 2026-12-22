@@ -1,0 +1,126 @@
+---
+number: 15
+title: Seguridad que no se genera sola
+description: Que el código funcione no dice si es seguro. Tres fallas que conviene buscar en el código generado, con ejemplos y una lista para revisarlo antes de aceptarlo.
+date: 2027-04-20
+format: basic-folds
+topics: [backend, ai]
+series:
+  id: pliegues-basicos
+  part: 5
+lang: es
+translationOf: security-doesnt-generate-itself
+draft: false
+reel:
+  teaser:
+    - 'El código funcionó a la primera. También dejó ver las facturas de otra gente.'
+    - 'Mañana, en el No. 015: tres fallas que no salen en la demo.'
+  hook: 'El código funcionó a la primera. También dejaba ver las facturas de otras personas.'
+  beats:
+    - 'Veracode probó código de más de 100 modelos. El 45 % de las pruebas trajo fallas de seguridad.'
+    - 'Busca tres cosas: claves en el código, permisos que nadie comprueba y paquetes que nadie revisó.'
+    - 'Los modelos a veces inventan nombres de paquetes, y otra persona puede publicar uno con ese nombre.'
+  close: 'La lista para revisarlo antes de aceptarlo está en el No. 015.'
+references:
+  - title: 2025 GenAI Code Security Report
+    author: Veracode
+    year: 2025
+    url: https://www.veracode.com/resources/analyst-reports/2025-genai-code-security-report/
+    note: Pruebas de seguridad a código de más de 100 modelos, de una empresa que vende análisis de seguridad.
+    kind: source
+    lang: en
+  - title: The State of Secrets Sprawl 2025
+    author: GitGuardian
+    year: 2025
+    url: https://www.gitguardian.com/state-of-secrets-sprawl-report-2025
+    note: Claves filtradas en repositorios públicos, de una empresa que vende herramientas para detectarlas.
+    kind: source
+    lang: en
+  - title: We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs
+    author: Joseph Spracklen y colegas
+    year: 2025
+    url: https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen
+    note: El estudio sobre paquetes inventados, presentado en USENIX Security 2025.
+    kind: source
+    lang: en
+  - title: OWASP Top 10:2025
+    author: OWASP
+    year: 2025
+    url: https://top10.owasp.org/2025/es/
+    note: Los riesgos más importantes en aplicaciones web, en español.
+    kind: source
+---
+
+Alguien le pide al asistente una ruta para ver una factura. Funciona a la primera:
+
+```js
+app.get('/api/invoices/:id', requireLogin, async (req, res) => {
+  const invoice = await db.invoices.findOne({ id: req.params.id });
+  res.json(invoice);
+});
+```
+
+La ruta exige iniciar sesión, así que parece protegida. Pero nunca comprueba de quién es la factura. Cualquier persona con una cuenta puede cambiar el número en la dirección y leer las de los demás. En la demo no se nota, porque ahí cada quien abre la suya.
+
+Veracode probó código de más de 100 modelos en Java, JavaScript, Python y C#, y encontró fallas de seguridad en el 45 % de las pruebas. Los modelos más grandes y nuevos no lo hicieron mejor. La empresa vende análisis de seguridad, así que tiene interés en el tema, pero el consejo que se desprende es barato de seguir: que funcione y que sea seguro se revisan por separado.
+
+Para empezar, hay tres fallas que puedes buscar sin ser especialista.
+
+## 1. Claves dentro del código
+
+Pides conectar un servicio y el ejemplo llega con un hueco para la clave de API.<MarginNote>Una clave de API es una contraseña que usa un programa para identificarse ante un servicio. Quien la tenga puede usar el servicio a tu nombre y a tu costa.</MarginNote> Lo más rápido es pegarla ahí mismo:
+
+```js
+const pagos = new PaymentsClient({ apiKey: 'la-clave-de-verdad' });
+```
+
+Si eso entra en un commit, la clave queda en el historial aunque la borres después. GitGuardian revisó 69,6 millones de repositorios públicos en 2024 y encontró al menos una clave o contraseña en el 4,61 %. En los que usaban Copilot fue el 6,4 %, un 40 % más que el promedio. El dato no dice que Copilot sea la causa, y la empresa vende detección de claves, pero alcanza para mirar dos veces.
+
+Lo básico:
+
+- Las claves van en variables de entorno o en un gestor de secretos, y el archivo `.env` va en `.gitignore`.
+- Todo lo que llega al navegador es público, también las variables que tu herramienta incluye al compilar el sitio.
+- Si una clave se filtró, borrarla no alcanza. Hay que anularla y crear otra. Según GitGuardian, el 70 % de las que se filtraron en 2022 seguían sirviendo.
+
+## 2. Permisos y datos que nadie comprueba
+
+La factura del principio es un ejemplo de control de acceso roto, el primer riesgo del OWASP Top 10 de 2025.<MarginNote>OWASP es una fundación sin fines de lucro dedicada a la seguridad del software. Su Top 10 reúne los riesgos más importantes en aplicaciones web.</MarginNote> El arreglo es corto:
+
+```js
+app.get('/api/invoices/:id', requireLogin, async (req, res) => {
+  const invoice = await db.invoices.findOne({ id: req.params.id, ownerId: req.user.id });
+  if (!invoice) return res.sendStatus(404);
+  res.json(invoice);
+});
+```
+
+Iniciar sesión responde quién eres. Falta la otra pregunta: si puedes ver esto. Hay que hacerla en cada ruta, y en el servidor, porque esconder un botón en la pantalla no impide que alguien llame a la ruta directamente.
+
+Con los datos pasa lo mismo. La validación del formulario ayuda a quien se equivoca al escribir, pero se puede saltar. El servidor tiene que revisar otra vez lo que recibe, y nunca armar una consulta pegando texto que escribió alguien más. Eso abre la puerta a una inyección, que sigue entre los diez riesgos de OWASP.<MarginNote>En una inyección, alguien escribe código donde se esperaba un dato, y el programa lo ejecuta. La más conocida es la de SQL, en las bases de datos.</MarginNote>
+
+Para comprobarlo no hace falta mucho. Crea dos cuentas de prueba, entra con una e intenta abrir algo de la otra.
+
+## 3. Paquetes que nadie revisó
+
+El asistente propone instalar un paquete que no conoces. Puede que ni siquiera exista. Un estudio presentado en USENIX Security en 2025 generó 576 000 muestras de código con 16 modelos y encontró que, en promedio, al menos el 5,2 % de los paquetes que sugerían los modelos comerciales eran inventados. En los de código abierto fue el 21,7 %. Los modelos de hoy pueden comportarse distinto, pero el problema es de fondo: el nombre suena tan bien que nadie lo duda.
+
+Si el paquete no existe, la instalación falla y ya. El riesgo aparece cuando alguien publica uno malicioso con ese nombre, a la espera de que otra persona lo instale. Por eso no basta con que exista. Antes de instalarlo, mira quién lo mantiene, desde cuándo, cuánta gente lo usa y si la documentación oficial del servicio lo menciona. En npm, `npm view nombre-del-paquete` muestra buena parte de eso.
+
+Las fallas en la cadena de suministro, que incluyen estas dependencias, son el tercer riesgo del OWASP Top 10 de 2025.<MarginNote>Una dependencia es código de otras personas que tu proyecto necesita para funcionar. La cadena de suministro es todo lo que interviene hasta que ese código llega a tu sitio.</MarginNote> Y cada paquete que no agregas es uno menos que vigilar.
+
+## Una lista para copiar
+
+```markdown
+- [ ] No hay claves, tokens ni contraseñas en el código ni en los ejemplos.
+- [ ] Cada ruta comprueba quién eres y si puedes ver o cambiar eso.
+- [ ] El servidor valida lo que recibe, aunque el formulario ya lo haga.
+- [ ] Ninguna consulta se arma pegando texto que escribió alguien más.
+- [ ] Revisé cada paquete nuevo: existe, tiene mantenimiento y es el oficial.
+- [ ] Los errores que ve el público no muestran rutas, consultas ni versiones.
+```
+
+Puedes pedirle al asistente que revise su propio código con esta lista, y muchas veces encuentra algo. Úsalo como una primera pasada. Si tu aplicación maneja pagos, datos de salud o información de otras personas, pídele también una revisión a alguien que se dedique a esto.
+
+Esta semana, abre el último cambio que aceptaste y busca las tres cosas. ¿Sabes qué paquetes agregó?
+
+Esta es la última de cinco entradas seguidas de _Pliegues básicos_, sobre fundamentos para quienes construyen con IA. Las cuatro anteriores tratan de [reproducir un bug](/es/precrease/reproduce-el-bug), [usar HTML con significado](/es/precrease/el-boton-que-no-era-boton), [escribir commits que se entiendan](/es/precrease/un-commit-que-se-explica) y [no agregar capas de más](/es/precrease/antes-de-pedir-otra-capa).

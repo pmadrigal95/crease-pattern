@@ -78,6 +78,7 @@
             "precrease": "Precrease",
             "sonobe": "Sonobe essay",
             "threads": "Threads essay",
+            "folds": "Basic Folds",
             "work": "Cases",
             "colophon": "Colophon",
             "privacy": "Privacy"
@@ -615,6 +616,13 @@
       "commentsNote": "From GitHub Discussions · loads when you open it",
       "commentsElsewhere": "On GitHub Discussions, for this post",
       "next": "Want the next one? Get it by email."
+    },
+    "folds": {
+      "twins": {
+        "save": "Save",
+        "uses": "Uses: {count}",
+        "caption": "Try them with a mouse or a finger, then with Tab, Enter and the space bar."
+      }
     },
     "threads": {
       "models": {

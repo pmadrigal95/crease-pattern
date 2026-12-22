@@ -1,0 +1,132 @@
+---
+number: 13
+title: Un commit que se explica solo
+description: Un asistente puede resumir qué cambió, porque lo lee en el diff. El porqué lo pones tú. Cómo escribir commits y PRs que se entiendan meses después, con dos plantillas.
+date: 2027-04-06
+format: basic-folds
+topics: [delivery, craft, ai]
+series:
+  id: pliegues-basicos
+  part: 3
+lang: es
+translationOf: a-commit-that-explains-itself
+draft: false
+reel:
+  teaser:
+    - 'Una línea rara en el código. Buscas quién la puso y por qué.'
+    - 'El mensaje dice: "update files". Mañana, en el No. 013, cómo evitarlo.'
+  hook: 'Encuentras una línea rara, buscas por qué está ahí y el commit dice "update files".'
+  beats:
+    - 'El diff ya muestra qué cambió. Lo que se pierde es el porqué.'
+    - 'Un asistente puede redactar el mensaje, pero solo sabe lo que ve en el código.'
+    - 'Haz cambios pequeños, lee el diff completo y escribe la razón antes de guardar.'
+  close: 'Dos plantillas, una para commits y otra para PRs, en el No. 013.'
+references:
+  - title: How to Write a Git Commit Message
+    author: Chris Beams
+    year: 2014
+    url: https://cbea.ms/git-commit/
+    note: Las siete reglas que muchos equipos siguen usando.
+    kind: source
+    lang: en
+  - title: Small CLs
+    author: Google Engineering Practices
+    url: https://google.github.io/eng-practices/review/developer/small-cls.html
+    note: Por qué Google prefiere cambios pequeños y cómo dividir los grandes.
+    kind: source
+    lang: en
+  - title: Conventional Commits 1.0.0
+    url: https://www.conventionalcommits.org/es/v1.0.0/
+    note: La especificación de los prefijos feat, fix y demás, en español.
+    kind: further
+---
+
+En un proyecto hay una línea que espera 8 segundos por un reporte. Parece demasiado y alguien quiere bajarla a 3. Antes de tocarla, corre `git blame` para ver de dónde salió.<MarginNote>`git blame` muestra, para cada línea de un archivo, el último commit que la cambió, con su autor y su fecha.</MarginNote> El commit<MarginNote>Un commit es un cambio guardado en el historial del proyecto, con un mensaje que lo describe.</MarginNote> dice:
+
+```text
+Update fetchOrders.js
+
+- Increase timeout from 5000 to 8000
+- Update error message
+```
+
+Es un mensaje ordenado y correcto, y no sirve para decidir. Que el límite pasó de 5000 a 8000 ya se veía en el código. Falta saber por qué, y si todavía hace falta.
+
+Los asistentes escriben muchos mensajes así, porque trabajan con lo que tienen: el diff.<MarginNote>Un diff es la comparación entre dos versiones de un archivo: las líneas que se agregaron y las que se quitaron.</MarginNote> La razón estaba en una conversación, en un reporte de soporte o en tu cabeza.
+
+## Escribe el porqué
+
+Este es el mismo cambio, contado para quien llegue después:
+
+```text
+fix: espera 8 s al reporte de pedidos
+
+El último día del mes el reporte tarda hasta 6 s, porque todas las
+tiendas cierran a la vez. Con el límite de 5 s, la página salía vacía.
+
+Generarlo en segundo plano quitaría la espera, pero obliga a cambiar
+otras dos aplicaciones que usan este servicio.
+```
+
+Ahora la persona que quería bajar el límite a 3 segundos sabe qué rompería, y sabe qué otra solución se consideró. Tomó dos minutos más.
+
+Chris Beams reunió en 2014 siete reglas para escribir estos mensajes, y se siguen citando. Las que más se notan son cuatro: un asunto corto, de unos 50 caracteres; en imperativo, como una instrucción; una línea en blanco; y un cuerpo que explica el qué y el porqué. El cómo ya está en el código.
+
+No todos los commits necesitan cuerpo. "Corrige una falta de ortografía en el pie de página" se entiende sin más. Si la decisión es grande y cara de revertir, el commit se queda corto y conviene un [registro de decisión](/es/precrease/escribe-la-decision), que es el tema del No. 004.
+
+## Un cambio a la vez
+
+Si el mensaje te sale con "y además", probablemente son dos commits. Separarlos ayuda a quien revisa, y a ti el día que haya que deshacer uno sin perder el otro.
+
+Las guías de ingeniería de Google recomiendan cambios pequeños porque se revisan más rápido y con más cuidado. Para ellos, unas 100 líneas suele ser un tamaño razonable y 1000 suele ser demasiado, aunque aclaran que no hay una regla fija y que decide quien revisa.
+
+Con un asistente es fácil pasarse. Pides un botón nuevo y, de paso, te ordena los imports, renombra dos funciones y actualiza una dependencia. Quizá todo esté bien, pero mezclado es difícil de comprobar. `git add -p` te deja escoger parte por parte qué entra en cada commit. También puedes pedirle desde el principio que no toque nada más.
+
+## Antes de guardar, lee el diff
+
+`git diff --staged` muestra lo que está por entrar en el commit. Léelo completo, como si lo hubiera escrito otra persona, que a veces es justo lo que pasó.
+
+Si encuentras una parte que no puedes explicar, todavía no está lista. Pregúntale al asistente para qué sirve, compruébalo y quítala si no hace falta. De paso aparece el mensaje: lo que acabas de explicarte es lo que hay que escribir.
+
+El asistente sirve para el primer borrador. Pídele el asunto y un resumen, y agrega tú el motivo. O dale el motivo desde el principio: "El reporte tarda 6 segundos a fin de mes, escribe el mensaje con esa razón".
+
+## El PR es para quien revisa
+
+Un PR junta uno o varios commits y le pide a alguien que los lea.<MarginNote>PR es pull request: una propuesta de cambio que otra persona revisa antes de unirla al proyecto.</MarginNote> Esa persona no estuvo en la conversación con el asistente, así que la descripción tiene que contarle qué cambia, por qué y cómo probarlo. Si algo te genera dudas, dilo y señala dónde. Quien revisa agradece saber por dónde empezar.
+
+Muchos equipos usan además prefijos como `feat:` o `fix:`, de la convención Conventional Commits, para reconocer el tipo de cambio de un vistazo. En este sitio los uso. Son opcionales, y un prefijo correcto no arregla un mensaje vacío.
+
+## Dos plantillas para copiar
+
+Para un commit:
+
+```text
+tipo: qué hace el cambio, en imperativo
+
+Qué problema había y a quién le pasaba.
+Por qué se resolvió así y no de otra forma.
+```
+
+Para un PR:
+
+```markdown
+## Qué cambia
+
+Una o dos frases.
+
+## Por qué
+
+El problema, con un enlace al reporte si existe.
+
+## Cómo probarlo
+
+Los pasos, y lo que se debería ver.
+
+## Dónde mirar con más cuidado
+
+Las partes con dudas o con más riesgo.
+```
+
+Esta semana, abre tus últimos diez commits con `git log -10`. ¿De cuántos podrías decir por qué los hiciste, solo con leer el mensaje?
+
+Esta es la tercera de cinco entradas seguidas de _Pliegues básicos_, sobre fundamentos para quienes construyen con IA. La cuarta, sobre las capas que sobran en el código, sale el 13 de abril.
