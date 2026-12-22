@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { plainText } from '../../scripts/plain-text';
 
 // Precrease as a collection, a sheet of topics and the feed as it arrives (doc 41). Posts are
 // placed by their branch of the topic tree, never by a bare number (doc 32, the decision of #125).
@@ -55,7 +56,7 @@ test('the topic map is one sheet: a region per topic, each a link named by its b
     'href',
     '/precrease/topics/concurrency',
   );
-  await expect(sheet.getByRole('link', { name: /^Delivery, to be folded$/ })).toBeVisible();
+  await expect(sheet.getByRole('link', { name: /Motion, to be folded$/ })).toBeVisible();
   await expect(sheet).toContainText(/7 topics · \d+ posts · \d+ still to be folded/);
   // The list stays, for every reader.
   await expect(page.locator('.tree > li')).toHaveCount(7);
@@ -85,7 +86,9 @@ test('subscribe: the feed as a ticket, what arrives, and each topic’s own feed
   await page.goto('/precrease/subscribe');
   await expect(page.getByRole('region', { name: 'Your feed' })).toContainText('/precrease/rss.xml');
   const rss = await (await request.get('/precrease/rss.xml')).text();
-  const titles = [...rss.matchAll(/<item><title>([^<]+)<\/title>/g)].slice(0, 3).map(([, t]) => t ?? '');
+  const titles = [...rss.matchAll(/<item><title>([^<]+)<\/title>/g)]
+    .slice(0, 3)
+    .map(([, t]) => plainText(t ?? ''));
   await expect(page.locator('.reader li b')).toHaveText(titles);
   await expect(page.getByRole('button', { name: 'Copy the Concurrency feed' })).toBeVisible();
   await expect(page.locator('.xml')).toBeHidden();
