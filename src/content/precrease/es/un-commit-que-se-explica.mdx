@@ -1,26 +1,26 @@
 ---
-number: 13
+number: 14
 title: Un commit que se explica solo
 description: Un asistente puede resumir qué cambió, porque lo ve en el código. El porqué lo pones tú. Cómo escribir commits y PRs que se entiendan meses después, con dos plantillas.
-date: 2027-04-06
+date: 2027-04-13
 format: basic-folds
 topics: [delivery, craft, ai]
 series:
   id: pliegues-basicos
-  part: 3
+  part: 4
 lang: es
 translationOf: a-commit-that-explains-itself
 draft: false
 reel:
   teaser:
     - 'Una línea rara en el código. Buscas quién la puso y por qué.'
-    - 'El mensaje dice: "update files". Mañana, en el No. 013, cómo evitarlo.'
+    - 'El mensaje dice: "update files". Mañana, en el No. 014, cómo evitarlo.'
   hook: 'Encuentras una línea rara, buscas por qué está ahí y el commit dice "update files".'
   beats:
     - 'El código ya muestra qué cambió. Lo que se pierde es el porqué.'
     - 'Un asistente puede redactar el mensaje, pero solo sabe lo que ve en el código.'
     - 'Haz cambios pequeños, lee el diff completo y escribe la razón antes de guardar.'
-  close: 'Dos plantillas, una para commits y otra para PRs, en el No. 013.'
+  close: 'Dos plantillas, una para commits y otra para PRs, en el No. 014.'
 references:
   - title: How to Write a Git Commit Message
     author: Chris Beams
@@ -56,11 +56,7 @@ Los asistentes escriben muchos mensajes así, porque trabajan con lo que tienen:
 
 ## Si nunca has usado Git
 
-Git es el programa que guarda el historial de un proyecto. Se parece al historial de versiones de un documento compartido, solo que aquí tú decides cuándo guardar y escribes una nota sobre lo que cambió. Cada vez que guardas así, haces un commit.
-
-GitHub es un sitio donde se publica ese historial para trabajar con otras personas. Cuando alguien quiere sumar sus cambios, abre un pull request, o PR, para que los revisen antes.
-
-Con eso puedes leer el resto. Los comandos, como `git blame`, son para quien ya usa Git; si los saltas, la idea se entiende igual.
+Git guarda el historial de un proyecto. Se parece al historial de versiones de un documento compartido, solo que aquí tú decides cuándo guardar y escribes una nota sobre lo que cambió. Esa nota es el tema de esta entrada. Los comandos los puedes saltar y la idea se entiende igual. Si quieres empezar a usarlo, el No. 013 es [Git desde cero](/es/precrease/git-desde-cero).
 
 ## Escribe el porqué
 
@@ -141,4 +137,4 @@ Si el cambio modifica datos guardados, agrega también cómo deshacerlo.
 
 Esta semana, abre tus últimos diez commits con `git log -10`. ¿De cuántos podrías decir por qué los hiciste, solo con leer el mensaje?
 
-Esta es la tercera de cinco entradas seguidas de _Pliegues básicos_, sobre fundamentos para quienes construyen con IA. La cuarta, sobre las capas que sobran en el código, sale el 13 de abril.
+Esta es la cuarta de seis entradas seguidas de _Pliegues básicos_, sobre fundamentos para quienes construyen con IA. La quinta, sobre las capas que sobran en el código, sale el 20 de abril.

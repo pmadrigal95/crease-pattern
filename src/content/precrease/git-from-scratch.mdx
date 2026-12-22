@@ -1,0 +1,152 @@
+---
+number: 13
+title: 'Git from scratch: a point you can go back to'
+description: You ask the assistant for a change and what used to work breaks. Git lets you go back to an earlier version. Four concepts, your first commands and one habit to start with.
+date: 2027-04-06
+format: basic-folds
+topics: [delivery, craft, ai]
+series:
+  id: pliegues-basicos
+  part: 3
+lang: en
+draft: false
+reel:
+  hook: "Your page worked. You asked the assistant for a change and now it won't load."
+  beats:
+    - 'Git saves points in your project that you can go back to. Each one is a commit.'
+    - 'Before you ask for the change, save a commit. Then check what the assistant modified.'
+    - 'If it helps, save it. If not, go back to the previous point.'
+  close: 'The first commands and a list to copy are in No. 013.'
+references:
+  - title: About Version Control
+    author: Scott Chacon and Ben Straub, Pro Git
+    year: 2014
+    url: https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control
+    note: The first chapter of the official Git book, free to read.
+    kind: source
+  - title: git-restore
+    author: Git documentation
+    url: https://git-scm.com/docs/git-restore
+    note: What this command brings back and what it discards.
+    kind: source
+  - title: What is GitHub?
+    author: GitHub Docs
+    url: https://docs.github.com/en/get-started/start-your-journey/what-is-github
+    note: What GitHub is used for, and how it differs from Git.
+    kind: source
+  - title: Hello World
+    author: GitHub Docs
+    url: https://docs.github.com/en/get-started/using-github/hello-world
+    note: An exercise to create a repository and a pull request from the browser.
+    kind: further
+---
+
+You have a page that works. You ask the assistant to change the color of a button, it edits five files, and now the page won't load. You type "put it back the way it was" and it tries to redo it, but something ends up different.
+
+With Git, that page would have a saved point, and going back to it would take one command. This post is for people who have never used it.
+
+## What version control is
+
+You may have a folder with `essay-final`, `essay-final-2` and `essay-final-this-one`. That's already version control, done by hand: you keep copies so you can go back. It gets hard when you have to remember what was in each one.
+
+Git does that work on a single folder. You decide when to save a point and you write a note. Git records the date and who saved it, and later you can compare two points or go back to one.
+
+## Four concepts to start with
+
+- **Repository:** your project's folder, together with its history.
+- **Commit:** a point saved in that history, with a note that says what changed.
+- **Diff:** the comparison between two versions. It shows the lines that were removed and the ones that were added.
+- **Branch:** a separate line of work within the same history. It lets you try something without touching the version that works.
+
+## Git and GitHub aren't the same thing
+
+Git is a program you install on your computer. The history lives there, so you can save points and go back to them without an internet connection.
+
+GitHub is a site where you publish a copy of that history to share it and work with other people. There are others, such as GitLab. That's where you open a pull request, or PR, which is a proposed change for someone to review before it's added to the project.
+
+To go back to an earlier point you only need Git. GitHub can wait.
+
+## Your first point, step by step
+
+Install Git from [git-scm.com](https://git-scm.com/downloads). You type the commands in the terminal, inside the project's folder.<MarginNote>The terminal is the window where you give the computer written commands. Many code editors include one.</MarginNote> If you'd rather not use it, VS Code and other editors have a source control panel with these same steps as buttons.
+
+The first time, tell Git who you are. That name and email go into every commit, and people can see them if you publish the project:
+
+```bash
+git config --global user.name "Your name"
+git config --global user.email "you@example.com"
+```
+
+Then turn the folder into a repository:
+
+```bash
+git init
+```
+
+Before you save anything, create a file called `.gitignore` and list what Git shouldn't save. These two lines are a good start for a web project:
+
+```text
+.env
+node_modules/
+```
+
+`.env` is where keys usually live, and a key that gets into the history stays there even if you delete the file. If you ever publish one, revoke it in the service that gave it to you and create another. `node_modules` is code you can download again.
+
+Now, your first commit:
+
+```bash
+git status
+git add .
+git commit -m "First version of the page"
+```
+
+`git status` shows which files changed. Read it before you go on, in case there's something you don't want to save. `git add .` gets them all ready and `git commit` saves the point with your note. To include just one, type its name: `git add index.html`.
+
+## Save before you ask
+
+If you work with an assistant, get used to doing this:
+
+1. When something works, make a commit.
+2. Ask for the change.
+3. Before you accept it, see what it did with `git status` and `git diff`.
+
+In the diff, lines with `-` were removed and lines with `+` were added:
+
+```diff
+-<h1>Hello</h1>
++<h1>Hello, world</h1>
+```
+
+New files don't show up in `git diff`. Look for them in `git status`, under _Untracked files_.
+
+If the change is what you wanted, make another commit. If it isn't, go back to the previous point:
+
+```bash
+git restore .
+```
+
+If you had already run `git add`, that command doesn't undo what's been staged. Run `git restore --staged .` first, which unstages it without touching your files, and then `git restore .` again to discard the changes.
+
+Be careful in two ways. `git restore .` discards everything you changed since the last commit, including what you wrote yourself, and Git can't bring it back. It also doesn't delete the new files the assistant created. Those are still in the folder, and you remove them yourself.
+
+If you're going to try something big, create a branch first with `git switch -c experiment`. Make your commits there and, if you don't like the result, go back with `git switch -`. The version that worked is still where you left it, and the experiment branch keeps its commits too. Before you switch branches, save anything pending: otherwise Git may refuse to switch.
+
+You can also ask the assistant to run these commands for you. It's still worth understanding them, because some of them discard work and the decision is yours.
+
+## What you can leave for later
+
+You'll run into words like `rebase`, `cherry-pick` or conflicts. You don't need them to save points and go back to them. Learn them when you work with more people, or when a project calls for them.
+
+## A list to copy
+
+- `git status`: see which files changed
+- `git diff`: see which lines changed
+- `git add .` and then `git commit -m "note"`: save a point
+- `git log --oneline`: see the saved points
+- `git restore --staged .`: unstage what I added with `git add`
+- `git restore .`: discard changes in files that were already saved
+- `git switch -c experiment`: try something separately
+
+Try it in a folder you don't mind losing: save a commit, break a file on purpose and bring it back. It takes about ten minutes, and it's better to do it there for the first time than with a broken project.
+
+This is the third of six _Basic Folds_ posts in a row, on fundamentals for people who build with AI. The fourth, on how to write a commit's note, comes out April 13.

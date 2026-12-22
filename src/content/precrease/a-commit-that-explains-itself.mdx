@@ -1,13 +1,13 @@
 ---
-number: 13
+number: 14
 title: A commit that explains itself
 description: An assistant can sum up what changed, because it sees it in the code. The why is up to you. How to write commits and PRs people understand months later, with two templates.
-date: 2027-04-06
+date: 2027-04-13
 format: basic-folds
 topics: [delivery, craft, ai]
 series:
   id: pliegues-basicos
-  part: 3
+  part: 4
 lang: en
 draft: false
 reel:
@@ -16,7 +16,7 @@ reel:
     - 'The code already shows what changed. What gets lost is the why.'
     - 'An assistant can draft the message, but it only knows what it sees in the code.'
     - 'Keep changes small, read the whole diff and write down the reason before you commit.'
-  close: 'Two templates, one for commits and one for PRs, in No. 013.'
+  close: 'Two templates, one for commits and one for PRs, in No. 014.'
 references:
   - title: How to Write a Git Commit Message
     author: Chris Beams
@@ -50,11 +50,7 @@ Assistants write a lot of messages like this one, because they work with what th
 
 ## If you've never used Git
 
-Git is the program that keeps a project's history. It's similar to the version history of a shared document, except that here you decide when to save and you write a note about what changed. Each time you save that way, you make a commit.
-
-GitHub is a site where that history is published so people can work on it together. When someone wants to add their changes, they open a pull request, or PR, so others can review them first.
-
-That's enough to read the rest. Commands like `git blame` are for people who already use Git; if you skip them, the idea still makes sense.
+Git keeps a project's history. It's similar to the version history of a shared document, except that here you decide when to save and you write a note about what changed. That note is what this post is about. You can skip the commands and the idea still makes sense. If you want to start using it, No. 013 is [Git from scratch](/precrease/git-from-scratch).
 
 ## Write the why
 
@@ -135,4 +131,4 @@ If the change touches stored data, also say how to undo it.
 
 This week, open your last ten commits with `git log -10`. For how many could you say why you made them, just from the message?
 
-This is the third of five _Basic Folds_ posts in a row, on fundamentals for people who build with AI. The fourth, on layers your code could do without, comes out April 13.
+This is the fourth of six _Basic Folds_ posts in a row, on fundamentals for people who build with AI. The fifth, on layers your code could do without, comes out April 20.
