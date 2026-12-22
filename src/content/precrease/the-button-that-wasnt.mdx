@@ -44,7 +44,7 @@ These two buttons save the same thing and look the same. If you have a keyboard 
 
 The first one responds. Focus<MarginNote>Focus marks which element on the page receives what you type. Tab moves it to the next one, and it usually shows as an outline.</MarginNote> goes right past the second, as if it weren't there. With a mouse or a finger both of them work, which is how the second one can reach production without anyone noticing.
 
-People who navigate with a keyboard do notice: because they can't use a mouse, because its battery died or because they're faster that way. So do people who use a screen reader.<MarginNote>A screen reader is a program that reads what's on the screen aloud, or in braille. Most of the people who use one are blind or have low vision.</MarginNote> The first is announced as "Save, button". The second, only as the text "Save".
+People who navigate with a keyboard do notice: because they can't use a mouse, because its battery died or because they're faster that way. So do people who use a screen reader.<MarginNote>A screen reader is a program that reads what's on the screen aloud, or in braille. Most of the people who use one have a visual disability.</MarginNote> The first is usually announced as "Save, button". The second, only as the text "Save".
 
 ## What a button gives you
 
@@ -71,7 +71,7 @@ box.addEventListener('keydown', (event) => {
 });
 ```
 
-And you still can't disable it. A real button also responds to the space bar when you let go, not when you press. That's a lot of detail to end up where `button` already was.
+This code is here to show how much you have to add; don't copy it into a project. You still can't disable it and, if you hold the space bar down, it saves over and over, because a real button responds when you let go. With `button` you write none of this.
 
 The W3C sums it up in the first rule of using ARIA:<MarginNote>ARIA is a set of attributes that tell a screen reader what an element is and what state it's in. It adds no behavior: `role="button"` doesn't make anything respond to the keyboard.</MarginNote> if there's an HTML element with the meaning and behavior you need, use it.
 
@@ -81,7 +81,7 @@ Every year WebAIM analyzes the home pages of one million sites. In 2026 it found
 
 The report names as a likely cause that pages keep getting more complex, with more third-party libraries and more code that's automated or made with AI. That's WebAIM's reading; the data doesn't prove the cause.
 
-There's another explanation I find reasonable. A model learns from the code that already exists, and a good part of that code has these problems. If you ask for "a card that opens on click", a `div` with a click is exactly what you asked for. Making it work with the keyboard is something you have to ask for, or check afterwards.
+There's another explanation I find reasonable. A model learns from the code that already exists, and a good part of that code has these problems. If you ask for "a card that opens on click", a `div` with a click is exactly what you asked for. Making it work with the keyboard is something you have to ask for, or check afterwards. In a card, the usual answer is to put a real link or button inside it, with its own text.
 
 ## Button or link?
 
@@ -90,15 +90,16 @@ This is the other common mix-up, and one question settles it: what happens when 
 - **It takes you to another page, or another part of this one:** it's a link, `<a href="…">`.
 - **It does something right here**, like saving, opening a menu or deleting: it's a button, `<button>`.
 
-Looks don't count. A link can look like a button, and the other way around. But people who use a link expect to be able to open it in another tab or copy its address, and that only works if it's a link.
+A link can look like a button, and the other way around, so go by what it does. People who use a link expect to be able to open it in another tab or copy its address, and that only works if it's a link.
 
 ## Five minutes without a mouse
 
 The most useful check needs no tools. Open the last thing you built, put the mouse aside and go through it with the keyboard:
 
 - **Can you reach everything with Tab?** Anything you can use with a mouse should take focus.
+- **Can you use it?** Reaching it isn't enough. Buttons respond to Enter and the space bar; links, to Enter.
 - **Can you see where you are?** If you can't see the focus, someone removed it with CSS and put nothing in its place.
-- **Can you get out?** Escape should close a menu or a dialog.
+- **Can you get out?** Escape usually closes a menu or a dialog, and focus goes back to where you were.
 
 ## A list to copy
 
@@ -113,6 +114,6 @@ For reviewing interface code before you accept it, whoever wrote it. You can als
 - [ ] Focus is visible: no `outline: none` without a replacement.
 ```
 
-When was the last time you used something of yours without touching the mouse?
+When you try it on something of yours, what's the first thing you can't do without the mouse?
 
 This is the second of five _Basic Folds_ posts in a row, on fundamentals for people who build with AI. The third, on commits that explain themselves, comes out April 6.

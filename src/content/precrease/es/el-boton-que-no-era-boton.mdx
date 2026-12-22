@@ -56,7 +56,7 @@ Estos dos botones guardan lo mismo y se ven igual. Si tienes un teclado a mano, 
 
 El primero responde. El foco<MarginNote>El foco indica qué elemento de la página recibe lo que escribes. Con Tab pasas al siguiente, y suele verse como un borde alrededor.</MarginNote> se salta el segundo, como si no estuviera. Con el mouse o con el dedo funcionan los dos, y por eso el segundo puede llegar a producción sin que nadie note nada.
 
-Quien navega con teclado sí lo nota: porque no puede usar un mouse, porque se le acabó la batería o porque va más rápido así. También lo nota quien usa un lector de pantalla.<MarginNote>Un lector de pantalla es un programa que lee en voz alta, o en braille, lo que hay en la pantalla. Lo usan sobre todo personas ciegas o con baja visión.</MarginNote> El primero se anuncia como "Guardar, botón". El segundo, solo como el texto "Guardar".
+Quien navega con teclado sí lo nota: porque no puede usar un mouse, porque se le acabó la batería o porque va más rápido así. También lo nota quien usa un lector de pantalla.<MarginNote>Un lector de pantalla es un programa que lee en voz alta, o en braille, lo que hay en la pantalla. Lo usan sobre todo personas con discapacidad visual.</MarginNote> El primero suele anunciarse como "Guardar, botón". El segundo, solo como el texto "Guardar".
 
 ## Lo que trae un botón
 
@@ -83,7 +83,7 @@ caja.addEventListener('keydown', (event) => {
 });
 ```
 
-Y todavía falta desactivarlo. Además, un botón de verdad responde a la barra espaciadora cuando la sueltas, no cuando la presionas. Son muchos detalles para llegar a donde el `button` ya estaba.
+Este código es para ver cuánto hay que agregar; no lo copies a un proyecto. Todavía no se puede desactivar y, si dejas presionada la barra espaciadora, guarda una y otra vez, porque un botón de verdad responde cuando la sueltas. Con `button` no escribes nada de esto.
 
 El W3C lo resume en la primera regla para usar ARIA:<MarginNote>ARIA es un conjunto de atributos que le dicen a un lector de pantalla qué es un elemento y en qué estado está. No agrega comportamiento: `role="button"` no hace que algo responda al teclado.</MarginNote> si existe un elemento de HTML con el significado y el comportamiento que necesitas, úsalo.
 
@@ -93,7 +93,7 @@ WebAIM analiza cada año la página de inicio de un millón de sitios. En 2026 e
 
 El informe menciona como causa probable que las páginas son cada vez más complejas, con más librerías de terceros y más código automático o hecho con IA. Es la lectura de WebAIM; los datos no prueban la causa.
 
-Hay otra explicación que me parece razonable. Un modelo aprende del código que ya existe, y buena parte de ese código tiene estos problemas. Si le pides "una tarjeta que se pueda abrir con un clic", un `div` con un clic cumple exactamente lo que pediste. Que funcione con el teclado lo tienes que pedir tú, o revisarlo después.
+Hay otra explicación que me parece razonable. Un modelo aprende del código que ya existe, y buena parte de ese código tiene estos problemas. Si le pides "una tarjeta que se pueda abrir con un clic", un `div` con un clic cumple exactamente lo que pediste. Que funcione con el teclado lo tienes que pedir tú, o revisarlo después. En una tarjeta, lo usual es poner adentro un enlace o un botón de verdad, con su propio texto.
 
 ## ¿Botón o enlace?
 
@@ -102,15 +102,16 @@ Es la otra confusión frecuente, y se resuelve con una pregunta: ¿qué pasa al 
 - **Te lleva a otra página o a otra parte de esta:** es un enlace, `<a href="…">`.
 - **Hace algo aquí mismo**, como guardar, abrir un menú o borrar: es un botón, `<button>`.
 
-La apariencia no cuenta. Un enlace puede verse como botón, y al revés. Pero quien usa un enlace espera poder abrirlo en otra pestaña o copiar su dirección, y eso solo funciona si es un enlace.
+Un enlace puede verse como botón, y al revés, así que guíate por lo que hace. Quien usa un enlace espera poder abrirlo en otra pestaña o copiar su dirección, y eso solo funciona si es un enlace.
 
 ## Cinco minutos sin mouse
 
 La revisión más útil no necesita herramientas. Abre lo último que construiste, aparta el mouse y recórrelo con el teclado:
 
 - **¿Llegas a todo con Tab?** Todo lo que se puede usar con el mouse debería recibir el foco.
+- **¿Puedes usarlo?** Llegar no es suficiente. Los botones responden a Enter y a la barra espaciadora; los enlaces, a Enter.
 - **¿Ves dónde estás?** Si el foco no se nota, alguien lo quitó con CSS y no puso nada en su lugar.
-- **¿Puedes salir?** De un menú o de una ventana emergente se debería salir con Escape.
+- **¿Puedes salir?** Un menú o un diálogo normalmente se cierra con Escape, y el foco vuelve a donde estabas.
 
 ## Una lista para copiar
 
@@ -125,6 +126,6 @@ Para revisar el código de una interfaz antes de aceptarlo, lo haya escrito quie
 - [ ] El foco se ve: no hay `outline: none` sin un reemplazo.
 ```
 
-¿Cuándo fue la última vez que usaste algo tuyo sin tocar el mouse?
+Cuando lo pruebes con algo tuyo, ¿qué es lo primero que no puedes hacer sin el mouse?
 
 Esta es la segunda de cinco entradas seguidas de _Pliegues básicos_, sobre fundamentos para quienes construyen con IA. La tercera, sobre commits que se explican solos, sale el 6 de abril.
