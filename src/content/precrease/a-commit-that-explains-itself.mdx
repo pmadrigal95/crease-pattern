@@ -1,7 +1,7 @@
 ---
 number: 13
 title: A commit that explains itself
-description: An assistant can sum up what changed, because it reads the diff. The why is up to you. How to write commits and PRs people understand months later, with two templates.
+description: An assistant can sum up what changed, because it sees it in the code. The why is up to you. How to write commits and PRs people understand months later, with two templates.
 date: 2027-04-06
 format: basic-folds
 topics: [delivery, craft, ai]
@@ -13,7 +13,7 @@ draft: false
 reel:
   hook: 'You find an odd line, look up why it''s there, and the commit says "update files".'
   beats:
-    - 'The diff already shows what changed. What gets lost is the why.'
+    - 'The code already shows what changed. What gets lost is the why.'
     - 'An assistant can draft the message, but it only knows what it sees in the code.'
     - 'Keep changes small, read the whole diff and write down the reason before you commit.'
   close: 'Two templates, one for commits and one for PRs, in No. 013.'
@@ -35,7 +35,7 @@ references:
     kind: further
 ---
 
-A project has a line that waits 8 seconds for a report. It looks like too much, and someone wants to bring it down to 3. Before touching it, they run `git blame` to see where it came from.<MarginNote>`git blame` shows, for each line of a file, the last commit that changed it, with its author and date.</MarginNote> The commit<MarginNote>A commit is a change saved to the project's history, with a message that describes it.</MarginNote> says:
+A project has a line that waits 8 seconds for a report. Someone thinks that's too much and wants to bring it down to 3, so nobody waits that long. Before touching it, they search the project's history for who added it and why, with `git blame`.<MarginNote>`git blame` shows, for each line of a file, the last commit that changed it, with its author and date.</MarginNote> The commit<MarginNote>A commit is a change saved to the project's history, with a message that describes it.</MarginNote> says:
 
 ```text
 Update fetchOrders.js
@@ -48,6 +48,14 @@ The message is tidy and correct, and it doesn't help them decide. The code alrea
 
 Assistants write a lot of messages like this one, because they work with what they have: the diff.<MarginNote>A diff is the comparison between two versions of a file: the lines that were added and the ones that were removed.</MarginNote> The reason was in a conversation, a support ticket or your head.
 
+## If you've never used Git
+
+Git is the program that keeps a project's history. It's similar to the version history of a shared document, except that here you decide when to save and you write a note about what changed. Each time you save that way, you make a commit.
+
+GitHub is a site where that history is published so people can work on it together. When someone wants to add their changes, they open a pull request, or PR, so others can review them first.
+
+That's enough to read the rest. Commands like `git blame` are for people who already use Git; if you skip them, the idea still makes sense.
+
 ## Write the why
 
 Here's the same change, told to whoever comes next:
@@ -57,6 +65,7 @@ fix: wait 8 s for the orders report
 
 On the last day of the month the report takes up to 6 s, because
 every store closes at once. With the 5 s limit, the page came up empty.
+8 s leaves some room for a slower closing.
 
 Building it in the background would remove the wait, but it means
 changing two other apps that use this service.
@@ -74,21 +83,21 @@ If your message comes out with an "and also", it's probably two commits. Splitti
 
 Google's engineering guides recommend small changes because they get reviewed faster and more thoroughly. By their measure, 100 lines is usually a reasonable size and 1,000 is usually too large, though they note there's no fixed rule and it's up to the reviewer.
 
-With an assistant it's easy to go over. You ask for a new button and, while it's there, it sorts your imports, renames two functions and updates a dependency. It may all be fine, but mixed together it's hard to check. `git add -p` lets you choose, piece by piece, what goes into each commit. You can also ask from the start that it touch nothing else.
+With an assistant it's easy to go over. You ask for a new button and, while it's there, it sorts your imports, renames two functions and updates a dependency.<MarginNote>A dependency is code written by other people that your project uses, such as a library.</MarginNote> It may all be fine, but mixed together it's hard to check. `git add -p` lets you choose, piece by piece, what goes into each commit. You can also ask from the start that it touch nothing else.
 
 ## Before you commit, read the diff
 
 `git diff --staged` shows what's about to go into the commit. Read all of it as if someone else had written it, which is sometimes exactly what happened.
 
-If you find a part you can't explain, it isn't ready yet. Ask the assistant what it's for, check the answer, and take it out if you don't need it. You get the message along the way: what you just explained to yourself is what you should write down.
+If there's a part you can't explain, stop there. Ask the assistant what it's for, check the answer, and take it out if you don't need it. You get the message along the way: what you just explained to yourself is what you should write down.
 
-The assistant is good for the first draft. Ask it for the subject and a summary, and add the reason yourself. Or give it the reason up front: "The report takes 6 seconds at the end of the month, write the message with that reason."
+You can leave the first draft to the assistant, with the subject and a summary of the changes, and then add what it can't know: why you did it this way. Or give it the reason up front: "The report takes 6 seconds at the end of the month, write the message with that reason."
 
 ## The PR is for whoever reviews it
 
 A PR gathers one or more commits and asks someone to read them.<MarginNote>PR is short for pull request: a proposed change that someone else reviews before it's merged into the project.</MarginNote> That person wasn't in your conversation with the assistant, so the description has to tell them what changes, why, and how to try it. If something makes you unsure, say so and point to it. Reviewers appreciate knowing where to start.
 
-Many teams also use prefixes like `feat:` or `fix:`, from the Conventional Commits convention, to tell what kind of change it is at a glance. I use them on this site. They're optional, and the right prefix won't fix an empty message.
+Many teams also use prefixes like `feat:` or `fix:`, from the Conventional Commits convention, to tell what kind of change it is at a glance. I use them on this site. The prefix takes up part of the subject's 50 characters, which are a guide anyway. Prefixes are optional, and the right one won't fix an empty message.
 
 ## Two templates to copy
 
@@ -101,25 +110,28 @@ What the problem was and who ran into it.
 Why it was solved this way and not another.
 ```
 
-For a PR:
+For a PR, with the report as the example:
 
 ```markdown
 ## What changes
 
-One or two sentences.
+The orders page waits up to 8 s for the report. It used to wait 5.
 
 ## Why
 
-The problem, with a link to the report if there is one.
+On the last day of the month the report takes up to 6 s, and the page came up empty.
 
 ## How to try it
 
-The steps, and what you should see.
+1. Simulate a report that takes 6 s.
+2. Open the orders page. The report should appear.
 
 ## Where to look closely
 
-The parts you're unsure about, or with the most risk.
+If the service fails, people now wait 8 s before they see the error.
 ```
+
+If the change touches stored data, also say how to undo it.
 
 This week, open your last ten commits with `git log -10`. For how many could you say why you made them, just from the message?
 
