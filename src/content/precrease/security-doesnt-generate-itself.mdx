@@ -1,7 +1,7 @@
 ---
 number: 16
 title: Security doesn't generate itself
-description: Code that works can still be unsafe. Three failures worth looking for in generated code, with examples and a list to review it before you accept it.
+description: Code can work and still leave data exposed. Three failures worth looking for in generated code, and a list to review it before you accept it.
 date: 2027-04-27
 format: basic-folds
 topics: [backend, ai]
@@ -16,7 +16,7 @@ reel:
     - 'Veracode tested code from more than 100 models. 45% of the tests introduced security flaws.'
     - 'Look for three things: keys in the code, permissions nobody checks and packages nobody reviewed.'
     - 'Models sometimes make up package names, and someone else can publish one under that name.'
-  close: 'The list to review it before you accept it is in No. 016.'
+  close: 'Before you accept generated code, go through the list in No. 016.'
 references:
   - title: 2025 GenAI Code Security Report
     author: Veracode
@@ -55,9 +55,9 @@ app.get('/api/invoices/:id', requireLogin, async (req, res) => {
 
 The route requires you to sign in, so it looks protected. But it never checks whose invoice it is. Anyone with an account can change the number in the address and read everyone else's. You don't see it in the demo, because there everyone opens their own.
 
-Veracode tested code from more than 100 models in Java, JavaScript, Python and C#, and found security flaws in 45% of the tests. Larger, newer models didn't do better. The company sells security analysis, so it has a stake in this, but the advice that follows is cheap to take: check that it works and check that it's safe, separately.
+Veracode gave more than 100 models 80 coding tasks in Java, JavaScript, Python and C#, designed to see whether they fell into four known flaws. In 45% of the tests, the code came out with one. Larger, newer models didn't do better. The company sells security analysis, so it has a stake in this, but the advice that follows is cheap to take: check that it works and check that it's safe, separately.
 
-To start, there are three failures you can look for without being a specialist.
+There are three failures you can look for without being a specialist.
 
 ## 1. Keys inside the code
 
@@ -72,12 +72,12 @@ If that goes into a commit, the key stays in the history even if you delete it l
 The basics:
 
 - Keys go in environment variables or a secrets manager, and the `.env` file goes in `.gitignore`.
-- Everything that reaches the browser is public, including the variables your tooling puts in when it builds the site.
+- Everything that reaches the browser is public, including the variables your tooling puts in when it builds the site. In Vite those are the ones that start with `VITE_`, and in Next.js, with `NEXT_PUBLIC_`. No private key belongs there.
 - If a key leaked, deleting it isn't enough. Revoke it and create another. According to GitGuardian, 70% of the ones leaked in 2022 were still valid.
 
 ## 2. Permissions and data nobody checks
 
-The invoice at the start is an example of broken access control, the first risk in the 2025 OWASP Top 10.<MarginNote>OWASP is a nonprofit foundation that works on software security. Its Top 10 gathers the most important risks in web applications.</MarginNote> The fix is short:
+The invoice at the start is an example of broken access control, the first risk in the 2025 OWASP Top 10.<MarginNote>OWASP is a nonprofit foundation that works on software security. Its Top 10 gathers the most important risks in web applications.</MarginNote> The fix is short, and it goes in the query, so that someone else's invoice never leaves the database:
 
 ```js
 app.get('/api/invoices/:id', requireLogin, async (req, res) => {
@@ -89,15 +89,15 @@ app.get('/api/invoices/:id', requireLogin, async (req, res) => {
 
 Signing in answers who you are. The other question is whether you're allowed to see this. It has to be asked on every route, and on the server, because hiding a button on the screen doesn't stop anyone from calling the route directly.
 
-The same goes for data. Validating the form helps people who make a typo, but it can be skipped. The server has to check what it receives again, and never build a query by pasting in text someone else wrote. That opens the door to an injection, which is still among OWASP's ten risks.<MarginNote>In an injection, someone writes code where a piece of data was expected, and the program runs it. The best known is SQL injection, in databases.</MarginNote>
+The same goes for data. Validating the form helps people who make a typo, but it can be skipped. The server has to check what it receives again, and never build a query by pasting in text someone else wrote. That opens the door to an injection, which is still among OWASP's ten risks.<MarginNote>In an injection, the program mistakes data for an instruction: what someone typed into a field ends up being run. The best known is SQL injection, in databases.</MarginNote>
 
-You don't need much to test it. Create two test accounts, sign in with one and try to open something that belongs to the other.
+You don't need much to test it. Create two test accounts, sign in with one and try to open, change and delete something that belongs to the other. If you keep that as an automated test, it warns you the day a change opens that door again.
 
 ## 3. Packages nobody reviewed
 
 The assistant suggests installing a package you don't know. It may not even exist. A study presented at USENIX Security in 2025 generated 576,000 code samples with 16 models and found that, on average, at least 5.2% of the packages suggested by the commercial models were made up. For the open-source ones it was 21.7%. Today's models may behave differently, but the underlying problem is the same: the name sounds so right that nobody questions it.
 
-If the package doesn't exist, the install fails and that's that. The risk comes when someone publishes a malicious one under that name and waits for someone else to install it. That's why existing isn't enough. Before you install it, look at who maintains it, since when, how many people use it and whether the service's official documentation mentions it. On npm, `npm view package-name` shows a good part of that.
+If the package doesn't exist, the install will normally fail. The risk comes when someone publishes a malicious one under that name and waits for someone else to install it. That's why existing isn't enough. Before you install it, look at who maintains it, since when, how many people use it and whether the service's official documentation mentions it. On npm, `npm view package-name` shows a good part of that.
 
 Software supply chain failures, which include these dependencies, are the third risk in the 2025 OWASP Top 10.<MarginNote>A dependency is other people's code that your project needs to work. The supply chain is everything involved until that code reaches your site.</MarginNote> And every package you don't add is one less to watch.
 
@@ -105,11 +105,11 @@ Software supply chain failures, which include these dependencies, are the third 
 
 ```markdown
 - [ ] There are no keys, tokens or passwords in the code or the examples.
-- [ ] Every route checks who you are and whether you can see or change this.
+- [ ] Every route checks who you are and whether you can see, change or delete this.
 - [ ] The server validates what it receives, even if the form already does.
 - [ ] No query is built by pasting in text someone else wrote.
 - [ ] I reviewed each new package: it exists, it's maintained and it's the official one.
-- [ ] The errors the public sees don't show paths, queries or versions.
+- [ ] The errors the public sees don't show paths, queries or versions. The details stay on the server.
 ```
 
 You can ask the assistant to review its own code against this list, and it often finds something. Treat it as a first pass. If your app handles payments, health data or other people's information, have someone who does this for a living review it too.

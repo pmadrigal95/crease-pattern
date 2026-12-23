@@ -1,7 +1,7 @@
 ---
 number: 16
 title: Seguridad que no se genera sola
-description: Que el código funcione no dice si es seguro. Tres fallas que conviene buscar en el código generado, con ejemplos y una lista para revisarlo antes de aceptarlo.
+description: El código puede funcionar y aun así dejar datos a la vista. Tres fallas que conviene buscar en el código generado y una lista para revisarlo antes de aceptarlo.
 date: 2027-04-27
 format: basic-folds
 topics: [backend, ai]
@@ -13,14 +13,14 @@ translationOf: security-doesnt-generate-itself
 draft: false
 reel:
   teaser:
-    - 'El código funcionó a la primera. También dejó ver las facturas de otra gente.'
+    - 'El código funcionó a la primera. También dejó ver las facturas de otras personas.'
     - 'Mañana, en el No. 016: tres fallas que no salen en la demo.'
-  hook: 'El código funcionó a la primera. También dejaba ver las facturas de otras personas.'
+  hook: 'El código funcionó a la primera. También dejó ver las facturas de otras personas.'
   beats:
     - 'Veracode probó código de más de 100 modelos. El 45 % de las pruebas trajo fallas de seguridad.'
     - 'Busca tres cosas: claves en el código, permisos que nadie comprueba y paquetes que nadie revisó.'
     - 'Los modelos a veces inventan nombres de paquetes, y otra persona puede publicar uno con ese nombre.'
-  close: 'La lista para revisarlo antes de aceptarlo está en el No. 016.'
+  close: 'Antes de aceptar código generado, revisa la lista del No. 016.'
 references:
   - title: 2025 GenAI Code Security Report
     author: Veracode
@@ -62,9 +62,9 @@ app.get('/api/invoices/:id', requireLogin, async (req, res) => {
 
 La ruta exige iniciar sesión, así que parece protegida. Pero nunca comprueba de quién es la factura. Cualquier persona con una cuenta puede cambiar el número en la dirección y leer las de los demás. En la demo no se nota, porque ahí cada quien abre la suya.
 
-Veracode probó código de más de 100 modelos en Java, JavaScript, Python y C#, y encontró fallas de seguridad en el 45 % de las pruebas. Los modelos más grandes y nuevos no lo hicieron mejor. La empresa vende análisis de seguridad, así que tiene interés en el tema, pero el consejo que se desprende es barato de seguir: que funcione y que sea seguro se revisan por separado.
+Veracode les dio a más de 100 modelos 80 tareas de programación en Java, JavaScript, Python y C#, pensadas para ver si caían en cuatro fallas conocidas. En el 45 % de las pruebas, el código salió con alguna. Los modelos más grandes y nuevos no lo hicieron mejor. La empresa vende análisis de seguridad, así que tiene interés en el tema, pero el consejo que se desprende es barato de seguir: que funcione y que sea seguro se revisan por separado.
 
-Para empezar, hay tres fallas que puedes buscar sin ser especialista.
+Hay tres fallas que puedes buscar sin ser especialista.
 
 ## 1. Claves dentro del código
 
@@ -79,12 +79,12 @@ Si eso entra en un commit, la clave queda en el historial aunque la borres despu
 Lo básico:
 
 - Las claves van en variables de entorno o en un gestor de secretos, y el archivo `.env` va en `.gitignore`.
-- Todo lo que llega al navegador es público, también las variables que tu herramienta incluye al compilar el sitio.
+- Todo lo que llega al navegador es público, también las variables que tu herramienta incluye al compilar el sitio. En Vite son las que empiezan con `VITE_`, y en Next.js, con `NEXT_PUBLIC_`. Ahí no va ninguna clave privada.
 - Si una clave se filtró, borrarla no alcanza. Hay que anularla y crear otra. Según GitGuardian, el 70 % de las que se filtraron en 2022 seguían sirviendo.
 
 ## 2. Permisos y datos que nadie comprueba
 
-La factura del principio es un ejemplo de control de acceso roto, el primer riesgo del OWASP Top 10 de 2025.<MarginNote>OWASP es una fundación sin fines de lucro dedicada a la seguridad del software. Su Top 10 reúne los riesgos más importantes en aplicaciones web.</MarginNote> El arreglo es corto:
+La factura del principio es un ejemplo de control de acceso roto, el primer riesgo del OWASP Top 10 de 2025.<MarginNote>OWASP es una fundación sin fines de lucro dedicada a la seguridad del software. Su Top 10 reúne los riesgos más importantes en aplicaciones web.</MarginNote> El arreglo es corto, y va en la consulta, para que la factura de otra persona ni siquiera salga de la base de datos:
 
 ```js
 app.get('/api/invoices/:id', requireLogin, async (req, res) => {
@@ -96,15 +96,15 @@ app.get('/api/invoices/:id', requireLogin, async (req, res) => {
 
 Iniciar sesión responde quién eres. Falta la otra pregunta: si puedes ver esto. Hay que hacerla en cada ruta, y en el servidor, porque esconder un botón en la pantalla no impide que alguien llame a la ruta directamente.
 
-Con los datos pasa lo mismo. La validación del formulario ayuda a quien se equivoca al escribir, pero se puede saltar. El servidor tiene que revisar otra vez lo que recibe, y nunca armar una consulta pegando texto que escribió alguien más. Eso abre la puerta a una inyección, que sigue entre los diez riesgos de OWASP.<MarginNote>En una inyección, alguien escribe código donde se esperaba un dato, y el programa lo ejecuta. La más conocida es la de SQL, en las bases de datos.</MarginNote>
+Con los datos pasa lo mismo. La validación del formulario ayuda a quien se equivoca al escribir, pero se puede saltar. El servidor tiene que revisar otra vez lo que recibe, y nunca armar una consulta pegando texto que escribió alguien más. Eso abre la puerta a una inyección, que sigue entre los diez riesgos de OWASP.<MarginNote>En una inyección, el programa confunde un dato con una instrucción: lo que alguien escribió en un campo termina ejecutándose. La más conocida es la de SQL, en las bases de datos.</MarginNote>
 
-Para comprobarlo no hace falta mucho. Crea dos cuentas de prueba, entra con una e intenta abrir algo de la otra.
+Para comprobarlo no hace falta mucho. Crea dos cuentas de prueba, entra con una e intenta abrir, cambiar y borrar algo de la otra. Si lo dejas como prueba automática, te avisa el día que un cambio vuelva a abrir esa puerta.
 
 ## 3. Paquetes que nadie revisó
 
 El asistente propone instalar un paquete que no conoces. Puede que ni siquiera exista. Un estudio presentado en USENIX Security en 2025 generó 576 000 muestras de código con 16 modelos y encontró que, en promedio, al menos el 5,2 % de los paquetes que sugerían los modelos comerciales eran inventados. En los de código abierto fue el 21,7 %. Los modelos de hoy pueden comportarse distinto, pero el problema es de fondo: el nombre suena tan bien que nadie lo duda.
 
-Si el paquete no existe, la instalación falla y ya. El riesgo aparece cuando alguien publica uno malicioso con ese nombre, a la espera de que otra persona lo instale. Por eso no basta con que exista. Antes de instalarlo, mira quién lo mantiene, desde cuándo, cuánta gente lo usa y si la documentación oficial del servicio lo menciona. En npm, `npm view nombre-del-paquete` muestra buena parte de eso.
+Si el paquete no existe, lo normal es que la instalación falle. El riesgo aparece cuando alguien publica uno malicioso con ese nombre, a la espera de que otra persona lo instale. Por eso no basta con que exista. Antes de instalarlo, mira quién lo mantiene, desde cuándo, cuánta gente lo usa y si la documentación oficial del servicio lo menciona. En npm, `npm view nombre-del-paquete` muestra buena parte de eso.
 
 Las fallas en la cadena de suministro, que incluyen estas dependencias, son el tercer riesgo del OWASP Top 10 de 2025.<MarginNote>Una dependencia es código de otras personas que tu proyecto necesita para funcionar. La cadena de suministro es todo lo que interviene hasta que ese código llega a tu sitio.</MarginNote> Y cada paquete que no agregas es uno menos que vigilar.
 
@@ -112,11 +112,11 @@ Las fallas en la cadena de suministro, que incluyen estas dependencias, son el t
 
 ```markdown
 - [ ] No hay claves, tokens ni contraseñas en el código ni en los ejemplos.
-- [ ] Cada ruta comprueba quién eres y si puedes ver o cambiar eso.
+- [ ] Cada ruta comprueba quién eres y si puedes ver, cambiar o borrar eso.
 - [ ] El servidor valida lo que recibe, aunque el formulario ya lo haga.
 - [ ] Ninguna consulta se arma pegando texto que escribió alguien más.
 - [ ] Revisé cada paquete nuevo: existe, tiene mantenimiento y es el oficial.
-- [ ] Los errores que ve el público no muestran rutas, consultas ni versiones.
+- [ ] Los errores que ve el público no muestran rutas, consultas ni versiones. El detalle queda en el servidor.
 ```
 
 Puedes pedirle al asistente que revise su propio código con esta lista, y muchas veces encuentra algo. Úsalo como una primera pasada. Si tu aplicación maneja pagos, datos de salud o información de otras personas, pídele también una revisión a alguien que se dedique a esto.
