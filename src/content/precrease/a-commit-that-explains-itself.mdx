@@ -35,6 +35,14 @@ references:
     kind: further
 ---
 
+## The idea, without code
+
+In a family recipe someone crossed out "30 minutes" and wrote "45". You can see the change, but not the reason. Maybe it was the new oven, or maybe someone liked it more toasted. Whoever cooks next doesn't know if they can go back to 30.
+
+Git keeps a project's history and, each time you save a change, it asks you for a note. This post is about writing the reason there. You can skip the commands and the idea still makes sense. If you want to start using Git, No. 013 is [Git from scratch](/precrease/git-from-scratch).
+
+## A line nobody dares to touch
+
 A project has a line that waits 8 seconds for a report. Someone thinks that's too much and wants to bring it down to 3, so nobody waits that long. Before touching it, they search the project's history for who added it and why, with `git blame`.<MarginNote>`git blame` shows, for each line of a file, the last commit that changed it, with its author and date.</MarginNote> The commit<MarginNote>A commit is a change saved to the project's history, with a message that describes it.</MarginNote> says:
 
 ```text
@@ -44,13 +52,9 @@ Update fetchOrders.js
 - Update error message
 ```
 
-The message is tidy and correct, and it doesn't help them decide. The code already showed that the limit went from 5000 to 8000. What's missing is why, and whether it's still needed.
+The message is tidy and correct, and it doesn't help them decide. The code already showed that the time limit (_timeout_) went from 5000 to 8000 milliseconds. What's missing is why, and whether it's still needed.
 
 Assistants write a lot of messages like this one, because they work with what they have: the diff.<MarginNote>A diff is the comparison between two versions of a file: the lines that were added and the ones that were removed.</MarginNote> The reason was in a conversation, a support ticket or your head.
-
-## If you've never used Git
-
-Git keeps a project's history. It's similar to the version history of a shared document, except that here you decide when to save and you write a note about what changed. That note is what this post is about. You can skip the commands and the idea still makes sense. If you want to start using it, No. 013 is [Git from scratch](/precrease/git-from-scratch).
 
 ## Write the why
 

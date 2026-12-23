@@ -38,17 +38,25 @@ references:
 
 import TwinButtons from '@/components/folds/TwinButtons.astro';
 
+## The idea, without code
+
+A building has two entrances. One has steps and a ramp; the other, only steps. People who can climb them may not notice the difference, but someone who uses a wheelchair can only get in through one.
+
+Something similar happens on a web page: two buttons can look the same, and one of them is no use to people who don't use a mouse. You can try it here. If you don't write code, skip the code blocks and keep the test near the end, the one with five minutes and no mouse.
+
+## Try these two buttons
+
 These two buttons save the same thing and look the same. If you have a keyboard at hand, reach them with Tab and try to use them with Enter or the space bar.
 
 <TwinButtons />
 
-The first one responds. Focus<MarginNote>Focus marks which element on the page receives what you type. Tab moves it to the next one, and it usually shows as an outline.</MarginNote> goes right past the second, as if it weren't there. With a mouse or a finger both of them work, which is how the second one can reach production without anyone noticing.
+The first one responds. Focus<MarginNote>Focus marks which element on the page receives what you type. Tab moves it to the next one, and it usually shows as an outline.</MarginNote> goes right past the second, as if it weren't there. With a mouse or a finger both of them work, which is how the second one can reach production<MarginNote>Production is the version of a site or app that the public uses.</MarginNote> without anyone noticing.
 
 People who navigate with a keyboard do notice: because they can't use a mouse, because its battery died or because they're faster that way. So do people who use a screen reader.<MarginNote>A screen reader is a program that reads what's on the screen aloud, or in braille. Most of the people who use one have a visual disability.</MarginNote> The first is usually announced as "Save, button". The second, only as the text "Save".
 
 ## What a button gives you
 
-In the code, the difference is one word:
+In the code, the difference is one word:<MarginNote>A page is written in three languages: HTML says what each part is, CSS sets how it looks and JavaScript, what it does.</MarginNote>
 
 ```html
 <button type="button" class="button">Save</button>

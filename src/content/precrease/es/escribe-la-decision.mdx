@@ -40,6 +40,14 @@ references:
     kind: further
 ---
 
+## La idea, sin código
+
+Llegas a vivir a una casa y hay una pared que estorba. Quieres quitarla, pero no sabes si alguien la puso por gusto o porque sostiene el techo. Una nota de quien la construyó te ahorraría la duda.
+
+En un proyecto de software pasa lo mismo con cada decisión importante. Esta entrada trata de cómo escribir esa nota.
+
+## Una regla que nadie siguió
+
 En octubre escribí una regla para este repositorio: todo lo propio del concepto del sitio (el Inspector, las
 figuras de origami, las tres identidades) viviría en su propia rama<MarginNote>Una rama es una línea de trabajo separada dentro del repositorio, que se une al resto cuando está lista.</MarginNote> y en sus propias carpetas, para poder
 cambiar el concepto sin tocar la base. Quedó escrita como la decisión 0004.
@@ -71,15 +79,15 @@ desde main", no "Opciones de publicación". El estado dice si sigue en pie. La l
 
 **Contexto.** Qué hizo necesaria la decisión, escrito antes de la respuesta. La decisión 0005 empieza con una revisión
 de seguridad que encontró que la regla "main es lo que se publica" no se cumplía: cualquier rama podía
-publicarse a mano, y el trabajo que tenía el token de Cloudflare también corría código de terceros. Quien lee
+publicarse a mano, y el trabajo que tenía el token de Cloudflare<MarginNote>Un token es una clave que le permite a un programa actuar en una cuenta. Cloudflare es el servicio donde está publicado este sitio.</MarginNote> también corría código de terceros. Quien lee
 ese contexto entiende la decisión antes de llegar a ella.
 
 **Decisión.** Concreta, en presente y lo bastante precisa para comprobarla. La decisión 0006 dice que no hay
-CMS<MarginNote>Un CMS (sistema de gestión de contenidos) es una aplicación con formularios para escribir y publicar sin tocar código, como WordPress.</MarginNote>: una entrada es un archivo MDX en el repositorio, escrito en un editor o, desde el teléfono, en GitHub.
+CMS<MarginNote>Un CMS (sistema de gestión de contenidos) es una aplicación con formularios para escribir y publicar sin tocar código, como WordPress.</MarginNote>: una entrada es un archivo MDX<MarginNote>MDX es un formato de texto que permite poner piezas interactivas en medio de la escritura.</MarginNote> en el repositorio, escrito en un editor o, desde el teléfono, en GitHub.
 Cualquiera puede abrir la carpeta y ver si eso sigue siendo cierto.
 
 **Alternativas.** Lo que se descartó y por qué. La decisión 0001 nombra Next.js, Nuxt y SvelteKit, cada uno
-con su razón; Next.js, por ejemplo, manda el runtime de React en cada página, y aquí el 3D es una capa, no el
+con su razón; Next.js, por ejemplo, manda el runtime de React<MarginNote>React es una librería para construir interfaces, y su runtime es el código que el navegador tiene que descargar para que funcione. Next.js, Nuxt y SvelteKit son herramientas para armar sitios.</MarginNote> en cada página, y aquí el 3D es una capa, no el
 producto. La decisión 0006 descartó Keystatic, un CMS que habría necesitado un login y permisos de escritura
 sobre el repositorio. Es la parte que más tiempo ahorra: cuando alguien nuevo propone lo mismo, la discusión
 ya está escrita.
@@ -108,13 +116,13 @@ decisión no cambia, y el registro dice con honestidad cuándo se le agregó alg
 ## Una decisión que se puede comprobar
 
 La decisión 0004 falló sin que nadie lo notara porque nada la comprobaba. Donde una regla se puede comprobar,
-este sitio la comprueba en CI<MarginNote>La integración continua (CI) corre las pruebas y el build en cada cambio, antes de que llegue al sitio.</MarginNote>:
+este sitio la comprueba en CI<MarginNote>La integración continua (CI) corre las pruebas y el build, que es el paso que arma el sitio, en cada cambio, antes de que llegue al sitio.</MarginNote>:
 
-- **0005, la publicación.** `scripts/check-workflows.ts` hace fallar el build si algún workflow deja de cumplir
+- **0005, la publicación.** `scripts/check-workflows.ts` hace fallar el build si algún workflow<MarginNote>Un workflow es una lista de pasos que se corren solos cuando algo cambia, como probar el sitio y publicarlo.</MarginNote> deja de cumplir
   las reglas de publicación.
 - **0003, las identidades.** Una prueba de contraste falla si un cambio de paleta rompe WCAG AA<MarginNote>WCAG son las pautas de accesibilidad web del W3C. El nivel AA fija, entre otras cosas, el contraste mínimo entre el texto y el fondo.</MarginNote> en alguna de
   las seis combinaciones de identidad y tema.
-- **0009, el dominio.** Una prueba falla si el Worker y la configuración del sitio no coinciden en el dominio.
+- **0009, el dominio.** Una prueba falla si el Worker<MarginNote>Aquí, un Worker es un programa pequeño que corre en los servidores de Cloudflare y responde a cada visita.</MarginNote> y la configuración del sitio no coinciden en el dominio.
 
 ## Antes del prompt
 

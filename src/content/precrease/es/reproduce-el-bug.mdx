@@ -42,7 +42,15 @@ references:
     kind: further
 ---
 
-Un carrito de compras deja de cargar. En la consola aparece esto:
+## La idea, sin código
+
+Se enciende una luz en el tablero del carro. Si le quitas el bombillo, la luz desaparece y la falla sigue ahí. Con los errores de un programa pasa lo mismo: antes de arreglarlos hay que saber cuándo ocurren y por qué.
+
+Esta entrada muestra cómo averiguarlo, con un carrito de compras como ejemplo. Si no programas, puedes saltarte los bloques de código: el texto cuenta qué pasa en cada uno.
+
+## El error que volvió
+
+Un carrito de compras deja de cargar. En la consola<MarginNote>La consola es el panel del navegador donde aparecen los mensajes y los errores de una página.</MarginNote> aparece esto:
 
 ```text
 TypeError: Cannot read properties of undefined (reading 'toFixed')
@@ -52,7 +60,7 @@ TypeError: Cannot read properties of undefined (reading 'toFixed')
     at renderCart (cart.js:38:16)
 ```
 
-Alguien pega el mensaje en el asistente y recibe un arreglo que agrega un solo carácter: `price?.toFixed(2)` en lugar de `price.toFixed(2)`. El error desaparece y el carrito vuelve a cargar. Una semana después llega otro reporte: un producto cuesta "$undefined".
+Alguien pega el mensaje en el asistente y recibe un arreglo que agrega un solo carácter: `price?.toFixed(2)` en lugar de `price.toFixed(2)`.<MarginNote>`toFixed(2)` escribe un número con dos decimales, y falla si no hay un número. El signo de interrogación le dice que, si no hay nada, siga sin quejarse.</MarginNote> El error desaparece y el carrito vuelve a cargar. Una semana después llega otro reporte: un producto cuesta "$undefined".
 
 Es el mismo bug.<MarginNote>Un bug es un error en un programa que hace que se comporte distinto de lo que se esperaba.</MarginNote> El cambio quitó el mensaje, pero el producto sigue llegando sin precio y nadie averiguó por qué. El `?.` es útil cuando un dato puede faltar y ya decidiste qué hacer en ese caso. Aquí nadie lo había decidido.
 

@@ -44,7 +44,15 @@ references:
     lang: en
 ---
 
-Una función da formato a una fecha y se usa en una sola página:
+## La idea, sin código
+
+En una cafetería le pides el café a quien atiende la barra. Esa persona te ahorra trabajo, porque no tienes que saber usar la máquina. Ahora imagina que hay que pedírselo a alguien que solo le repite tu pedido a la barra. El café es el mismo, con un paso más.
+
+En el código, cada intermediario es una capa, y un asistente agrega capas con facilidad. Esta entrada ayuda a distinguir las que ahorran trabajo de las que solo repiten el pedido. Si no programas, puedes saltarte los bloques de código.
+
+## De una línea a tres piezas
+
+Una función<MarginNote>Una función es un trozo de código con nombre que hace una tarea.</MarginNote> da formato a una fecha y se usa en una sola página:
 
 ```ts
 export const formatDate = (date: Date) => new Intl.DateTimeFormat('es-CR').format(date);
@@ -70,7 +78,7 @@ class DateFormatterFactory {
 }
 ```
 
-Funciona, tiene nombres conocidos y parece más profesional. También hace exactamente lo mismo que antes, y ahora hay que leer tres piezas para averiguarlo.
+Funciona, tiene nombres conocidos y parece más profesional.<MarginNote>La interfaz describe qué debe hacer una pieza, la clase lo hace y la fábrica se encarga de crearla. Aquí las tres existen para una sola línea útil.</MarginNote> También hace exactamente lo mismo que antes, y ahora hay que leer tres piezas para averiguarlo.
 
 El asistente hizo lo que le pidieron. "Limpio" y "escalable" no dicen qué problema hay que resolver, y agregar una abstracción casi siempre parece buena idea.<MarginNote>Una abstracción es una pieza que te deja usar algo sin conocer sus detalles, como una función con un buen nombre.</MarginNote>
 

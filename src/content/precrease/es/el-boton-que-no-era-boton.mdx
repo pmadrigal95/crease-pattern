@@ -50,17 +50,25 @@ references:
 
 import TwinButtons from '@/components/folds/TwinButtons.astro';
 
+## La idea, sin código
+
+Un edificio tiene dos entradas. Una tiene escalones y rampa; la otra, solo escalones. Quien puede subirlos quizá no note la diferencia, pero quien usa silla de ruedas solo puede entrar por una.
+
+En una página web pasa algo parecido: dos botones pueden verse iguales, y uno de ellos no sirve para quien no usa un mouse. Aquí puedes probarlo. Si no programas, sáltate los bloques de código y quédate con la prueba del final, la de los cinco minutos sin mouse.
+
+## Prueba estos dos botones
+
 Estos dos botones guardan lo mismo y se ven igual. Si tienes un teclado a mano, llega hasta ellos con Tab e intenta usarlos con Enter o con la barra espaciadora.
 
 <TwinButtons />
 
-El primero responde. El foco<MarginNote>El foco indica qué elemento de la página recibe lo que escribes. Con Tab pasas al siguiente, y suele verse como un borde alrededor.</MarginNote> se salta el segundo, como si no estuviera. Con el mouse o con el dedo funcionan los dos, y por eso el segundo puede llegar a producción sin que nadie note nada.
+El primero responde. El foco<MarginNote>El foco indica qué elemento de la página recibe lo que escribes. Con Tab pasas al siguiente, y suele verse como un borde alrededor.</MarginNote> se salta el segundo, como si no estuviera. Con el mouse o con el dedo funcionan los dos, y por eso el segundo puede llegar a producción<MarginNote>Producción es la versión de un sitio o una aplicación que usa el público.</MarginNote> sin que nadie note nada.
 
 Quien navega con teclado sí lo nota: porque no puede usar un mouse, porque se le acabó la batería o porque va más rápido así. También lo nota quien usa un lector de pantalla.<MarginNote>Un lector de pantalla es un programa que lee en voz alta, o en braille, lo que hay en la pantalla. Lo usan sobre todo personas con discapacidad visual.</MarginNote> El primero suele anunciarse como "Guardar, botón". El segundo, solo como el texto "Guardar".
 
 ## Lo que trae un botón
 
-En el código, la diferencia es una palabra:
+En el código, la diferencia es una palabra:<MarginNote>Una página se escribe con tres lenguajes: HTML dice qué es cada parte, CSS define cómo se ve y JavaScript, qué hace.</MarginNote>
 
 ```html
 <button type="button" class="boton">Guardar</button>

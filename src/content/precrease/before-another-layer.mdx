@@ -37,7 +37,15 @@ references:
     kind: further
 ---
 
-A function formats a date, and a single page uses it:
+## The idea, without code
+
+In a coffee shop you order from the person at the bar. They save you work, because you don't have to know how to use the machine. Now imagine you have to order from someone who only repeats your order to the bar. The coffee is the same, with one more step.
+
+In code, each go-between is a layer, and an assistant adds layers easily. This post helps you tell the ones that save work from the ones that only repeat the order. If you don't write code, you can skip the code blocks.
+
+## From one line to three pieces
+
+A function<MarginNote>A function is a named piece of code that does one task.</MarginNote> formats a date, and a single page uses it:
 
 ```ts
 export const formatDate = (date: Date) => new Intl.DateTimeFormat('es-CR').format(date);
@@ -63,7 +71,7 @@ class DateFormatterFactory {
 }
 ```
 
-It works, the names are familiar and it looks more professional. It also does exactly what it did before, and now you have to read three pieces to find that out.
+It works, the names are familiar and it looks more professional.<MarginNote>The interface describes what a piece should do, the class does it and the factory is in charge of creating it. Here all three exist for a single useful line.</MarginNote> It also does exactly what it did before, and now you have to read three pieces to find that out.
 
 The assistant did what it was asked. "Clean" and "scalable" don't say what problem needs solving, and adding an abstraction almost always looks like a good idea.<MarginNote>An abstraction is a piece that lets you use something without knowing its details, like a well-named function.</MarginNote>
 

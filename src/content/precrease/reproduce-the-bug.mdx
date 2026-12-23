@@ -36,7 +36,15 @@ references:
     kind: further
 ---
 
-A shopping cart stops loading. The console shows this:
+## The idea, without code
+
+A warning light comes on in your car's dashboard. If you take out the bulb, the light goes away and the fault is still there. Errors in a program work the same way: before you fix them, you need to know when they happen and why.
+
+This post shows how to find out, with a shopping cart as the example. If you don't write code, you can skip the code blocks: the text says what happens in each one.
+
+## The error that came back
+
+A shopping cart stops loading. The console<MarginNote>The console is the browser panel where a page's messages and errors show up.</MarginNote> shows this:
 
 ```text
 TypeError: Cannot read properties of undefined (reading 'toFixed')
@@ -46,7 +54,7 @@ TypeError: Cannot read properties of undefined (reading 'toFixed')
     at renderCart (cart.js:38:16)
 ```
 
-Someone pastes the message into the assistant and gets back a fix that adds a single character: `price?.toFixed(2)` instead of `price.toFixed(2)`. The error goes away and the cart loads again. A week later another report comes in: a product costs "$undefined".
+Someone pastes the message into the assistant and gets back a fix that adds a single character: `price?.toFixed(2)` instead of `price.toFixed(2)`.<MarginNote>`toFixed(2)` writes a number with two decimals, and fails if there's no number. The question mark tells it to carry on without complaint when there's nothing there.</MarginNote> The error goes away and the cart loads again. A week later another report comes in: a product costs "$undefined".
 
 It's the same bug.<MarginNote>A bug is a mistake in a program that makes it behave differently from what was expected.</MarginNote> The change removed the message, but the product still arrives without a price and nobody found out why. `?.` is useful when a value can be missing and you've already decided what to do in that case. Here nobody had.
 

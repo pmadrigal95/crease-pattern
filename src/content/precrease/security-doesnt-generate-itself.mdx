@@ -44,7 +44,15 @@ references:
     kind: source
 ---
 
-Someone asks the assistant for a route to view an invoice. It works on the first try:
+## The idea, without code
+
+A building checks your ID at the entrance. Once you're inside, your key opens your apartment and all the others too. The entrance works fine, and still anyone who lives there can walk into your home.
+
+An app has that same flaw when it checks who you are and not what you're allowed to see. This post explains that one and two more worth looking for in code made with AI. If you don't write code, you can skip the code blocks: the text says what happens in each one.
+
+## Someone else's invoice
+
+Someone asks the assistant for a route<MarginNote>A route is an address in the app that answers a request, such as showing invoice 120.</MarginNote> to view an invoice. It works on the first try:
 
 ```js
 app.get('/api/invoices/:id', requireLogin, async (req, res) => {
@@ -71,13 +79,13 @@ If that goes into a commit, the key stays in the history even if you delete it l
 
 The basics:
 
-- Keys go in environment variables or a secrets manager, and the `.env` file goes in `.gitignore`.
+- Keys go in environment variables<MarginNote>An environment variable is a value stored outside the code, on the computer or server where the program runs.</MarginNote> or a secrets manager, and the `.env` file goes in `.gitignore`.
 - Everything that reaches the browser is public, including the variables your tooling puts in when it builds the site. In Vite those are the ones that start with `VITE_`, and in Next.js, with `NEXT_PUBLIC_`. No private key belongs there.
 - If a key leaked, deleting it isn't enough. Revoke it and create another. According to GitGuardian, 70% of the ones leaked in 2022 were still valid.
 
 ## 2. Permissions and data nobody checks
 
-The invoice at the start is an example of broken access control, the first risk in the 2025 OWASP Top 10.<MarginNote>OWASP is a nonprofit foundation that works on software security. Its Top 10 gathers the most important risks in web applications.</MarginNote> The fix is short, and it goes in the query, so that someone else's invoice never leaves the database:
+The invoice at the start is an example of broken access control, the first risk in the 2025 OWASP Top 10.<MarginNote>OWASP is a nonprofit foundation that works on software security. Its Top 10 gathers the most important risks in web applications.</MarginNote> The fix is short, and it goes in the query,<MarginNote>A query is the request an app makes to its database, such as "give me this person's invoice 120".</MarginNote> so that someone else's invoice never leaves the database:
 
 ```js
 app.get('/api/invoices/:id', requireLogin, async (req, res) => {

@@ -35,6 +35,14 @@ references:
     lang: es
 ---
 
+## The idea, without code
+
+You move into a house and there's a wall in the way. You'd like to take it down, but you don't know whether someone put it there because they liked it or because it holds up the roof. A note from whoever built it would settle the question.
+
+The same thing happens in a software project with every important decision. This post is about how to write that note.
+
+## A rule nobody followed
+
 In October I wrote a rule for this repository: everything specific to the site's concept (the Inspector, the
 origami figures, the three identities) would live on its own branch<MarginNote>A branch is a separate line of work inside the repository, merged into the rest when it's ready.</MarginNote> and in its own folders, so the concept could
 be replaced without touching the foundations. It was written down as decision 0004.
@@ -66,14 +74,14 @@ main", not "Deploy options". The status says whether it still holds. Decision 00
 
 **Context.** What forced the decision, written before the answer. Decision 0005 opens with a security review that
 found the rule "main is what deploys" wasn't enforced: a deploy could be started by hand from any branch, and the
-job holding the Cloudflare token also ran third-party code. Someone reading that context understands the decision before they reach it.
+job holding the Cloudflare token<MarginNote>A token is a key that lets a program act on an account. Cloudflare is the service where this site is published.</MarginNote> also ran third-party code. Someone reading that context understands the decision before they reach it.
 
 **Decision.** Concrete, in the present tense, specific enough to check. Decision 0006 says there is no CMS<MarginNote>A CMS (content management system) is an app with forms for writing and publishing without touching code, like WordPress.</MarginNote>: a post
-is an MDX file in the repository, written in an editor or, from a phone, in GitHub. Anyone can open the folder and
+is an MDX file<MarginNote>MDX is a text format that lets you put interactive pieces in the middle of the writing.</MarginNote> in the repository, written in an editor or, from a phone, in GitHub. Anyone can open the folder and
 see whether that's still true.
 
 **Alternatives.** What was turned down, and why. Decision 0001 names Next.js, Nuxt and SvelteKit, each with its
-reason; Next.js, for example, ships the React runtime on every page, and here the 3D is a layer, not the product.
+reason; Next.js, for example, ships the React runtime<MarginNote>React is a library for building interfaces, and its runtime is the code the browser has to download for it to work. Next.js, Nuxt and SvelteKit are tools for building sites.</MarginNote> on every page, and here the 3D is a layer, not the product.
 Decision 0006 turned down Keystatic, a CMS that would have needed a login and write access to the repository. It's
 the part that saves the most time: when someone new suggests the same thing, the discussion is already written.
 
@@ -99,13 +107,13 @@ stays honest about when something was added.
 
 ## A decision you can check
 
-Decision 0004 failed quietly because nothing checked it. Where a rule can be checked, this site checks it in CI<MarginNote>Continuous integration (CI) runs the tests and the build on every change, before it reaches the site.</MarginNote>:
+Decision 0004 failed quietly because nothing checked it. Where a rule can be checked, this site checks it in CI<MarginNote>Continuous integration (CI) runs the tests and the build, the step that puts the site together, on every change, before it reaches the site.</MarginNote>:
 
-- **0005, deploys.** `scripts/check-workflows.ts` fails the build if any workflow stops following the deploy
+- **0005, deploys.** `scripts/check-workflows.ts` fails the build if any workflow<MarginNote>A workflow is a list of steps that run on their own when something changes, such as testing the site and publishing it.</MarginNote> stops following the deploy
   rules.
 - **0003, identities.** A contrast test fails if a palette change breaks WCAG AA<MarginNote>WCAG are the W3C's web accessibility guidelines. Level AA sets, among other things, the minimum contrast between text and background.</MarginNote> in any of the six combinations of
   identity and theme.
-- **0009, the domain.** A test fails if the Worker and the site's configuration disagree about the domain.
+- **0009, the domain.** A test fails if the Worker<MarginNote>Here, a Worker is a small program that runs on Cloudflare's servers and answers each visit.</MarginNote> and the site's configuration disagree about the domain.
 
 ## Before you prompt
 

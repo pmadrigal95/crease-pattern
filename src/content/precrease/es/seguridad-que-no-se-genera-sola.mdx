@@ -51,7 +51,15 @@ references:
     kind: source
 ---
 
-Alguien le pide al asistente una ruta para ver una factura. Funciona a la primera:
+## La idea, sin código
+
+Un edificio revisa tu identificación en la entrada. Ya adentro, tu llave abre tu apartamento y también todos los demás. La entrada funciona bien, y aun así cualquiera que viva ahí puede entrar a tu casa.
+
+Una aplicación tiene esa misma falla cuando comprueba quién eres y no qué puedes ver. Esta entrada explica esa y otras dos que conviene buscar en el código hecho con IA. Si no programas, puedes saltarte los bloques de código: el texto cuenta qué pasa en cada uno.
+
+## La factura de otra persona
+
+Alguien le pide al asistente una ruta<MarginNote>Una ruta es una dirección de la aplicación que responde a un pedido, como mostrar la factura 120.</MarginNote> para ver una factura. Funciona a la primera:
 
 ```js
 app.get('/api/invoices/:id', requireLogin, async (req, res) => {
@@ -78,13 +86,13 @@ Si eso entra en un commit, la clave queda en el historial aunque la borres despu
 
 Lo básico:
 
-- Las claves van en variables de entorno o en un gestor de secretos, y el archivo `.env` va en `.gitignore`.
+- Las claves van en variables de entorno<MarginNote>Una variable de entorno es un valor que se guarda fuera del código, en la computadora o el servidor donde corre el programa.</MarginNote> o en un gestor de secretos, y el archivo `.env` va en `.gitignore`.
 - Todo lo que llega al navegador es público, también las variables que tu herramienta incluye al compilar el sitio. En Vite son las que empiezan con `VITE_`, y en Next.js, con `NEXT_PUBLIC_`. Ahí no va ninguna clave privada.
 - Si una clave se filtró, borrarla no alcanza. Hay que anularla y crear otra. Según GitGuardian, el 70 % de las que se filtraron en 2022 seguían sirviendo.
 
 ## 2. Permisos y datos que nadie comprueba
 
-La factura del principio es un ejemplo de control de acceso roto, el primer riesgo del OWASP Top 10 de 2025.<MarginNote>OWASP es una fundación sin fines de lucro dedicada a la seguridad del software. Su Top 10 reúne los riesgos más importantes en aplicaciones web.</MarginNote> El arreglo es corto, y va en la consulta, para que la factura de otra persona ni siquiera salga de la base de datos:
+La factura del principio es un ejemplo de control de acceso roto, el primer riesgo del OWASP Top 10 de 2025.<MarginNote>OWASP es una fundación sin fines de lucro dedicada a la seguridad del software. Su Top 10 reúne los riesgos más importantes en aplicaciones web.</MarginNote> El arreglo es corto, y va en la consulta,<MarginNote>Una consulta es el pedido que una aplicación le hace a su base de datos, como "dame la factura 120 de esta persona".</MarginNote> para que la factura de otra persona ni siquiera salga de la base de datos:
 
 ```js
 app.get('/api/invoices/:id', requireLogin, async (req, res) => {

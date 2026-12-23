@@ -41,6 +41,14 @@ references:
     kind: further
 ---
 
+## La idea, sin código
+
+En una receta de la familia alguien tachó "30 minutos" y escribió "45". El cambio se ve, pero no el motivo. Quizá fue por el horno nuevo, o quizá alguien lo prefería más tostado. Quien cocine después no sabe si puede volver a 30.
+
+Git guarda el historial de un proyecto y, cada vez que guardas un cambio, te pide una nota. Esta entrada trata de escribir ahí el motivo. Los comandos los puedes saltar y la idea se entiende igual. Si quieres empezar a usar Git, el No. 013 es [Git desde cero](/es/precrease/git-desde-cero).
+
+## Una línea que nadie se atreve a tocar
+
 En un proyecto hay una línea que espera 8 segundos por un reporte. A alguien le parece demasiado y quiere bajarla a 3, para que nadie espere tanto. Antes de tocarla, busca en el historial del proyecto quién la puso y por qué, con `git blame`.<MarginNote>`git blame` muestra, para cada línea de un archivo, el último commit que la cambió, con su autor y su fecha.</MarginNote> El commit<MarginNote>Un commit es un cambio guardado en el historial del proyecto, con un mensaje que lo describe.</MarginNote> dice:
 
 ```text
@@ -50,13 +58,9 @@ Update fetchOrders.js
 - Update error message
 ```
 
-Es un mensaje ordenado y correcto, y no sirve para decidir. Que el límite pasó de 5000 a 8000 ya se veía en el código. Falta saber por qué, y si todavía hace falta.
+Es un mensaje ordenado y correcto, y no sirve para decidir. Que el límite de espera (_timeout_) pasó de 5000 a 8000 milisegundos ya se veía en el código. Falta saber por qué, y si todavía hace falta.
 
 Los asistentes escriben muchos mensajes así, porque trabajan con lo que tienen: el diff.<MarginNote>Un diff es la comparación entre dos versiones de un archivo: las líneas que se agregaron y las que se quitaron.</MarginNote> La razón estaba en una conversación, en un reporte de soporte o en tu cabeza.
-
-## Si nunca has usado Git
-
-Git guarda el historial de un proyecto. Se parece al historial de versiones de un documento compartido, solo que aquí tú decides cuándo guardar y escribes una nota sobre lo que cambió. Esa nota es el tema de esta entrada. Los comandos los puedes saltar y la idea se entiende igual. Si quieres empezar a usarlo, el No. 013 es [Git desde cero](/es/precrease/git-desde-cero).
 
 ## Escribe el porqué
 
