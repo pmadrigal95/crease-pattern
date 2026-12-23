@@ -308,8 +308,8 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
     font-family: var(--font-serif);
     font-variation-settings: 'opsz' 48;
   }
-  /* The opening line, set like a magazine's (doc 42). */
-  .body > :global(p:first-of-type::first-line) {
+  /* The opening line, set like a magazine's (doc 42). PostResume is a paragraph too, and comes first. */
+  .body > :global(:nth-child(1 of p:not(.post-resume))::first-line) {
     font-family: var(--font-serif);
     font-size: 1.18em;
   }
