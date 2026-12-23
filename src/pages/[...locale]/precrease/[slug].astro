@@ -328,11 +328,11 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
     background: var(--color-ink);
   }
   /* A post that opens with a section needs no crease there: the body's top rule already divides it.
-     PostResume, hidden until there's a place to resume, always comes first. */
-  .body > :global(.post-resume + h2) {
+     PostResume (hidden until there's a place to resume) always comes first, with its script. */
+  .body > :global(:is(.post-resume, .post-resume + script) + h2) {
     margin-top: 0;
   }
-  .body > :global(.post-resume + h2::before) {
+  .body > :global(:is(.post-resume, .post-resume + script) + h2::before) {
     display: none;
   }
   /* The essays' demos as plates on the plan's grid, numbered as figures (doc 42). */
