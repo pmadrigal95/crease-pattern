@@ -72,11 +72,11 @@ class DateFormatterFactory {
 
 Funciona, tiene nombres conocidos y parece más profesional. También hace exactamente lo mismo que antes, y ahora hay que leer tres piezas para averiguarlo.
 
-El asistente hizo lo que le pidieron. "Limpio" y "escalable" no dicen qué problema hay que resolver, y una abstracción es una respuesta que casi siempre suena bien.<MarginNote>Una abstracción es una pieza que te deja usar algo sin conocer sus detalles, como una función con un buen nombre.</MarginNote>
+El asistente hizo lo que le pidieron. "Limpio" y "escalable" no dicen qué problema hay que resolver, y agregar una abstracción casi siempre parece buena idea.<MarginNote>Una abstracción es una pieza que te deja usar algo sin conocer sus detalles, como una función con un buen nombre.</MarginNote>
 
 ## Lo que cuesta una capa
 
-Antes, escribir una capa de más daba pereza, y esa pereza servía de filtro. Hoy toma segundos. Lo que no bajó es el costo que viene después: más archivos que abrir para seguir una idea, más nombres que recordar y más lugares que tocar cuando algo cambia.
+Antes, escribir una capa de más daba pereza y muchas se quedaban sin escribir. Hoy toma segundos. Lo que no bajó es el costo que viene después: más archivos que abrir para seguir una idea, más nombres que recordar y más lugares que tocar cuando algo cambia.
 
 Martin Fowler describe este costo al explicar YAGNI, siglas en inglés de "no lo vas a necesitar". Construir hoy algo para una necesidad futura agrega complejidad, y esa complejidad hace más lento todo lo que construyas mientras tanto. Si la necesidad nunca llega, además hay que quitarlo.
 
@@ -86,7 +86,7 @@ Fowler también aclara el límite de la idea. YAGNI habla de funciones que algui
 
 John Ousterhout propone en _A Philosophy of Software Design_ una forma de distinguirlas. Un módulo profundo tiene una interfaz pequeña y mucho trabajo detrás.<MarginNote>Aquí un módulo es cualquier pieza con un adentro y un afuera: una función, una clase, un archivo o un servicio. La interfaz es lo que hay que saber para usarla.</MarginNote> Uno superficial te pide aprender casi tanto como lo que esconde.
 
-El ejemplo de la fecha ya tenía un módulo profundo: `Intl.DateTimeFormat`. Con una línea resuelve el orden del día y el mes, los nombres en cada idioma, los calendarios y las zonas horarias. Las tres piezas nuevas lo envuelven sin esconder nada más.
+El ejemplo de la fecha ya tenía un módulo profundo: `Intl.DateTimeFormat`. Con una línea escribe la fecha en el orden que se usa en Costa Rica, y con sus opciones resuelve también los nombres de los meses, otros calendarios y las zonas horarias. Las tres piezas nuevas lo envuelven sin esconder nada más.
 
 Compáralo con esta función para cobrar un pedido:
 
@@ -96,13 +96,15 @@ await chargeOrder(order);
 
 Si adentro se ocupa de la moneda, de los reintentos, de no cobrar dos veces y de traducir los errores del proveedor de pagos, es una gran capa. El resto del código no tiene que saber nada de eso. Y vale la pena aunque se use en un solo lugar.
 
+Esconder los detalles no es esconder los problemas. Si el proveedor no responde y no se sabe si el cobro pasó, `chargeOrder` tiene que decirlo, para que nadie cobre otra vez ni entregue un pedido sin pagar.
+
 ## El otro extremo: copiar y pegar
 
 Quitar capas tampoco es repetir el mismo código en todas partes. GitClear analizó 211 millones de líneas cambiadas entre 2020 y 2024. De 2021 a 2024, las líneas clasificadas como copiadas y pegadas pasaron del 8,3 % al 12,3 %, y las asociadas a refactorizar bajaron del 25 % a menos del 10 %.<MarginNote>Refactorizar es cambiar cómo está organizado el código sin cambiar lo que hace.</MarginNote>
 
 GitClear vende herramientas para medir código, y sus datos muestran una coincidencia con la llegada de los asistentes, sin probar que sean la causa. Aun así, el patrón es fácil de reconocer: si el asistente no ve que ya existe una función para algo, escribe otra.
 
-Por eso conviene preguntarle primero: "¿ya hay algo en este proyecto que haga esto?". Y cuando encuentres dos partes iguales, fíjate en si cambian por la misma razón. Si es así, júntalas. Si solo se parecen hoy, unirlas te va a estorbar el día que una tenga que cambiar.
+Por eso conviene preguntarle primero: "¿ya hay algo en este proyecto que haga esto?". Y cuando encuentres dos partes iguales, fíjate en si cambian por la misma razón. Si es así, júntalas. Si solo se parecen hoy, unirlas te va a estorbar el día que una tenga que cambiar. Un impuesto y una comisión pueden ser la misma multiplicación hasta que cambia la ley.
 
 ## Tres preguntas antes de aceptarla
 
@@ -114,7 +116,7 @@ Las tres sirven también al pedir. En lugar de "hazlo más limpio", prueba con "
 
 ## Para esta semana
 
-Busca en tu proyecto una capa que no pase las tres preguntas y quítala en un cambio pequeño, con las pruebas corriendo antes y después. Si trabajas en equipo, pregunta primero: a veces hay una razón que nadie escribió, y ese es buen momento para escribirla.
+Busca en tu proyecto una capa que no puedas justificar con ninguna de las tres preguntas y quítala en un cambio pequeño, con las pruebas corriendo antes y después. Si resulta que hacía falta, la recuperas [del historial](/es/precrease/git-desde-cero). Si trabajas en equipo, pregunta primero: a veces hay una razón que nadie escribió, y ese es buen momento para escribirla.
 
 ¿Qué archivo de tu proyecto podrías borrar sin que nadie lo extrañe?
 

@@ -65,11 +65,11 @@ class DateFormatterFactory {
 
 It works, the names are familiar and it looks more professional. It also does exactly what it did before, and now you have to read three pieces to find that out.
 
-The assistant did what it was asked. "Clean" and "scalable" don't say what problem needs solving, and an abstraction is an answer that almost always sounds good.<MarginNote>An abstraction is a piece that lets you use something without knowing its details, like a well-named function.</MarginNote>
+The assistant did what it was asked. "Clean" and "scalable" don't say what problem needs solving, and adding an abstraction almost always looks like a good idea.<MarginNote>An abstraction is a piece that lets you use something without knowing its details, like a well-named function.</MarginNote>
 
 ## What a layer costs
 
-Writing an extra layer used to be tedious, and the tedium worked as a filter. Now it takes seconds. What didn't go down is the cost that comes later: more files to open to follow one idea, more names to remember and more places to touch when something changes.
+Writing an extra layer used to be tedious, and many never got written. Now it takes seconds. What didn't go down is the cost that comes later: more files to open to follow one idea, more names to remember and more places to touch when something changes.
 
 Martin Fowler describes this cost when he explains YAGNI, short for "you aren't gonna need it". Building something today for a future need adds complexity, and that complexity slows down everything you build in the meantime. If the need never comes, you also have to take it out.
 
@@ -79,7 +79,7 @@ Fowler is clear about where the idea stops, too. YAGNI is about features someone
 
 In _A Philosophy of Software Design_, John Ousterhout offers a way to tell them apart. A deep module has a small interface and a lot of work behind it.<MarginNote>Here a module is any piece with an inside and an outside: a function, a class, a file or a service. The interface is what you need to know to use it.</MarginNote> A shallow one asks you to learn almost as much as it hides.
 
-The date example already had a deep module: `Intl.DateTimeFormat`. In one line it takes care of the order of day and month, the names in each language, the calendars and the time zones. The three new pieces wrap it without hiding anything more.
+The date example already had a deep module: `Intl.DateTimeFormat`. In one line it writes the date in the order Costa Rica uses, and its options also take care of month names, other calendars and time zones. The three new pieces wrap it without hiding anything more.
 
 Compare it with this function for charging an order:
 
@@ -89,13 +89,15 @@ await chargeOrder(order);
 
 If the inside deals with the currency, the retries, not charging twice and translating the payment provider's errors, it's a great layer. The rest of the code doesn't have to know any of that. And it's worth it even if it's used in one place.
 
+Hiding the details doesn't mean hiding the problems. If the provider doesn't answer and nobody knows whether the charge went through, `chargeOrder` has to say so, so that nobody charges again or ships an unpaid order.
+
 ## The other extreme: copy and paste
 
 Removing layers doesn't mean repeating the same code everywhere, either. GitClear analyzed 211 million changed lines from 2020 to 2024. Between 2021 and 2024, lines classified as copied and pasted went from 8.3% to 12.3%, and lines associated with refactoring dropped from 25% to under 10%.<MarginNote>Refactoring means changing how code is organized without changing what it does.</MarginNote>
 
 GitClear sells tools that measure code, and its data shows a trend that coincides with the arrival of assistants without proving they caused it. Still, the pattern is easy to recognize: if the assistant doesn't see that a function for something already exists, it writes another one.
 
-That's why it helps to ask first: "is there already something in this project that does this?" And when you find two identical parts, check whether they change for the same reason. If they do, merge them. If they only look alike today, merging them will get in your way the day one of them has to change.
+That's why it helps to ask first: "is there already something in this project that does this?" And when you find two identical parts, check whether they change for the same reason. If they do, merge them. If they only look alike today, merging them will get in your way the day one of them has to change. A tax and a commission can be the same multiplication until the law changes.
 
 ## Three questions before you accept it
 
@@ -107,7 +109,7 @@ They also work when you're the one asking. Instead of "make it cleaner", try "th
 
 ## For this week
 
-Find a layer in your project that doesn't pass the three questions and remove it in a small change, running the tests before and after. If you work on a team, ask first: sometimes there's a reason nobody wrote down, and that's a good moment to write it.
+Find a layer in your project that you can't justify with any of the three questions and remove it in a small change, running the tests before and after. If it turns out you needed it, you can get it back [from the history](/precrease/git-from-scratch). If you work on a team, ask first: sometimes there's a reason nobody wrote down, and that's a good moment to write it.
 
 Which file in your project could you delete without anyone missing it?
 
