@@ -13,6 +13,7 @@ export const FAMILY_ORDER = [
   'precrease',
   'sonobe',
   'threads',
+  'folds',
   'work',
   'colophon',
   'privacy',
@@ -23,6 +24,7 @@ export type Family = (typeof FAMILY_ORDER)[number];
 export const ESSAY_FAMILIES: Partial<Record<Family, string>> = {
   sonobe: 'one-unit-thirty-shapes',
   threads: 'when-threads-pay-off',
+  folds: 'the-button-that-wasnt',
 };
 
 /**

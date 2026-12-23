@@ -1,0 +1,76 @@
+---
+/**
+ * The demo of Crease No. 012: two controls that look the same and count their uses. The first is a
+ * `button`. The second is a `div` with a click listener and nothing else, on purpose: it takes no
+ * focus and answers no key, which is what the post is about. Don't fix it. Nothing depends on it,
+ * and the post says what's missing.
+ *
+ * Without JavaScript the buttons can't count, but Tab still tells them apart.
+ */
+import '../../styles/buttons-quiet.css';
+import { copyFor } from '../../i18n/dictionary';
+import { fill } from '../../i18n/template';
+
+const t = copyFor(Astro.currentLocale).precrease.folds.twins;
+---
+
+<figure
+  class="twins demo-plate"
+  data-twins
+  data-strings={JSON.stringify({ uses: t.uses })}
+  data-inspect="TwinButtons"
+>
+  <div class="pair">
+    <div class="twin">
+      <button type="button" class="btn-secondary" data-twin>
+        {t.save}
+      </button>
+      <output>{fill(t.uses, { count: 0 })}</output>
+    </div>
+    <div class="twin">
+      <div class="btn-secondary" data-twin>
+        {t.save}
+      </div>
+      <output>{fill(t.uses, { count: 0 })}</output>
+    </div>
+  </div>
+  <figcaption>{t.caption}</figcaption>
+</figure>
+
+<style>
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .twin {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+  }
+  .btn-secondary {
+    user-select: none;
+  }
+  output,
+  figcaption {
+    font: var(--type-caption);
+    color: var(--color-mute);
+    text-align: center;
+  }
+</style>
+
+<script>
+  import { fill } from '../../i18n/template';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-twins]')) {
+    const t = JSON.parse(root.dataset.strings ?? '{}') as { uses: string };
+    for (const twin of root.querySelectorAll<HTMLElement>('[data-twin]')) {
+      const uses = twin.parentElement!.querySelector('output')!;
+      let count = 0;
+      twin.addEventListener('click', () => {
+        count += 1;
+        uses.textContent = fill(t.uses, { count });
+      });
+    }
+  }
+</script>

@@ -1,0 +1,127 @@
+---
+number: 12
+title: The button that wasn't a button
+description: Two buttons look the same and only one works with the keyboard. What an HTML button gives you, why generated code sometimes skips it, and how to check in five minutes.
+date: 2027-03-30
+format: basic-folds
+topics: [accessibility, frontend, ai]
+series:
+  id: pliegues-basicos
+  part: 2
+lang: en
+draft: false
+reel:
+  hook: 'Two identical buttons. With a mouse, both work. With a keyboard, only one does.'
+  beats:
+    - 'One is an HTML button. The other is a div with styles and a click.'
+    - 'The button already has focus, keys and the name a screen reader announces. On the div, you add them by hand.'
+    - 'In 2026, 95.9% of one million home pages had detectable accessibility failures.'
+  close: 'Try both buttons and copy the review list in No. 012.'
+references:
+  - title: Using ARIA
+    author: W3C
+    url: https://www.w3.org/TR/using-aria/
+    note: 'The first rule: if an HTML element already does what you need, use it.'
+    kind: source
+  - title: 'ARIA: button role'
+    author: MDN
+    url: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/button_role
+    note: Everything you have to add when you don't use an HTML button.
+    kind: source
+  - title: The WebAIM Million
+    author: WebAIM
+    year: 2026
+    url: https://webaim.org/projects/million/
+    note: The yearly accessibility analysis of one million home pages.
+    kind: source
+---
+
+import TwinButtons from '@/components/folds/TwinButtons.astro';
+
+## The idea, without code
+
+A building has two entrances. One has steps and a ramp; the other, only steps. People who can climb them may not notice the difference, but someone who uses a wheelchair can only get in through one.
+
+Something similar happens on a web page: two buttons can look the same, and one of them is no use to people who don't use a mouse. You can try it here. If you don't write code, skip the code blocks and keep the test near the end, the one with five minutes and no mouse.
+
+## Try these two buttons
+
+These two buttons save the same thing and look the same. If you have a keyboard at hand, reach them with Tab and try to use them with Enter or the space bar.
+
+<TwinButtons />
+
+The first one responds. Focus<MarginNote>Focus marks which element on the page receives what you type. Tab moves it to the next one, and it usually shows as an outline.</MarginNote> goes right past the second, as if it weren't there. With a mouse or a finger both of them work, which is how the second one can reach production<MarginNote>Production is the version of a site or app that the public uses.</MarginNote> without anyone noticing.
+
+People who navigate with a keyboard do notice: because they can't use a mouse, because its battery died or because they're faster that way. So do people who use a screen reader.<MarginNote>A screen reader is a program that reads what's on the screen aloud, or in braille. Most of the people who use one have a visual disability.</MarginNote> The first is usually announced as "Save, button". The second, only as the text "Save".
+
+## What a button gives you
+
+In the code, the difference is one word:<MarginNote>A page is written in three languages: HTML says what each part is, CSS sets how it looks and JavaScript, what it does.</MarginNote>
+
+```html
+<button type="button" class="button">Save</button>
+
+<div class="button">Save</div>
+```
+
+The HTML `button` takes focus, responds to Enter and the space bar, tells the screen reader it's a button and can be turned off with `disabled`. The `div` is a box with no meaning. CSS gives it the look of a button, and a click in JavaScript gives it part of the behavior. You have to build the rest:
+
+```js
+const box = document.querySelector('div.button');
+
+box.setAttribute('role', 'button');
+box.tabIndex = 0;
+box.addEventListener('click', save);
+box.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  save();
+});
+```
+
+This code is here to show how much you have to add; don't copy it into a project. You still can't disable it and, if you hold the space bar down, it saves over and over, because a real button responds when you let go. With `button` you write none of this.
+
+The W3C sums it up in the first rule of using ARIA:<MarginNote>ARIA is a set of attributes that tell a screen reader what an element is and what state it's in. It adds no behavior: `role="button"` doesn't make anything respond to the keyboard.</MarginNote> if there's an HTML element with the meaning and behavior you need, use it.
+
+## Why it shows up in generated code
+
+Every year WebAIM analyzes the home pages of one million sites. In 2026 it found detectable WCAG failures on 95.9% of them, up from 94.8% in 2025.<MarginNote>WCAG is the W3C's set of web accessibility guidelines. An automated tool only catches some of the failures, so the real number is higher.</MarginNote> It had been going down a little every year for six years. 51% had form fields without a label, and 30.6% had empty buttons, with no text to announce.
+
+The report names as a likely cause that pages keep getting more complex, with more third-party libraries and more code that's automated or made with AI. That's WebAIM's reading; the data doesn't prove the cause.
+
+There's another explanation I find reasonable. A model learns from the code that already exists, and a good part of that code has these problems. If you ask for "a card that opens on click", a `div` with a click is exactly what you asked for. Making it work with the keyboard is something you have to ask for, or check afterwards. In a card, the usual answer is to put a real link or button inside it, with its own text.
+
+## Button or link?
+
+This is the other common mix-up, and one question settles it: what happens when you activate it?
+
+- **It takes you to another page, or another part of this one:** it's a link, `<a href="…">`.
+- **It does something right here**, like saving, opening a menu or deleting: it's a button, `<button>`.
+
+A link can look like a button, and the other way around, so go by what it does. People who use a link expect to be able to open it in another tab or copy its address, and that only works if it's a link.
+
+## Five minutes without a mouse
+
+The most useful check needs no tools. Open the last thing you built, put the mouse aside and go through it with the keyboard:
+
+- **Can you reach everything with Tab?** Anything you can use with a mouse should take focus.
+- **Can you use it?** Reaching it isn't enough. Buttons respond to Enter and the space bar; links, to Enter.
+- **Can you see where you are?** If you can't see the focus, someone removed it with CSS and put nothing in its place.
+- **Can you get out?** Escape usually closes a menu or a dialog, and focus goes back to where you were.
+
+## A list to copy
+
+For reviewing interface code before you accept it, whoever wrote it. You can also paste it into your assistant's instructions.
+
+```markdown
+- [ ] Whatever does something is a `button`; whatever goes somewhere is an `a` with an `href`.
+- [ ] No `div` or `span` responds to a click without responding to the keyboard.
+- [ ] Every form field has its `label`.
+- [ ] Every image has an `alt`, empty if it's decorative.
+- [ ] Buttons with only an icon have an accessible name.
+- [ ] Focus is visible: no `outline: none` without a replacement.
+```
+
+When you try it on something of yours, what's the first thing you can't do without the mouse?
+
+This is the second of six _Basic Folds_ posts in a row, on fundamentals for people who build with AI. The third, on Git from scratch, comes out April 6.

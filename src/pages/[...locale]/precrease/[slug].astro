@@ -308,8 +308,8 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
     font-family: var(--font-serif);
     font-variation-settings: 'opsz' 48;
   }
-  /* The opening line, set like a magazine's (doc 42). */
-  .body > :global(p:first-of-type::first-line) {
+  /* The opening line, set like a magazine's (doc 42). PostResume is a paragraph too, and comes first. */
+  .body > :global(:nth-child(1 of p:not(.post-resume))::first-line) {
     font-family: var(--font-serif);
     font-size: 1.18em;
   }
@@ -326,6 +326,14 @@ const topicFilters = [...new Set(paths.flat().map((topic) => topic.id))];
   }
   :global(:root[data-direction='basalt-glacier']) .body > :global(h2::before) {
     background: var(--color-ink);
+  }
+  /* A post that opens with a section needs no crease there: the body's top rule already divides it.
+     PostResume (hidden until there's a place to resume) always comes first, with its script. */
+  .body > :global(:is(.post-resume, .post-resume + script) + h2) {
+    margin-top: 0;
+  }
+  .body > :global(:is(.post-resume, .post-resume + script) + h2::before) {
+    display: none;
   }
   /* The essays' demos as plates on the plan's grid, numbered as figures (doc 42). */
   /* The word before a figure's number, in the page's language (CSS can't read ui.json; two

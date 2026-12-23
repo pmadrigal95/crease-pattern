@@ -9,6 +9,7 @@
 const ENTITIES: Record<string, string> = {
   '&#39;': "'",
   '&#x27;': "'",
+  '&apos;': "'",
   '&quot;': '"',
   '&lt;': '<',
   '&gt;': '>',
@@ -16,7 +17,7 @@ const ENTITIES: Record<string, string> = {
 };
 
 export const plainText = (html: string): string => {
-  let text = html.replace(/&(?:#39|#x27|quot|lt|gt|amp);/g, (entity) => ENTITIES[entity] ?? '');
+  let text = html.replace(/&(?:#39|#x27|apos|quot|lt|gt|amp);/g, (entity) => ENTITIES[entity] ?? '');
   for (let previous = ''; previous !== text;) {
     previous = text;
     text = text.replace(/<[^<>]*>/g, '');
