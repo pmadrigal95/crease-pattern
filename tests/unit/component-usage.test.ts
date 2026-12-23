@@ -28,6 +28,13 @@ describe('componentUsage', () => {
     ]);
   });
 
+  test('an import through the @/ alias counts like a relative one', () => {
+    const path = 'src/content/precrease/es/post.mdx';
+    const source = `import PostCard from '@/components/precrease/PostCard.astro';\n\n<PostCard />`;
+    const { components } = componentUsage([{ path, source }], [card]);
+    expect(components[0]!.usedIn).toEqual([{ file: path, count: 1 }]);
+  });
+
   test('a tag that only starts with the name is not a use', () => {
     const { components } = componentUsage(
       [

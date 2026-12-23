@@ -1,0 +1,163 @@
+---
+number: 13
+title: 'Git desde cero: un punto al que volver'
+description: Le pides un cambio al asistente y deja de funcionar lo que servía. Git te deja volver a una versión anterior. Cuatro conceptos, tus primeros comandos y un hábito para empezar.
+date: 2027-04-06
+format: basic-folds
+topics: [delivery, craft, ai]
+series:
+  id: pliegues-basicos
+  part: 3
+lang: es
+translationOf: git-from-scratch
+draft: false
+reel:
+  teaser:
+    - 'Funcionaba. Le pediste un cambio al asistente y ya no carga.'
+    - 'Mañana, en el No. 013: cómo volver a lo que servía.'
+  hook: 'Tu página funcionaba. Le pediste un cambio al asistente y ahora no carga.'
+  beats:
+    - 'Git guarda puntos del proyecto a los que puedes volver. Cada punto es un commit.'
+    - 'Antes de pedir el cambio, guarda un commit. Después revisa qué modificó el asistente.'
+    - 'Si te sirve, lo guardas. Si no, vuelves al punto anterior.'
+  close: 'Los primeros comandos y una lista para copiar están en el No. 013.'
+references:
+  - title: Acerca del control de versiones
+    author: Scott Chacon y Ben Straub, Pro Git
+    year: 2014
+    url: https://git-scm.com/book/es/v2/Inicio---Sobre-el-Control-de-Versiones-Acerca-del-Control-de-Versiones
+    note: El primer capítulo del libro oficial de Git, gratis y en español.
+    kind: source
+  - title: git-restore
+    author: Documentación de Git
+    url: https://git-scm.com/docs/git-restore
+    note: Qué recupera este comando y qué descarta.
+    kind: source
+    lang: en
+  - title: ¿Qué es GitHub?
+    author: GitHub Docs
+    url: https://docs.github.com/es/get-started/start-your-journey/what-is-github
+    note: Para qué se usa GitHub y en qué se diferencia de Git.
+    kind: source
+  - title: Hello World
+    author: GitHub Docs
+    url: https://docs.github.com/es/get-started/using-github/hello-world
+    note: Un ejercicio para crear un repositorio y un pull request desde el navegador.
+    kind: further
+---
+
+## La idea, sin código
+
+En un videojuego guardas la partida antes de una parte difícil. Si sale mal, vuelves a ese punto. Git hace eso con los archivos de un proyecto, y además te muestra qué cambió entre un punto y otro.
+
+## Funcionaba hace un minuto
+
+Tienes una página que funciona. Le pides al asistente que cambie el color de un botón, modifica cinco archivos y ahora la página no carga. Le escribes "déjalo como estaba" y trata de rehacerlo, pero algo queda distinto.
+
+Con Git, esa página tendría un punto guardado y volver a él tomaría un comando. Esta entrada es para quien nunca lo ha usado.
+
+## Qué es el control de versiones
+
+Quizá tienes una carpeta con `trabajo-final`, `trabajo-final-2` y `trabajo-final-ahora-sí`. Eso ya es control de versiones, hecho a mano: guardas copias para poder regresar. El problema llega cuando hay que recordar qué tenía cada una.
+
+Git hace ese trabajo sobre una sola carpeta. Tú decides cuándo guardar un punto y escribes una nota. Git anota la fecha y quién lo guardó, y después puedes comparar dos puntos o volver a uno.
+
+## Cuatro conceptos para empezar
+
+- **Repositorio:** la carpeta de tu proyecto, junto con su historial.
+- **Commit:** un punto guardado en ese historial, con una nota que dice qué cambió.
+- **Diff:** la comparación entre dos versiones. Muestra las líneas que se quitaron y las que se agregaron.
+- **Rama:** una línea de trabajo aparte dentro del mismo historial. Sirve para probar algo sin tocar la versión que funciona.
+
+## Git y GitHub no son lo mismo
+
+Git es un programa que se instala en tu computadora. El historial está ahí, así que puedes guardar puntos y volver a ellos sin internet.
+
+GitHub es un sitio donde publicas una copia de ese historial para compartirla y trabajar con otras personas. Hay otros, como GitLab. Ahí se abre un pull request, o PR, que es una propuesta de cambio para que alguien la revise antes de sumarla al proyecto.
+
+Para volver a un punto anterior solo necesitas Git. GitHub puede esperar.
+
+## Tu primer punto, paso a paso
+
+Instala Git desde [git-scm.com](https://git-scm.com/downloads). Los comandos se escriben en la terminal, dentro de la carpeta del proyecto.<MarginNote>La terminal es la ventana donde le das órdenes a la computadora por escrito. Muchos editores de código traen una.</MarginNote> Si no te acostumbras a ella, VS Code y otros editores tienen un panel de control de código fuente con estos mismos pasos en botones.
+
+La primera vez, dile a Git quién eres. Ese nombre y ese correo quedan en cada commit y se ven si publicas el proyecto:
+
+```bash
+git config --global user.name "Tu nombre"
+git config --global user.email "tu@correo.com"
+```
+
+Después convierte la carpeta en un repositorio:
+
+```bash
+git init
+```
+
+Antes de guardar nada, crea un archivo llamado `.gitignore` y escribe ahí lo que Git no debe guardar. Estas dos líneas son un buen comienzo en un proyecto web:
+
+```text
+.env
+node_modules/
+```
+
+En `.env` suelen estar las claves, y una clave que entra al historial sigue ahí aunque borres el archivo. Si llegas a publicar una, anúlala en el servicio que te la dio y crea otra. `node_modules` es código que se puede volver a descargar.
+
+Ahora sí, tu primer commit:
+
+```bash
+git status
+git add .
+git commit -m "Primera versión de la página"
+```
+
+`git status` muestra qué archivos cambiaron. Léelo antes de seguir, por si aparece algo que no quieres guardar. `git add .` los prepara todos y `git commit` guarda el punto con tu nota. Si solo quieres incluir uno, escribe su nombre: `git add index.html`.
+
+## Guarda antes de pedir
+
+Si trabajas con un asistente, acostúmbrate a hacer esto:
+
+1. Cuando algo funcione, haz un commit.
+2. Pide el cambio.
+3. Antes de aceptarlo, mira qué hizo con `git status` y `git diff`.
+
+En el diff, las líneas con `-` se quitaron y las que tienen `+` se agregaron:
+
+```diff
+-<h1>Hola</h1>
++<h1>Hola, mundo</h1>
+```
+
+Los archivos nuevos no salen en `git diff`. Búscalos en `git status`, en la lista _Untracked files_.
+
+Si el cambio te sirve, haz otro commit. Si no, vuelve al punto anterior:
+
+```bash
+git restore .
+```
+
+Si ya habías corrido `git add`, ese comando no deshace lo que está preparado. Corre primero `git restore --staged .`, que lo saca de la preparación sin tocar tus archivos, y después repite `git restore .` para descartar los cambios.
+
+Dos cuidados. `git restore .` descarta todo lo que cambiaste desde el último commit, también lo que escribiste tú, y Git no lo puede recuperar. Además, no borra los archivos nuevos que creó el asistente. Esos siguen en la carpeta y los quitas tú.
+
+Si vas a probar algo grande, crea antes una rama con `git switch -c prueba`. Haz ahí tus commits y, si no te convence, regresa con `git switch -`. La versión que funcionaba sigue donde la dejaste, y la rama de prueba también conserva sus commits. Antes de cambiar de rama, guarda lo que tengas pendiente: si no, Git puede negarse a hacer el cambio.
+
+También puedes pedirle al asistente que corra estos comandos por ti. Aun así conviene entenderlos, porque algunos descartan trabajo y la decisión es tuya.
+
+## Lo que puedes dejar para después
+
+Vas a encontrar palabras como `rebase`, `cherry-pick` o conflictos. No las necesitas para guardar puntos y volver a ellos. Apréndelas cuando trabajes con más personas o cuando un proyecto te las pida.
+
+## Una lista para copiar
+
+- `git status`: ver qué archivos cambiaron
+- `git diff`: ver qué líneas cambiaron
+- `git add .` y después `git commit -m "nota"`: guardar un punto
+- `git log --oneline`: ver los puntos guardados
+- `git restore --staged .`: sacar lo que ya preparé con `git add`
+- `git restore .`: descartar cambios en archivos que ya estaban guardados
+- `git switch -c prueba`: probar algo aparte
+
+Pruébalo en una carpeta que no te importe perder: guarda un commit, daña un archivo a propósito y recupéralo. Son unos diez minutos, y es mejor hacerlo por primera vez ahí que con un proyecto roto.
+
+Esta es la tercera de seis entradas seguidas de _Pliegues básicos_, sobre fundamentos para quienes construyen con IA. La cuarta, sobre cómo escribir la nota de un commit, sale el 13 de abril.

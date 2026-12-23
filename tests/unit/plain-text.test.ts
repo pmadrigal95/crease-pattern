@@ -1,6 +1,10 @@
 import { expect, test } from 'vitest';
 import { plainText } from '../../scripts/plain-text.ts';
 
+test('decodes the apostrophe the way XML names it', () => {
+  expect(plainText('Security doesn&apos;t')).toBe("Security doesn't");
+});
+
 test('tags go, entities read as text, spaces collapse', () => {
   expect(plainText('<span class="x">Quality</span>\n  gates')).toBe('Quality gates');
   expect(plainText('Writing &amp; reading, &quot;quoted&quot; and it&#39;s')).toBe(

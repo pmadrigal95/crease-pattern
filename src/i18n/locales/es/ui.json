@@ -78,6 +78,7 @@
             "precrease": "Precrease",
             "sonobe": "Ensayo Sonobe",
             "threads": "Ensayo de hilos",
+            "folds": "Pliegues básicos",
             "work": "Casos",
             "colophon": "Colofón",
             "privacy": "Privacidad"
@@ -615,6 +616,13 @@
       "commentsNote": "Desde GitHub Discussions · carga cuando lo abres",
       "commentsElsewhere": "En GitHub Discussions, para esta entrada",
       "next": "¿Quieres el próximo? Te llega por correo."
+    },
+    "folds": {
+      "twins": {
+        "save": "Guardar",
+        "uses": "Usos: {count}",
+        "caption": "Pruébalos con el mouse o con el dedo, y después con Tab, Enter y la barra espaciadora."
+      }
     },
     "threads": {
       "models": {

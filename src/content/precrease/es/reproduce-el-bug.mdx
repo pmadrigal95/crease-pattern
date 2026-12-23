@@ -1,0 +1,143 @@
+---
+number: 11
+title: Reproduce el bug antes de pedir el arreglo
+description: Pegar el error en el asistente a veces funciona, y a veces solo esconde el síntoma. Cuatro pasos antes de pedir el arreglo, y una plantilla para reportar un bug.
+date: 2027-03-23
+format: basic-folds
+topics: [craft, ai]
+series:
+  id: pliegues-basicos
+  part: 1
+lang: es
+translationOf: reproduce-the-bug
+draft: false
+reel:
+  teaser:
+    - 'Pegaste el error en el asistente, aplicaste el arreglo y el error se fue.'
+    - 'Mañana, en el No. 011: por qué volvió a la semana.'
+  hook: 'Pegaste el error en el asistente, aplicaste el arreglo y el error se fue. A la semana volvió.'
+  beats:
+    - 'El parche quitó el mensaje. La causa se quedó donde estaba.'
+    - 'Antes de pedir el arreglo, lee el error completo y haz que falle otra vez, a propósito.'
+    - 'Luego redúcelo al caso más pequeño que todavía falla y guárdalo como prueba.'
+  close: 'Los cuatro pasos y una plantilla para reportar un bug están en el No. 011.'
+references:
+  - title: Stack Overflow Developer Survey 2025, AI
+    author: Stack Overflow
+    year: 2025
+    url: https://survey.stackoverflow.co/2025/ai
+    note: Las frustraciones más comunes al programar con herramientas de IA.
+    kind: source
+    lang: en
+  - title: How to create a Minimal, Reproducible Example
+    author: Stack Overflow
+    url: https://stackoverflow.com/help/minimal-reproducible-example
+    note: Qué hace que un ejemplo sea mínimo, completo y reproducible.
+    kind: source
+    lang: en
+  - title: ¿Qué ha salido mal? Corrigiendo JavaScript
+    author: MDN
+    url: https://developer.mozilla.org/es/docs/Learn_web_development/Core/Scripting/What_went_wrong
+    note: Cómo leer los errores de JavaScript y encontrarlos con la consola.
+    kind: further
+---
+
+## La idea, sin código
+
+Se enciende una luz en el tablero del carro. Si le quitas el bombillo, la luz desaparece y la falla sigue ahí. Con los errores de un programa pasa lo mismo: antes de arreglarlos hay que saber cuándo ocurren y por qué.
+
+Esta entrada muestra cómo averiguarlo, con un carrito de compras como ejemplo. Si no programas, puedes saltarte los bloques de código: el texto cuenta qué pasa en cada uno.
+
+## El error que volvió
+
+Un carrito de compras deja de cargar. En la consola<MarginNote>La consola es el panel del navegador donde aparecen los mensajes y los errores de una página.</MarginNote> aparece esto:
+
+```text
+TypeError: Cannot read properties of undefined (reading 'toFixed')
+    at formatPrice (format.js:12:16)
+    at renderRow (cart.js:41:20)
+    at Array.map (<anonymous>)
+    at renderCart (cart.js:38:16)
+```
+
+Alguien pega el mensaje en el asistente y recibe un arreglo que agrega un solo carácter: `price?.toFixed(2)` en lugar de `price.toFixed(2)`.<MarginNote>`toFixed(2)` escribe un número con dos decimales, y falla si no hay un número. El signo de interrogación le dice que, si no hay nada, siga sin quejarse.</MarginNote> El error desaparece y el carrito vuelve a cargar. Una semana después llega otro reporte: un producto cuesta "$undefined".
+
+Es el mismo bug.<MarginNote>Un bug es un error en un programa que hace que se comporte distinto de lo que se esperaba.</MarginNote> El cambio quitó el mensaje, pero el producto sigue llegando sin precio y nadie averiguó por qué. El `?.` es útil cuando un dato puede faltar y ya decidiste qué hacer en ese caso. Aquí nadie lo había decidido.
+
+Es fácil caer en esto, porque cuando la consola queda limpia dan ganas de cerrar el reporte y pasar a lo siguiente. En la encuesta de Stack Overflow de 2025, el 66 % dijo que le frustran las soluciones de IA "casi correctas, pero no del todo", y el 45,2 %, que depurar código generado toma más tiempo. Hay cuatro pasos que conviene dar antes de pedir el arreglo.
+
+## 1. Lee el error completo
+
+El ejemplo de arriba dice bastante. El tipo de error (`TypeError`) y el mensaje cuentan qué pasó: se intentó usar `toFixed` sobre algo que no existe. El stack trace dice dónde: en la línea 12 de `format.js`, a la que se llegó desde la línea 41 de `cart.js`.<MarginNote>El stack trace es la lista de funciones que estaban corriendo cuando algo falló. La de arriba es donde se detuvo el programa.</MarginNote>
+
+La primera línea muestra dónde falló, que muchas veces no es donde empezó el problema. `formatPrice` hizo lo que pudo con lo que le dieron. Hay que bajar por la lista y preguntar quién le pasó un precio vacío.
+
+Si no entiendes el mensaje, búscalo en la documentación oficial. MDN tiene páginas para los errores comunes de JavaScript, con sus causas y ejemplos.
+
+## 2. Haz que falle otra vez
+
+Reproducir un bug es lograr que ocurra cuando tú quieras. Anota los pasos exactos, los datos que usaste y el entorno: navegador, versión, tipo de cuenta. "A veces el carrito no carga" todavía no alcanza. "El carrito no carga cuando tiene una calcomanía de regalo" sí.
+
+Sin esto no puedes comprobar el arreglo. Si el error dejó de aparecer y nunca supiste provocarlo, quizá lo arreglaste, o quizá hoy nadie agregó una calcomanía.
+
+Hay bugs que se resisten, sobre todo los que dependen del tiempo o de la carga del servidor. En esos casos, agregar registros en el lugar que falla y esperar a que vuelva a pasar también es avanzar.
+
+## 3. Redúcelo
+
+Ahora quita todo lo que puedas sin que deje de fallar: los demás productos, los estilos, la llamada al servidor. Lo que queda se conoce como ejemplo mínimo reproducible. En este caso, el carrito entero cabe en una línea:
+
+```js
+renderRow({ name: 'Calcomanía' });
+```
+
+Un producto sin `price`. Con eso ya se ve la pregunta que faltaba: ¿por qué llega sin precio? Porque el servidor solo manda `price` cuando hay algo que cobrar, y la calcomanía es de regalo.
+
+Toma un rato. Muchas veces no hace falta llegar al final, porque la causa aparece mientras vas quitando cosas.
+
+## 4. Guárdalo como una prueba
+
+Antes de escribirla hay que decidir algo: ¿un producto sin precio es gratis? En este caso sí, pero también podría ser un producto al que se le perdió el precio por un error, y mostrarlo como gratis sería regalarlo. Desde el carrito no se distinguen.
+
+Conviene separarlos en el origen: que el servidor mande `price: 0` cuando algo es gratis, y que la falta de precio signifique solo que falta un dato. Con eso claro, escribe pruebas que hoy fallen:<MarginNote>Una prueba (test) es código que ejecuta otro código y comprueba que el resultado sea el esperado. Suele correr sola con cada cambio.</MarginNote>
+
+```js
+test('un precio de 0 se muestra como gratis', () => {
+  expect(renderRow({ name: 'Calcomanía', price: 0 })).toBe('Calcomanía · Gratis');
+});
+
+test('un producto sin precio no se muestra como gratis', () => {
+  expect(renderRow({ name: 'Calcomanía' })).toBe('Calcomanía · Precio no disponible');
+});
+```
+
+Para que el ejemplo quepa aquí, `renderRow` devuelve texto; en tu proyecto quizá devuelva HTML o un componente.
+
+El mensaje de error no decía nada de esto. Si le pides el arreglo al asistente sin contárselo, va a escoger una de las opciones, y puede que ni te enteres de que había otra.
+
+Después viene el arreglo, con IA o sin ella. Cuando las pruebas pasan, se quedan en el proyecto. Si alguien vuelve a romper esto dentro de seis meses, se va a enterar antes que sus clientes.
+
+## Ahora sí, el prompt
+
+Compara lo que recibe el asistente. Antes era un mensaje de error suelto. Ahora es el error completo, una línea que lo provoca, la causa y dos pruebas que dicen qué esperas. Tiene mucho menos que adivinar, y para comprobar su respuesta corres las pruebas.
+
+El asistente también ayuda en los pasos anteriores. Puedes pedirle que te explique el stack trace, que proponga qué quitar para reducir el caso o que liste causas posibles para que tú las descartes. Pídele el arreglo al final.
+
+Si falta una coma, corrígela y sigue. Los cuatro pasos son para los errores que no puedes explicar.
+
+## Una plantilla para copiar
+
+Sirve para reportarle un bug a tu equipo, para pedir ayuda en un foro o para empezar un prompt. Si el caso mínimo falla en cualquier parte, puedes quitar el entorno; déjalo cuando el bug dependa del navegador, de la cuenta o de la versión.
+
+```markdown
+**Qué esperaba:** ver el carrito con la calcomanía como "Gratis".
+**Qué pasó:** el carrito no carga. Error completo: (pégalo entero, con el stack trace).
+**Pasos:** 1. Agregar una calcomanía de regalo. 2. Abrir el carrito.
+**Entorno:** Firefox en Windows, cuenta nueva, versión 2.4.1.
+**Caso mínimo:** `renderRow({ name: 'Calcomanía' })`
+```
+
+Esta semana, prueba con el próximo error que te aparezca: antes de pegarlo en el asistente, escribe la línea más corta que lo provoca. Y cuando tengas el arreglo, intenta explicar en una frase por qué pasaba. Si no te sale, todavía no has terminado de depurarlo.
+
+¿Recuerdas algún bug que arreglaste sin llegar a saber por qué pasaba?
+
+Esta es la primera de seis entradas seguidas de _Pliegues básicos_, sobre fundamentos para quienes construyen con IA. La segunda, sobre un botón que no era botón, sale el 30 de marzo.

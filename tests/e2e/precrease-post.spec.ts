@@ -51,3 +51,22 @@ test('on a wide screen, pointing at a margin note lights up its number in the te
   await note.locator('.note').hover();
   await expect.poll(() => marker.evaluate((m) => getComputedStyle(m).backgroundColor)).not.toBe(before);
 });
+
+test('the opening line of a post is set larger, in the serif', async ({ page }) => {
+  // An essay that opens with a paragraph, and a Basic Folds post that opens with a heading.
+  for (const path of ['/precrease/the-work-before-the-shape', '/precrease/git-from-scratch']) {
+    await page.goto(path);
+    const [opening, second] = await page.locator('.body > p:not(.post-resume)').evaluateAll((all) =>
+      all.slice(0, 2).map((p) => {
+        const line = getComputedStyle(p, '::first-line');
+        const rest = getComputedStyle(p);
+        return {
+          larger: parseFloat(line.fontSize) > parseFloat(rest.fontSize),
+          serif: line.fontFamily !== rest.fontFamily,
+        };
+      }),
+    );
+    expect(opening).toEqual({ larger: true, serif: true });
+    expect(second).toEqual({ larger: false, serif: false });
+  }
+});
