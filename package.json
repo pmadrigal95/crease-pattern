@@ -40,14 +40,14 @@
   },
   "packageManager": "pnpm@12.14.0+sha512.c18ba6d87993d3d164cb5e8948f32b2c06ee854487e06cd8d86781342fb3e5bb4634367034711e86802baa9c37bea906ce1929ad08d70884c97d801df13389a6",
   "dependencies": {
-    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/mdx": "^8.2.1",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/vue": "^7.1.7",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",
-    "astro": "^7.5.2",
-    "three": "0.187.0",
+    "astro": "^7.5.3",
+    "three": "0.188.0",
     "vue": "^3.5.48"
   },
   "devDependencies": {
@@ -59,20 +59,20 @@
     "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.1",
     "@resvg/resvg-js": "^2.6.2",
-    "@types/three": "0.187.0",
+    "@types/three": "0.188.0",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-vue": "^10.13.0",
-    "globals": "^17.15.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "globals": "^17.15.1",
     "pagefind": "^1.6.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "satori": "^0.67.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   }
 }
